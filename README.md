@@ -4,7 +4,7 @@ Este proyecto es el frontend de la aplicación clínica desarrollado en Angular.
 
 ## Requisitos
 
-- Node.js instalado (versión recomendada: == 18)
+- Node.js instalado (versión recomendada: == 18.16.1)
 - Angular CLI instalado globalmente (npm install -g @angular/cli@16)
 
 ## Instalación
