@@ -4,28 +4,28 @@ import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import { AppointmentPayService } from '../../appointment-pay/service/appointment-pay.service';
 import { CalendarAppointmentService } from '../service/calendar-appointment.service';
+import allLocales from '@fullcalendar/core/locales-all';
 
 @Component({
   selector: 'app-appointment-calendar',
   templateUrl: './appointment-calendar.component.html',
-  styleUrls: ['./appointment-calendar.component.scss']
+  styleUrls: ['./appointment-calendar.component.scss'],
 })
 export class AppointmentCalendarComponent {
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   options: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   events: any[] = [];
 
-  public specialities:any  = [];
+  public specialities: any = [];
   public specialitie_id = '';
   public search_doctor = '';
   public search_patient = '';
 
-  public user:any;
+  public user: any;
   constructor(
     public appointmentPayService: AppointmentPayService,
-    public appointmentCalendarService: CalendarAppointmentService,
+    public appointmentCalendarService: CalendarAppointmentService
   ) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     // this.data.getEvents().subscribe((events: any) => {
@@ -45,16 +45,16 @@ export class AppointmentCalendarComponent {
       selectable: true,
       selectMirror: true,
       dayMaxEvents: true,
-      events: [
-        { title: 'Meeting', start: new Date() }
-      ]
+      events: [{ title: 'Meeting', start: new Date() }],
+      locales: allLocales,
+      locale: 'es',
     };
   }
 
-  isPermited(){
+  isPermited() {
     let band = false;
-    this.user.roles.forEach((rol:any) => {
-      if((rol).toUpperCase().indexOf("DOCTOR") != -1){
+    this.user.roles.forEach((rol: any) => {
+      if (rol.toUpperCase().indexOf('DOCTOR') != -1) {
         band = true;
       }
     });
@@ -64,10 +64,9 @@ export class AppointmentCalendarComponent {
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
-    this.appointmentPayService.listConfig().subscribe((resp:any) => {
+    this.appointmentPayService.listConfig().subscribe((resp: any) => {
       this.specialities = resp.specialities;
-      
-    })
+    });
     this.user = this.appointmentPayService.authService.user;
     this.calendarAppointment();
   }
@@ -76,14 +75,16 @@ export class AppointmentCalendarComponent {
       specialitie_id: this.specialitie_id,
       search_doctor: this.search_doctor,
       search_patient: this.search_patient,
-    }
-    this.appointmentCalendarService.calendarAppointment(data).subscribe((resp:any) => {
-      console.log(resp);
-      this.options = { ...this.options, ...{ events: resp.appointments } };
-    })
+    };
+    this.appointmentCalendarService
+      .calendarAppointment(data)
+      .subscribe((resp: any) => {
+        console.log(resp);
+        this.options = { ...this.options, ...{ events: resp.appointments } };
+      });
   }
 
-  searchData(){
+  searchData() {
     this.calendarAppointment();
   }
 }
