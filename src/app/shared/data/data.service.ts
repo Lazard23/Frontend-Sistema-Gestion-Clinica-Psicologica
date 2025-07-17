@@ -348,21 +348,21 @@ export class DataService {
           ]
         },
         {
-          menuValue: 'Doctors',
+          menuValue: 'Doctores',
           hasSubRoute: true,
           showSubRoute: false,
           base: 'doctor',
           img: 'assets/img/icons/menu-icon-02.svg',
           subMenus: [
             {
-              menuValue: 'Add Doctor',
+              menuValue: 'Agregar doctor',
               route: routes.addDoctor,
               base: routes.addDoctor,
               permision: 'register_doctor',
               show_nav: true
             },
             {
-              menuValue: 'Doctor List',
+              menuValue: 'Lista de doctores',
               route: routes.doctorsList,
               base: routes.doctorsList,
               permision: 'list_doctor',
