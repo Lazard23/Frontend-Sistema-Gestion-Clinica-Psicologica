@@ -1,0 +1,59 @@
+<div class="welcome-container">
+  <app-navbar></app-navbar>
+
+  <!-- Sección de contacto como contenido principal -->
+  <main class="contact-main">
+    <section class="contact-section">
+      <div class="contact-container">
+        <h2 class="contact-title">Contáctanos</h2>
+
+        <div class="contact-info">
+          <div class="contact-item">
+            <h3>Cubículo 3-1</h3>
+            <p>Lic. Isabel Yanes</p>
+          </div>
+
+          <div class="contact-item">
+            <h3>Cubículo 3-2</h3>
+            <p>Lic. Teresa Bautista</p>
+          </div>
+
+          <div class="contact-item">
+            <h3>WhatsApp</h3>
+            <p>1234-5678</p>
+          </div>
+
+          <div class="contact-item">
+            <h3>Correo electrónico</h3>
+            <p>psicologia@fia.ues.edu.sv</p>
+          </div>
+        </div>
+
+        <a routerLink="/login">
+          <button class="contact-button">Agende ahora</button>
+        </a>
+      </div>
+
+      <div class="location-container">
+        <h2 class="location-title">Nuestra ubicación</h2>
+        <p class="location-description">
+          Puedes encontrarnos en el Edificio A. Costado oriente del Auditorio Miguel Mármol
+        </p>
+        <a href="https://maps.app.goo.gl/vCNGkiGAAXdzxMD87" target="_blank" class="map-link">
+          <button class="map-button">Ver en Google Maps</button>
+        </a>
+        <div class="image-box">
+          <div class="image-wrapper">
+            <img
+              src="/assets/img/ues/sitioOficina.png"
+              alt="Imagen decorativa"
+              class="decorative-image"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>

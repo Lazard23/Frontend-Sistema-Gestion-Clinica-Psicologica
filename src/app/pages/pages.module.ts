@@ -7,9 +7,10 @@ import { WelcomeComponent } from './welcome/welcome.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { FooterComponent } from './footer/footer.component';
 import { AboutUsComponent } from './about-us/about-us.component';
+import { ContactsComponent } from './contacts/contacts.component';
 
 @NgModule({
-  declarations: [PagesComponent, WelcomeComponent, NavbarComponent, FooterComponent, AboutUsComponent],
+  declarations: [PagesComponent, WelcomeComponent, NavbarComponent, FooterComponent, AboutUsComponent, ContactsComponent],
   imports: [CommonModule, PagesRoutingModule]
 })
 export class PagesModule {}
