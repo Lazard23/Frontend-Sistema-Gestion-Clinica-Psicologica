@@ -6,38 +6,39 @@ const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'login',
+    redirectTo: 'welcome'
   },
 
   {
     path: '',
-    loadChildren: () => import('./core/core.module').then((m) => m.CoreModule),
+    loadChildren: () => import('./core/core.module').then((m) => m.CoreModule)
   },
   {
     path: '',
-    loadChildren: () => import('./medical/medical.module').then((m) => m.MedicalModule),
+    loadChildren: () => import('./medical/medical.module').then((m) => m.MedicalModule)
+  },
+  {
+    path: '',
+    loadChildren: () => import('./pages/pages.module').then((m) => m.PagesModule)
   },
   {
     path: '',
     loadChildren: () =>
-      import('./authentication/authentication.module').then(
-        (m) => m.AuthenticationModule
-      ),
+      import('./authentication/authentication.module').then((m) => m.AuthenticationModule)
   },
   {
     path: 'error',
-    loadChildren: () =>
-      import('./error/error.module').then((m) => m.ErrorModule),
+    loadChildren: () => import('./error/error.module').then((m) => m.ErrorModule)
   },
   {
     path: '**',
     redirectTo: 'error/error404',
-    pathMatch: 'full',
-  },
+    pathMatch: 'full'
+  }
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule],
+  exports: [RouterModule]
 })
 export class AppRoutingModule {}

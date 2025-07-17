@@ -1,0 +1,19 @@
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <img src="/assets/img/ues/logo-ues-blanco.png" alt="Logo" class="logo" />
+      <span>Facultad de Ingeniería y Arquitectura</span>
+    </div>
+
+    <button class="menu-toggle" (click)="toggleMenu()">
+      <i class="fa-solid fa-bars icon"></i>
+    </button>
+
+    <div class="navbar-links" [ngClass]="{ open: menuOpen }">
+      <a routerLink="/" routerLinkActive="active" class="nav-link">Home</a>
+      <a routerLink="/quienes-somos" routerLinkActive="active" class="nav-link">Sobre nosotros</a>
+      <a routerLink="/contactos" routerLinkActive="active" class="nav-link">Contactos</a>
+      <a routerLink="/login" routerLinkActive="active" class="nav-link">Acceder</a>
+    </div>
+  </div>
+</nav>
