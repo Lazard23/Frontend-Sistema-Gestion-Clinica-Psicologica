@@ -10,7 +10,14 @@
     </button>
 
     <div class="navbar-links" [ngClass]="{ open: menuOpen }">
-      <a routerLink="/" routerLinkActive="active" class="nav-link">Home</a>
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link"
+      >
+        Home
+      </a>
       <a routerLink="/about" routerLinkActive="active" class="nav-link">Sobre nosotros</a>
       <a routerLink="/contacts" routerLinkActive="active" class="nav-link">Contactos</a>
       <a routerLink="/login" routerLinkActive="active" class="nav-link">Acceder</a>
