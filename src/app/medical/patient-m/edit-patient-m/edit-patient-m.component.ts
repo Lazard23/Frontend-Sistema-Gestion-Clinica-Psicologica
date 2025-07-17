@@ -8,56 +8,51 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./edit-patient-m.component.scss']
 })
 export class EditPatientMComponent {
-  public selectedValue !: string  ;
-  public name:string = '';
-  public surname:string = '';
-  public mobile:string = '';
-  public email:string = '';
+  public selectedValue!: string;
+  public name: string = '';
+  public surname: string = '';
+  public mobile: string = '';
+  public email: string = '';
 
-  public birth_date:string = '';
-  public gender:number = 1;
-  public education:string = '';
-  public address:string = '';
+  public birth_date: string = '';
+  public gender: number = 1;
+  public education: string = '';
+  public address: string = '';
 
-  public antecedent_family:string = '';
-  public antecedent_personal:string = '';
-  public antecedent_allergic:string = '';
+  public antecedent_family: string = '';
+  public antecedent_personal: string = '';
+  public antecedent_allergic: string = '';
 
-  public name_companion:string = '';
-  public surname_companion:string = '';
-  public mobile_companion:string = '';
-  public relationship_companion:string = '';
+  public name_companion: string = '';
+  public surname_companion: string = '';
+  public mobile_companion: string = '';
+  public relationship_companion: string = '';
 
-  public name_responsible:string = '';
-  public surname_responsible:string = '';
-  public mobile_responsible:string = '';
-  public relationship_responsible:string = '';
+  public name_responsible: string = '';
+  public surname_responsible: string = '';
+  public mobile_responsible: string = '';
+  public relationship_responsible: string = '';
 
-  public current_disease:string = '';
+  public current_disease: string = '';
 
-  public ta :number = 0;
-  public temperatura :number = 0;
-  public fc :number = 0;
-  public fr :number = 0;
-  public peso :number = 0;
+  public ta: number = 0;
+  public temperatura: number = 0;
+  public fc: number = 0;
+  public fr: number = 0;
+  public peso: number = 0;
 
-  public n_document:any = null;
+  public n_document: any = null;
 
-  public roles:any = [];
+  public roles: any = [];
 
-  public FILE_AVATAR:any;
-  public IMAGEN_PREVIZUALIZA:any = 'assets/img/user-06.jpg';
+  public FILE_AVATAR: any;
+  public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
 
-  public text_success:string = '';
-  public text_validation:string = '';
+  public text_success: string = '';
+  public text_validation: string = '';
 
-  public patient_id:any;
-  constructor(
-    public patientService: PatientMService,
-    public activedRoute: ActivatedRoute,
-  ) {
-    
-  }
+  public patient_id: any;
+  constructor(public patientService: PatientMService, public activedRoute: ActivatedRoute) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -65,10 +60,10 @@ export class EditPatientMComponent {
     //   console.log(resp);
     //   this.roles = resp.roles;
     // })
-    this.activedRoute.params.subscribe((resp:any) => {
+    this.activedRoute.params.subscribe((resp: any) => {
       this.patient_id = resp.id;
-    })
-    this.patientService.showPatient(this.patient_id).subscribe((resp:any) => {
+    });
+    this.patientService.showPatient(this.patient_id).subscribe((resp: any) => {
       console.log(resp);
 
       this.name = resp.patient.name;
@@ -76,7 +71,9 @@ export class EditPatientMComponent {
       this.email = resp.patient.email;
       this.mobile = resp.patient.mobile;
       this.n_document = resp.patient.n_document;
-      this.birth_date = resp.patient.birth_date ? new Date(resp.patient.birth_date).toISOString() : '';
+      this.birth_date = resp.patient.birth_date
+        ? new Date(resp.patient.birth_date).toISOString()
+        : '';
       this.gender = resp.patient.gender;
       this.education = resp.patient.education;
       this.address = resp.patient.address;
@@ -100,109 +97,110 @@ export class EditPatientMComponent {
       this.fr = resp.patient.fr;
       this.peso = resp.patient.peso;
       this.IMAGEN_PREVIZUALIZA = resp.patient.avatar;
-    })
+    });
   }
 
-  save(){
+  save() {
     this.text_validation = '';
-    if(!this.name || !this.n_document || !this.surname || !this.mobile){
-      this.text_validation = "LOS CAMPOS SON NECESARIOS (Nombre,Apellido,° n de document, telefono)";
+    if (!this.name || !this.n_document || !this.surname || !this.mobile) {
+      this.text_validation =
+        'LOS CAMPOS SON NECESARIOS (Nombre,Apellido,° n de document, telefono)';
       return;
     }
-    if(!this.name_companion || !this.surname_companion){
-      this.text_validation = "EL NOPMBRE Y APELLIDO DEL ACOMPAÑANTE ES OBLIGATORIO (Nombre,Apellido)";
+    if (!this.name_companion || !this.surname_companion) {
+      this.text_validation =
+        'EL NOMBRE Y APELLIDO DEL ACOMPAÑANTE ES OBLIGATORIO (Nombre,Apellido)';
       return;
     }
 
-    if(!this.ta || !this.temperatura || !this.fc || !this.fr || !this.peso){
-      this.text_validation = "LOS SIGNOS VITALES SON OBLIGATORIO";
+    if (!this.ta || !this.temperatura || !this.fc || !this.fr || !this.peso) {
+      this.text_validation = 'LOS SIGNOS VITALES SON OBLIGATORIO';
       return;
     }
 
     console.log(this.selectedValue);
 
     let formData = new FormData();
-    formData.append("name",this.name);
-    formData.append("surname",this.surname);
-    if(this.email){
-      formData.append("email",this.email);
+    formData.append('name', this.name);
+    formData.append('surname', this.surname);
+    if (this.email) {
+      formData.append('email', this.email);
     }
-    formData.append("mobile",this.mobile);
-    formData.append("n_document",this.n_document);
-    if(this.birth_date){
-      formData.append("birth_date",this.birth_date);
+    formData.append('mobile', this.mobile);
+    formData.append('n_document', this.n_document);
+    if (this.birth_date) {
+      formData.append('birth_date', this.birth_date);
     }
-    formData.append("gender",this.gender+"");
-    if(this.education){
-      formData.append("education",this.education);
+    formData.append('gender', this.gender + '');
+    if (this.education) {
+      formData.append('education', this.education);
     }
-    if(this.address){
-      formData.append("address",this.address);
+    if (this.address) {
+      formData.append('address', this.address);
     }
-    if(this.FILE_AVATAR){
-      formData.append("imagen",this.FILE_AVATAR);
+    if (this.FILE_AVATAR) {
+      formData.append('imagen', this.FILE_AVATAR);
     }
-    if(this.antecedent_family){
-      formData.append("antecedent_family",this.antecedent_family);
+    if (this.antecedent_family) {
+      formData.append('antecedent_family', this.antecedent_family);
     }
-    if(this.antecedent_personal){
-      formData.append("antecedent_personal",this.antecedent_personal);
+    if (this.antecedent_personal) {
+      formData.append('antecedent_personal', this.antecedent_personal);
     }
-    if(this.antecedent_allergic){
-      formData.append("antecedent_allergic",this.antecedent_allergic);
-    }
-
-    formData.append("name_companion",this.name_companion);
-    formData.append("surname_companion",this.surname_companion);
-    if(this.mobile_companion){
-      formData.append("mobile_companion",this.mobile_companion);
-    }
-    if(this.relationship_companion){
-      formData.append("relationship_companion",this.relationship_companion);
-    }
-    if(this.name_responsible){
-      formData.append("name_responsible",this.name_responsible);
-    }
-    if(this.surname_responsible){
-      formData.append("surname_responsible",this.surname_responsible);
-    }
-    if(this.mobile_responsible){
-      formData.append("mobile_responsible",this.mobile_responsible);
-    }
-    if(this.relationship_responsible){
-      formData.append("relationship_responsible",this.relationship_responsible);
-    }
-    if(this.current_disease){
-      formData.append("current_disease",this.current_disease);
+    if (this.antecedent_allergic) {
+      formData.append('antecedent_allergic', this.antecedent_allergic);
     }
 
-    formData.append("ta",this.ta+"");
-    formData.append("temperatura",this.temperatura+"");
-    formData.append("fc",this.fc+"");
-    formData.append("fr",this.fr+"");
-    formData.append("peso",this.peso+"");
-    this.patientService.updatePatient(this.patient_id,formData).subscribe((resp:any) => {
+    formData.append('name_companion', this.name_companion);
+    formData.append('surname_companion', this.surname_companion);
+    if (this.mobile_companion) {
+      formData.append('mobile_companion', this.mobile_companion);
+    }
+    if (this.relationship_companion) {
+      formData.append('relationship_companion', this.relationship_companion);
+    }
+    if (this.name_responsible) {
+      formData.append('name_responsible', this.name_responsible);
+    }
+    if (this.surname_responsible) {
+      formData.append('surname_responsible', this.surname_responsible);
+    }
+    if (this.mobile_responsible) {
+      formData.append('mobile_responsible', this.mobile_responsible);
+    }
+    if (this.relationship_responsible) {
+      formData.append('relationship_responsible', this.relationship_responsible);
+    }
+    if (this.current_disease) {
+      formData.append('current_disease', this.current_disease);
+    }
+
+    formData.append('ta', this.ta + '');
+    formData.append('temperatura', this.temperatura + '');
+    formData.append('fc', this.fc + '');
+    formData.append('fr', this.fr + '');
+    formData.append('peso', this.peso + '');
+    this.patientService.updatePatient(this.patient_id, formData).subscribe((resp: any) => {
       console.log(resp);
 
-      if(resp.message == 403){
+      if (resp.message == 403) {
         this.text_validation = resp.message_text;
-      }else{
+      } else {
         this.text_success = 'El paciente ha sido editado correctamente';
       }
-    })
+    });
   }
 
-  loadFile($event:any){
-    if($event.target.files[0].type.indexOf("image") < 0){
+  loadFile($event: any) {
+    if ($event.target.files[0].type.indexOf('image') < 0) {
       // alert("SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN");
-      this.text_validation = "SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN";
+      this.text_validation = 'SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN';
       return;
     }
     this.text_validation = '';
     this.FILE_AVATAR = $event.target.files[0];
     let reader = new FileReader();
     reader.readAsDataURL(this.FILE_AVATAR);
-    reader.onloadend = () => this.IMAGEN_PREVIZUALIZA = reader.result;
+    reader.onloadend = () => (this.IMAGEN_PREVIZUALIZA = reader.result);
   }
-  
 }
