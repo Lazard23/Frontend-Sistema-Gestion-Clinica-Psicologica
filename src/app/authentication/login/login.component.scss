@@ -1,0 +1,46 @@
+.login-max-width {
+  max-width: 600px;
+}
+
+.logo-img {
+  max-width: 200px;
+  max-height: 200px;
+}
+
+.login-title {
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.form-label {
+  margin-bottom: 0.5rem;
+  color: #2c3e50;
+  font-weight: 500;
+}
+
+.no-border-left {
+  border-left: none !important;
+}
+
+.no-border-sides {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.login-button {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.login-side-bg {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+}
+
+.right-side-img {
+  max-width: 80%;
+  height: auto;
+  border-radius: 15px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
