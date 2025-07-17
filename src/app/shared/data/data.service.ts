@@ -269,28 +269,28 @@ export class DataService {
           ]
         },
         {
-          menuValue: 'Staff',
+          menuValue: 'Personal médico',
           hasSubRoute: true,
           showSubRoute: false,
           base: 'staffs',
           img: 'assets/img/icons/menu-icon-08.svg',
           subMenus: [
             {
-              menuValue: 'Staff List',
+              menuValue: 'Lista de personal',
               route: routes.staffList,
               base: routes.staffList,
               permision: 'list_staff',
               show_nav: true
             },
             {
-              menuValue: 'Add Staff',
+              menuValue: 'Agregar personal',
               route: routes.addStaff,
               base: routes.addStaff,
               permision: 'register_staff',
               show_nav: true
             },
             {
-              menuValue: 'Edit Staff',
+              menuValue: 'Editar personal',
               route: '',
               base: '',
               permision: 'edit_staff',

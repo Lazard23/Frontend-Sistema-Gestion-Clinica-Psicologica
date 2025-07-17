@@ -5,7 +5,7 @@
       <div class="row">
         <div class="col-sm-12">
           <ul class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Citas </a></li>
+            <li class="breadcrumb-item"><a href="#">Citas</a></li>
             <li class="breadcrumb-item">
               <i class="feather icon-chevron-right"></i>
             </li>
@@ -34,28 +34,24 @@
                           [(ngModel)]="searchDataValue"
                           (keyup.enter)="searchData()"
                         />
-                        <a class="btn"
-                          ><img src="assets/img/icons/search-normal.svg" alt=""
-                        /></a>
+                        <a class="btn"><img src="assets/img/icons/search-normal.svg" alt="" /></a>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div class="col">
                   <div class="form-group local-forms" *ngIf="!isPermited()">
-                    <label
-                      >Especialidades <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Especialidades
+                      <span class="login-danger">*</span>
+                    </label>
                     <mat-select
                       [(ngModel)]="specialitie_id"
                       [ngModelOptions]="{ standalone: true }"
                       class="form-control select"
                       placeholder="Seleccionar especialidad"
                     >
-                      <mat-option
-                        *ngFor="let data of specialities"
-                        [value]="data.id"
-                      >
+                      <mat-option *ngFor="let data of specialities" [value]="data.id">
                         {{ data.name }}
                       </mat-option>
                     </mat-select>
@@ -63,7 +59,10 @@
                 </div>
                 <div class="col">
                   <div class="form-group local-forms">
-                    <label>Fecha <span class="login-danger">*</span></label>
+                    <label>
+                      Fecha
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       class="form-control datetimepicker"
                       [(ngModel)]="date"
@@ -79,34 +78,32 @@
                       onclick="return false;"
                       (click)="searchData()"
                       class="btn btn-dark add-pluss ms-2"
-                      >Filtro</a
                     >
-                    <a
-                      routerLink="/appointment-m/register"
-                      class="btn btn-primary add-pluss ms-2"
-                      ><img src="assets/img/icons/plus.svg" alt=""
-                    /></a>
+                      Filtro
+                    </a>
+                    <a routerLink="/appointment-m/register" class="btn btn-primary add-pluss ms-2">
+                      <img src="assets/img/icons/plus.svg" alt="" />
+                    </a>
                     <a
                       href="javascript:;"
                       (click)="PageSize()"
                       class="btn btn-primary doctor-refresh ms-2"
-                      ><img src="assets/img/icons/re-fresh.svg" alt=""
-                    /></a>
+                    >
+                      <img src="assets/img/icons/re-fresh.svg" alt="" />
+                    </a>
                   </div>
                 </div>
                 <div class="col-auto text-end float-end ms-auto download-grp">
-                  <a href="javascript:;" class="me-2"
-                    ><img src="assets/img/icons/pdf-icon-01.svg" alt=""
-                  /></a>
-                  <a href="javascript:;" class="me-2"
-                    ><img src="assets/img/icons/pdf-icon-02.svg" alt=""
-                  /></a>
-                  <a href="javascript:;" class="me-2"
-                    ><img src="assets/img/icons/pdf-icon-03.svg" alt=""
-                  /></a>
-                  <a href="javascript:;"
-                    ><img src="assets/img/icons/pdf-icon-04.svg" alt=""
-                  /></a>
+                  <a href="javascript:;" class="me-2">
+                    <img src="assets/img/icons/pdf-icon-01.svg" alt="" />
+                  </a>
+                  <a href="javascript:;" class="me-2">
+                    <img src="assets/img/icons/pdf-icon-02.svg" alt="" />
+                  </a>
+                  <a href="javascript:;" class="me-2">
+                    <img src="assets/img/icons/pdf-icon-03.svg" alt="" />
+                  </a>
+                  <a href="javascript:;"><img src="assets/img/icons/pdf-icon-04.svg" alt="" /></a>
                 </div>
               </div>
             </div>
@@ -138,7 +135,7 @@
                     <td>
                       {{
                         data.segment_hour.format_segment.format_hour_start +
-                          " - " +
+                          ' - ' +
                           data.segment_hour.format_segment.format_hour_end
                       }}
                     </td>
@@ -151,34 +148,30 @@
                         }"
                         class="custom-badge"
                       >
-                        {{ data.status == 1 ? "PENDIENTE" : "ATENDIDO" }}
+                        {{ data.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
                       </button>
                     </td>
                     <td>{{ data.created_at }}</td>
                     <td class="text-end">
-                      <div
-                        class="dropdown dropdown-action"
-                        *ngIf="data.id != 1"
-                      >
+                      <div class="dropdown dropdown-action" *ngIf="data.id != 1">
                         <a
                           href="javascript:void(0);"
                           class="action-icon dropdown-toggle"
                           data-bs-toggle="dropdown"
                           aria-expanded="false"
-                          ><i class="fa fa-ellipsis-v"></i
-                        ></a>
+                        >
+                          <i class="fa fa-ellipsis-v"></i>
+                        </a>
                         <div class="dropdown-menu dropdown-menu-end">
                           <!--  -->
                           <a
                             class="dropdown-item"
                             *ngIf="isPermision('edit_appointment')"
-                            [routerLink]="[
-                              '/appointment-m/list/edit/',
-                              data.id
-                            ]"
-                            ><i class="fa-solid fa-pen-to-square m-r-5"></i>
-                            EditarS</a
+                            [routerLink]="['/appointment-m/list/edit/', data.id]"
                           >
+                            <i class="fa-solid fa-pen-to-square m-r-5"></i>
+                            EditarS
+                          </a>
                           <a
                             class="dropdown-item"
                             *ngIf="isPermision('delete_appointment')"
@@ -186,23 +179,23 @@
                             (click)="selectUser(data)"
                             data-bs-toggle="modal"
                             [attr.data-bs-target]="'#delete_staff-' + data.id"
-                            ><i class="fa fa-trash-alt m-r-5"></i> Eliminar</a
                           >
+                            <i class="fa fa-trash-alt m-r-5"></i>
+                            Eliminar
+                          </a>
 
                           <a
                             class="dropdown-item"
                             *ngIf="isPermision('attention_appointment')"
-                            [routerLink]="[
-                              '/appointment-m/list/atencion-medica/',
-                              data.id
-                            ]"
-                            ><img
+                            [routerLink]="['/appointment-m/list/atencion-medica/', data.id]"
+                          >
+                            <img
                               src="assets/img/icons/doctor-dash-01.svg"
                               style="background: #000"
                               alt=""
                             />
-                            Atención</a
-                          >
+                            Atención
+                          </a>
                         </div>
                       </div>
                     </td>
@@ -215,12 +208,7 @@
                       <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                           <div class="modal-body text-center">
-                            <img
-                              src="assets/img/sent.png"
-                              alt=""
-                              width="50"
-                              height="46"
-                            />
+                            <img src="assets/img/sent.png" alt="" width="50" height="46" />
                             <h3 *ngIf="appointment_selected">
                               ¿Seguro de eliminar esta cita?
                               {{ appointment_selected.id }}?
@@ -230,8 +218,9 @@
                                 href="javascript:void(0);"
                                 class="btn btn-white me-1"
                                 data-bs-dismiss="modal"
-                                >Close</a
                               >
+                                Close
+                              </a>
                               <button
                                 type="submit"
                                 class="btn btn-danger"
@@ -250,9 +239,9 @@
               <div class="table_footer">
                 <div class="col-sm-12 col-md-5">
                   <div class="dataTables_info">
-                    Showing {{ serialNumberArray[0] }} to
-                    {{ serialNumberArray[serialNumberArray.length - 1] }} of
-                    {{ totalData }} entries
+                    Mostrando del {{ serialNumberArray[0] }} al
+                    {{ serialNumberArray[serialNumberArray.length - 1] }} de
+                    {{ totalData }} registros
                   </div>
                 </div>
 
@@ -270,13 +259,12 @@
                           class="page-link"
                           href="javascript:void(0);"
                           tabindex="-1"
-                          >Previous</a
                         >
+                          Previous
+                        </a>
                       </li>
 
-                      <ng-container
-                        *ngFor="let item of pageNumberArray; let i = index"
-                      >
+                      <ng-container *ngFor="let item of pageNumberArray; let i = index">
                         <li
                           class="page-item"
                           [class.active]="item === currentPage"
@@ -302,35 +290,22 @@
                         </li>
                         <li
                           class="page-item"
-                          *ngIf="
-                            i === 0 &&
-                            pageNumberArray.length > 6 &&
-                            currentPage > 2
-                          "
+                          *ngIf="i === 0 && pageNumberArray.length > 6 && currentPage > 2"
                           [hidden]="currentPage === 1"
                           (click)="moveToPage(currentPage - 2)"
                         >
-                          <a class="page-link" href="javascript:void(0);">
-                            ...
-                          </a>
+                          <a class="page-link" href="javascript:void(0);">...</a>
                         </li>
                         <li
-                          *ngIf="
-                            i === pageNumberArray.length - 2 &&
-                            pageNumberArray.length > 6
-                          "
+                          *ngIf="i === pageNumberArray.length - 2 && pageNumberArray.length > 6"
                           [hidden]="
-                            currentPage >=
-                              pageNumberArray[pageNumberArray.length - 2] ||
-                            totalData <
-                              serialNumberArray[serialNumberArray.length - 1]
+                            currentPage >= pageNumberArray[pageNumberArray.length - 2] ||
+                            totalData < serialNumberArray[serialNumberArray.length - 1]
                           "
                           class="page-item"
                           (click)="moveToPage(currentPage + 2)"
                         >
-                          <a class="page-link" href="javascript:void(0);">
-                            ...
-                          </a>
+                          <a class="page-link" href="javascript:void(0);">...</a>
                         </li>
                       </ng-container>
 
@@ -338,8 +313,7 @@
                         class="page-item"
                         [ngClass]="{
                           disabled:
-                            currentPage ===
-                              pageNumberArray[pageNumberArray.length - 1] ||
+                            currentPage === pageNumberArray[pageNumberArray.length - 1] ||
                             appointmentList.length === 0
                         }"
                       >
@@ -347,7 +321,8 @@
                           (click)="getMoreData('next')"
                           class="page-link"
                           href="javascript:void(0);"
-                          >Next
+                        >
+                          Next
                         </a>
                       </li>
                     </ul>
