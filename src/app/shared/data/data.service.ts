@@ -587,6 +587,13 @@ export class DataService {
               base: routes.listadoRooms,
               permision: 'list_rooms', //nombre en bd
               show_nav: true
+            },
+            {
+              menuValue: 'Agregar sala',
+              route: routes.addRooms,
+              base: routes.addRooms,
+              permision: 'add_rooms',
+              show_nav: true
             }
           ]
         }

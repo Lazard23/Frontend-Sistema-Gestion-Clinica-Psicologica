@@ -364,4 +364,7 @@ export class routes {
   public static get listadoRooms(): string {
     return this.baseUrl + '/rooms/list';
   }
+  public static get addRooms(): string {
+    return this.baseUrl + '/rooms/add';
+  }
 }
