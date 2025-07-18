@@ -1,5 +1,4 @@
 export class routes {
-
   private static Url = '';
 
   public static get baseUrl(): string {
@@ -361,5 +360,8 @@ export class routes {
   }
   public static get listadoRole(): string {
     return this.baseUrl + '/roles/list';
+  }
+  public static get listadoRooms(): string {
+    return this.baseUrl + '/rooms/list';
   }
 }

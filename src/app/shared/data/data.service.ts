@@ -573,6 +573,22 @@ export class DataService {
           permision: 'settings',
           show_nav: true,
           subMenus: []
+        },
+        {
+          menuValue: 'Salas',
+          hasSubRoute: true,
+          showSubRoute: false,
+          base: 'rooms',
+          img: 'assets/img/icons/chat-icon-01.svg',
+          subMenus: [
+            {
+              menuValue: 'Listado de salas', //nombre en interfaz
+              route: routes.listadoRooms, //URL de acceso
+              base: routes.listadoRooms,
+              permision: 'list_rooms', //nombre en bd
+              show_nav: true
+            }
+          ]
         }
       ]
     }
