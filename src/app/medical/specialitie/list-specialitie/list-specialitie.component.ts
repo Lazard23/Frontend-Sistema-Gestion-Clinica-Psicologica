@@ -8,7 +8,7 @@ import { MatTableDataSource } from '@angular/material/table';
   styleUrls: ['./list-specialitie.component.scss']
 })
 export class ListSpecialitieComponent {
-  public specialitiesList:any = [];
+  public specialitiesList: any = [];
   dataSource!: MatTableDataSource<any>;
 
   public showFilter = false;
@@ -16,8 +16,8 @@ export class ListSpecialitieComponent {
   public lastIndex = 0;
   public pageSize = 10;
   public totalData = 0;
-  public skip = 0;//MIN
-  public limit: number = this.pageSize;//MAX
+  public skip = 0; //MIN
+  public limit: number = this.pageSize; //MAX
   public pageIndex = 0;
   public serialNumberArray: Array<number> = [];
   public currentPage = 1;
@@ -25,24 +25,20 @@ export class ListSpecialitieComponent {
   public pageSelection: Array<any> = [];
   public totalPages = 0;
 
-  public specialitie_generals:any = [];
-  public specialitie_selected:any;
-  public user:any;
+  public specialitie_generals: any = [];
+  public specialitie_selected: any;
+  public user: any;
 
-  constructor(
-    public specialitiesService: SpecialitieService,
-  ){
-
-  }
+  constructor(public specialitiesService: SpecialitieService) {}
   ngOnInit() {
     this.getTableData();
     this.user = this.specialitiesService.authService.user;
   }
-  isPermision(permission:string){
-    if(this.user.roles.includes('Super-Admin')){
+  isPermision(permission: string) {
+    if (this.user.roles.includes('Super-Admin')) {
       return true;
     }
-    if(this.user.permissions.includes(permission)){
+    if (this.user.permissions.includes(permission)) {
       return true;
     }
     return false;
@@ -51,16 +47,13 @@ export class ListSpecialitieComponent {
     this.specialitiesList = [];
     this.serialNumberArray = [];
 
-    this.specialitiesService.listSpecialities().subscribe((resp:any) => {
-
+    this.specialitiesService.listSpecialities().subscribe((resp: any) => {
       console.log(resp);
 
       this.totalData = resp.specialities.length;
       this.specialitie_generals = resp.specialities;
       this.getTableDataGeneral();
-    })
-
-
+    });
   }
 
   getTableDataGeneral() {
@@ -70,7 +63,6 @@ export class ListSpecialitieComponent {
     this.specialitie_generals.map((res: any, index: number) => {
       const serialNumber = index + 1;
       if (index >= this.skip && serialNumber <= this.limit) {
-        
         this.specialitiesList.push(res);
         this.serialNumberArray.push(serialNumber);
       }
@@ -79,27 +71,30 @@ export class ListSpecialitieComponent {
     this.calculateTotalPages(this.totalData, this.pageSize);
   }
 
-  selectSpecialitie(rol:any){
+  selectSpecialitie(rol: any) {
     this.specialitie_selected = rol;
   }
 
-  deleteSpecialitie(){
+  deleteSpecialitie() {
+    this.specialitiesService
+      .deleteSpecialities(this.specialitie_selected.id)
+      .subscribe((resp: any) => {
+        console.log(resp);
+        let INDEX = this.specialitiesList.findIndex(
+          (item: any) => item.id == this.specialitie_selected.id
+        );
+        if (INDEX != -1) {
+          this.specialitiesList.splice(INDEX, 1);
 
-    this.specialitiesService.deleteSpecialities(this.specialitie_selected.id).subscribe((resp:any) => {
-      console.log(resp);
-      let INDEX = this.specialitiesList.findIndex((item:any) => item.id == this.specialitie_selected.id);
-      if(INDEX != -1){
-        this.specialitiesList.splice(INDEX,1);
+          $('#delete_patient').hide();
+          $('#delete_patient').removeClass('show');
+          $('.modal-backdrop').remove();
+          $('body').removeClass();
+          $('body').removeAttr('style');
 
-        $('#delete_patient').hide();
-        $("#delete_patient").removeClass("show");
-        $(".modal-backdrop").remove();
-        $("body").removeClass();
-        $("body").removeAttr("style");
-
-        this.specialitie_selected = null;
-      }
-    })
+          this.specialitie_selected = null;
+        }
+      });
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public searchData(value: any): void {
@@ -113,7 +108,7 @@ export class ListSpecialitieComponent {
     if (!sort.active || sort.direction === '') {
       this.specialitiesList = data;
     } else {
-      this.specialitiesList = data.sort((a:any, b:any) => {
+      this.specialitiesList = data.sort((a: any, b: any) => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const aValue = (a as any)[sort.active];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

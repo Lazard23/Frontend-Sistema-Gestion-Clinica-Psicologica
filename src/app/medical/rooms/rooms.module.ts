@@ -5,17 +5,19 @@ import { RoomsRoutingModule } from './rooms-routing.module';
 import { RoomsComponent } from './rooms.component';
 import { ListRoomsComponent } from './list-rooms/list-rooms.component';
 import { AddRoomsComponent } from './add-rooms/add-rooms.component';
-
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 @NgModule({
-  declarations: [
-    RoomsComponent,
-    ListRoomsComponent,
-    AddRoomsComponent
-  ],
+  declarations: [RoomsComponent, ListRoomsComponent, AddRoomsComponent],
   imports: [
     CommonModule,
-    RoomsRoutingModule
+    RoomsRoutingModule,
+    FormsModule,
+    ReactiveFormsModule,
+    HttpClientModule,
+    RouterModule
   ]
 })
-export class RoomsModule { }
+export class RoomsModule {}
