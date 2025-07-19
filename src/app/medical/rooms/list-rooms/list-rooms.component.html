@@ -133,9 +133,9 @@
                         <div class="modal-content">
                           <div class="modal-body text-center">
                             <img src="assets/img/sent.png" alt="" width="50" height="46" />
-                            <h3 *ngIf="specialitie_selected">
+                            <h3 *ngIf="room_selected">
                               ¿Estás seguro de eliminar la sala
-                              {{ specialitie_selected.name }}?
+                              {{ room_selected.name }}?
                             </h3>
                             <div class="m-t-20">
                               <a
@@ -145,11 +145,7 @@
                               >
                                 Cerrar
                               </a>
-                              <button
-                                type="submit"
-                                class="btn btn-danger"
-                                (click)="deleteSpecialitie()"
-                              >
+                              <button type="submit" class="btn btn-danger" (click)="deleteRoom()">
                                 Eliminar
                               </button>
                             </div>

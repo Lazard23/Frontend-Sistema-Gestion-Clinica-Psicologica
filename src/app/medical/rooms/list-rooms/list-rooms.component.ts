@@ -27,7 +27,7 @@ export class ListRoomsComponent {
   public totalPages = 0;
 
   public rooms_generals: any = [];
-  public specialitie_selected: any;
+  public room_selected: any;
   public user: any;
 
   constructor(public specialitiesService: RoomsService) {}
@@ -73,29 +73,26 @@ export class ListRoomsComponent {
   }
 
   selectSpecialitie(rol: any) {
-    this.specialitie_selected = rol;
+    this.room_selected = rol;
   }
 
-  deleteSpecialitie() {
-    this.specialitiesService
-      .deleteSpecialities(this.specialitie_selected.id)
-      .subscribe((resp: any) => {
-        console.log(resp);
-        let INDEX = this.roomsList.findIndex(
-          (item: any) => item.id == this.specialitie_selected.id
-        );
-        if (INDEX != -1) {
-          this.roomsList.splice(INDEX, 1);
+  deleteRoom() {
+    this.specialitiesService.deleteRoom(this.room_selected.id).subscribe((resp: any) => {
+      console.log(resp);
+      let INDEX = this.roomsList.findIndex((item: any) => item.id == this.room_selected.id);
+      if (INDEX != -1) {
+        this.roomsList.splice(INDEX, 1);
 
-          $('#delete_patient').hide();
-          $('#delete_patient').removeClass('show');
-          $('.modal-backdrop').remove();
-          $('body').removeClass();
-          $('body').removeAttr('style');
+        $('#delete_patient').hide();
+        $('#delete_patient').removeClass('show');
+        $('.modal-backdrop').remove();
+        $('body').removeClass();
+        $('body').removeAttr('style');
 
-          this.specialitie_selected = null;
-        }
-      });
+        this.totalData--;
+        this.room_selected = null;
+      }
+    });
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public searchData(value: string): void {

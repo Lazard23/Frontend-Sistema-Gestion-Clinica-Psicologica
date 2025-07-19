@@ -33,15 +33,15 @@ export class RoomsService {
     return this.http.post(URL, data, { headers: headers });
   }
 
-  editRoom(data: any, id_specialitie: any) {
+  editRoom(data: any, id_room: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_specialitie;
+    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_room;
     return this.http.put(URL, data, { headers: headers });
   }
 
-  deleteSpecialities(id_specialitie: any) {
+  deleteRoom(id_room: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/specialities/' + id_specialitie;
+    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_room;
     return this.http.delete(URL, { headers: headers });
   }
 }
