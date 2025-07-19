@@ -21,9 +21,9 @@ export class RoomsService {
     return this.http.get(URL, { headers: headers });
   }
 
-  showSpecialities(role_id: string) {
+  showRoom(room_id: string) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/specialities/' + role_id;
+    let URL = URL_SERVICIOS + '/doctors/rooms/' + room_id;
     return this.http.get(URL, { headers: headers });
   }
 
@@ -33,9 +33,9 @@ export class RoomsService {
     return this.http.post(URL, data, { headers: headers });
   }
 
-  editSpecialities(data: any, id_specialitie: any) {
+  editRoom(data: any, id_specialitie: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/specialities/' + id_specialitie;
+    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_specialitie;
     return this.http.put(URL, data, { headers: headers });
   }
 
