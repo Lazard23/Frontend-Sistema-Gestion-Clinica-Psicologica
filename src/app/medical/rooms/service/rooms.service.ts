@@ -15,15 +15,21 @@ export class RoomsService {
     return this.http.get(URL, { headers: headers });
   }
 
+  listDoctors() {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors';
+    return this.http.get(URL, { headers: headers });
+  }
+
   showSpecialities(role_id: string) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/specialities/' + role_id;
     return this.http.get(URL, { headers: headers });
   }
 
-  storeSpecialities(data: any) {
+  storeRoom(data: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/specialities';
+    let URL = URL_SERVICIOS + '/doctors/rooms/store';
     return this.http.post(URL, data, { headers: headers });
   }
 

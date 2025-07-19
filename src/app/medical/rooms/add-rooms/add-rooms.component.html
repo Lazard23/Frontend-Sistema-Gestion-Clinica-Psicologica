@@ -28,7 +28,11 @@
             <div class="form-group row">
               <label class="col-form-label col-md-2">Encargada</label>
               <div class="col-md-10">
-                <input type="text" name="user_id" [(ngModel)]="user_id" class="form-control" />
+                <select [(ngModel)]="userId" name="user_id" class="form-select">
+                  <option *ngFor="let psicologa of psychologistsList" [value]="psicologa.id">
+                    {{ psicologa.name }} {{ psicologa.surname }}
+                  </option>
+                </select>
               </div>
             </div>
             <div class="form-group row">
@@ -64,7 +68,7 @@
               <div class="col-md-8">
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                   <strong>Exito!</strong>
-                  LA ESPECIALIDAD SE CREO CORRECTAMENTE.
+                  LA SALA SE CREO CORRECTAMENTE.
                   <button
                     type="button"
                     class="btn-close"

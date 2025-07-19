@@ -8,14 +8,25 @@ import { RoomsService } from '../service/rooms.service';
 })
 export class AddRoomsComponent {
   name: string = '';
-  user_id: Number = 0;
+  userId: Number = 0;
   link: string = '';
 
   valid_form: boolean = false;
   valid_form_success: boolean = false;
   text_validation: any = null;
+
+  psychologistsList: any[] = [];
+
   constructor(public roomsService: RoomsService) {}
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.roomsService.listDoctors().subscribe((resp: any) => {
+      this.psychologistsList = resp.users.data; // ajusta según la estructura real
+
+      if (this.psychologistsList.length > 0) {
+        this.userId = this.psychologistsList[0].id;
+      }
+    });
+  }
 
   save() {
     this.valid_form = false;
@@ -25,21 +36,22 @@ export class AddRoomsComponent {
     }
     let data = {
       name: this.name,
-      userId: this.user_id,
+      user_id: this.userId,
       link: this.link
     };
     this.valid_form_success = false;
     this.text_validation = null;
     console.log('La room a registrar es: ', data);
-    /*
-    this.specialitieService.storeSpecialities(data).subscribe((resp: any) => {
+
+    this.roomsService.storeRoom(data).subscribe((resp: any) => {
       console.log(resp);
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
         this.name = '';
+        this.link = '';
         this.valid_form_success = true;
       }
-    });*/
+    });
   }
 }
