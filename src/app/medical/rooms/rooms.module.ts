@@ -8,9 +8,10 @@ import { AddRoomsComponent } from './add-rooms/add-rooms.component';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { EditRoomComponent } from './edit-room/edit-room.component';
 
 @NgModule({
-  declarations: [RoomsComponent, ListRoomsComponent, AddRoomsComponent],
+  declarations: [RoomsComponent, ListRoomsComponent, AddRoomsComponent, EditRoomComponent],
   imports: [
     CommonModule,
     RoomsRoutingModule,

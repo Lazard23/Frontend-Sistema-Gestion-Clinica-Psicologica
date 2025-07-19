@@ -594,6 +594,20 @@ export class DataService {
               base: routes.addRooms,
               permision: 'add_rooms',
               show_nav: true
+            },
+            {
+              menuValue: 'Editar sala',
+              route: routes.addRooms,
+              base: routes.addRooms,
+              permision: 'edit_room',
+              show_nav: false
+            },
+            {
+              menuValue: 'Eliminar sala',
+              route: routes.addRooms,
+              base: routes.addRooms,
+              permision: 'delete_room',
+              show_nav: false
             }
           ]
         }

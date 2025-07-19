@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { RoomsComponent } from './rooms.component';
 import { ListRoomsComponent } from './list-rooms/list-rooms.component';
 import { AddRoomsComponent } from './add-rooms/add-rooms.component';
+import { EditRoomComponent } from './edit-room/edit-room.component';
 
 const routes: Routes = [
   {
@@ -16,6 +17,10 @@ const routes: Routes = [
       {
         path: 'add',
         component: AddRoomsComponent
+      },
+      {
+        path: 'edit/:id',
+        component: EditRoomComponent
       }
     ]
   }

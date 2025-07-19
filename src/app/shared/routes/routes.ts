@@ -367,4 +367,7 @@ export class routes {
   public static get addRooms(): string {
     return this.baseUrl + '/rooms/add';
   }
+  public static get editRoom(): string {
+    return this.baseUrl + '/rooms/edit/:id';
+  }
 }
