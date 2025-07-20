@@ -268,34 +268,22 @@
 
               <div class="row align-items-center py-4">
                 <div class="col-12 py-4">
-                  <h4>Pago:</h4>
+                  <h4>Estudios:</h4>
                 </div>
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
-                      Monto de pago
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input class="form-control" [(ngModel)]="amount" name="amount" type="number" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Metodo de pago
+                      Modalidad en la que estudia:
                       <span class="login-danger">*</span>
                     </label>
                     <mat-select
-                      [(ngModel)]="method_payment"
-                      [ngModelOptions]="{ standalone: true }"
+                      [(ngModel)]="modality"
+                      name="modality"
                       class="form-control select"
-                      placeholder="Select  Metodo"
+                      placeholder="Seleccione una modalidad"
                     >
-                      <mat-option value="EFECTIVO">EFECTIVO</mat-option>
-                      <mat-option value="TRANSFERENCIA">TRANSFERENCIA</mat-option>
-                      <mat-option value="YAPE">YAPE</mat-option>
-                      <mat-option value="PLIN">PLIN</mat-option>
+                      <mat-option value="en_linea">En línea</mat-option>
+                      <mat-option value="presencial">Presencial</mat-option>
                     </mat-select>
                   </div>
                 </div>
@@ -303,16 +291,112 @@
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
-                      Monto de adelanto
+                      Escuela donde está inscrito:
+                      <span class="login-danger">*</span>
+                    </label>
+                    <mat-select
+                      [(ngModel)]="faculty_id"
+                      [ngModelOptions]="{ standalone: true }"
+                      class="form-control select"
+                      placeholder="Seleccione su facultad"
+                    >
+                      <mat-option value="0">INGENIERIA Y ARQUITECTURA</mat-option>
+                      <mat-option value="1">MEDICINA</mat-option>
+                      <mat-option value="2">PSICOLOGIA</mat-option>
+                      <mat-option value="3">MEXICO</mat-option>
+                    </mat-select>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group local-forms">
+                    <label>
+                      Lugar donde reside:
                       <span class="login-danger">*</span>
                     </label>
                     <input
                       class="form-control"
-                      [(ngModel)]="amount_add"
-                      name="amount_add"
-                      type="number"
+                      [(ngModel)]="direction"
+                      name="direction"
+                      type="text"
                     />
                   </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-6">
+                  <div class="form-group local-forms">
+                    <label>
+                      Materias que cursa actualmente:
+                      <span class="login-danger">*</span>
+                    </label>
+
+                    <!-- Input y botón en la misma línea -->
+                    <div class="d-flex">
+                      <input
+                        class="form-control me-2"
+                        [(ngModel)]="actual_subject"
+                        name="actual_subject"
+                        type="text"
+                        placeholder="Ej. COS115"
+                      />
+                      <button
+                        type="button"
+                        (click)="addSubject()"
+                        class="btn btn-primary"
+                        [disabled]="subjects.length >= 5 || !actual_subject"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <!-- Materias agregadas en horizontal -->
+                    <div class="mt-2">
+                      <span
+                        *ngFor="let subject of subjects; let i = index"
+                        class="badge bg-secondary me-1"
+                      >
+                        {{ subject }}
+                        <button
+                          type="button"
+                          class="btn-close btn-close-white btn-sm ms-2"
+                          aria-label="Eliminar"
+                          (click)="removeSubject(i)"
+                        ></button>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-4">
+                  <div class="form-group local-forms">
+                    <label>
+                      Fecha actual
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input type="text" class="form-control" [value]="currentDateTime" readonly />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ubicación para la atención psicológica -->
+              <div class="row align-items-center py-4">
+                <div class="col-12 py-4">
+                  <h4>Ubicación:</h4>
+                </div>
+
+                <div class="form-group local-forms ms-3 mb-3">
+                  <p class="fs-6">Edificio A. Costado oriente del Auditorio Miguel Mármol.</p>
+                  <p class="fs-6">Cubículo 3-1 Lic. Isabel Yanes</p>
+                  <p class="fs-6">Cubículo 3-2 Lic. Teresa Bautista</p>
+                </div>
+
+                <div class="ratio ratio-16x9 rounded border">
+                  <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.976488015573!2d-89.20404782493385!3d13.719873286668602!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f6330845876a2ed%3A0x627ae6cb30d216cf!2sAuditorio%20Miguel%20Marmol!5e0!3m2!1ses!2ssv!4v1750368121702!5m2!1ses!2ssv"
+                    style="border: 0"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                  ></iframe>
                 </div>
               </div>
 

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
+import { AuthService } from 'src/app/shared/auth/auth.service';
 
 @Component({
   selector: 'app-add-appointments',
@@ -20,9 +21,14 @@ export class AddAppointmentsComponent {
   name_companion: string = '';
   surname_companion: string = '';
 
-  amount: number = 0;
-  amount_add: number = 0;
-  method_payment: string = '';
+  //
+  currentDateTime: string = '';
+
+  modality: string = 'en linea'; // o 'presencial' si quieres que esté preseleccionado
+  faculty_id: any;
+  direction: string = '';
+  actual_subject: string = '';
+  subjects: Array<string> = [];
 
   DOCTORS: any = [];
   DOCTOR_SELECTED: any;
@@ -30,24 +36,47 @@ export class AddAppointmentsComponent {
 
   public text_success: string = '';
   public text_validation: string = '';
-  constructor(public appointmentService: AppointmentService) {}
+  constructor(public appointmentService: AppointmentService, public authService: AuthService) {}
 
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
+    this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
+
+    const user = this.authService.user;
+    console.log('USUARIO LOGEADO', user);
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
       this.specialities = resp.specialities;
     });
   }
+  setCurrentDateTime(): void {
+    const now = new Date();
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    };
+    this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
+  }
+  addSubject(): void {
+    const subject = this.actual_subject.trim();
+
+    if (subject && this.subjects.length < 5 && !this.subjects.includes(subject)) {
+      this.subjects.push(subject);
+      this.actual_subject = '';
+    }
+  }
+
+  removeSubject(index: number): void {
+    this.subjects.splice(index, 1);
+  }
+
   save() {
     this.text_validation = '';
-
-    if (this.amount < this.amount_add) {
-      this.text_validation =
-        'EL MONTO INGRESADO COMO ADELANTO NO PUEDE SER MAYOR AL COSTO DE LA CITA MEDICA';
-      return;
-    }
 
     if (
       !this.name ||
@@ -58,10 +87,7 @@ export class AddAppointmentsComponent {
       !this.surname_companion ||
       !this.date_appointment ||
       !this.specialitie_id ||
-      !this.selected_segment_hour ||
-      !this.amount ||
-      !this.amount_add ||
-      !this.method_payment
+      !this.selected_segment_hour
     ) {
       this.text_validation =
         'LOS CAMPOS SON NECESARIOS (SEGMENTO DE HORA, LA FECHA , LA ESPECIALIDAD, PACIENTE Y PAGOS)';
@@ -80,18 +106,20 @@ export class AddAppointmentsComponent {
       date_appointment: this.date_appointment,
       specialitie_id: this.specialitie_id,
       doctor_schedule_join_hour_id: this.selected_segment_hour.id,
-      amount: this.amount,
-      amount_add: this.amount_add,
-      method_payment: this.method_payment
+      modality: this.modality,
+      faculty_id: this.faculty_id,
+      direction: this.direction,
+      subjects: this.subjects
     };
 
     console.log('LA CITA SE AREGARA CON: ', data);
 
+    /*
     this.appointmentService.registerAppointment(data).subscribe((resp: any) => {
       console.log(resp);
 
       this.text_success = 'LA CITA MEDICA SE REGISTRO CON EXITO';
-    });
+    });*/
   }
 
   filtro() {
