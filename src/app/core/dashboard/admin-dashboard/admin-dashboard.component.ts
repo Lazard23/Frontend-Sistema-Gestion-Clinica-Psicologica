@@ -48,6 +48,7 @@ export type ChartOptions = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   labels: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  title: ApexTitleSubtitle;
 };
 interface data {
   value: string ;
@@ -454,4 +455,23 @@ export class AdminDashboardComponent {
     {value: '2021'},
     {value: '2020'},
   ];
+
+  public chartOptionsBarSimple: Partial<ChartOptions> = {
+    series: [
+      {
+        name: "My-series",
+        data: [5, 41, 35, 51, 49, 62, 69]
+      }
+    ],
+    chart: {
+      height: 400,
+      type: "bar"
+    },
+    title: {
+      text: "Actividad por Escuela"
+    },
+    xaxis: {
+      categories: ["Civil", "Electrica", "Industrial", "Arquitectura", "Sistemas", "Quimica", "Mecanica"]
+    }
+  };
 }

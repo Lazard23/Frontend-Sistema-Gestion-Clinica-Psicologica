@@ -4,8 +4,8 @@ Este proyecto es el frontend de la aplicación clínica desarrollado en Angular.
 
 ## Requisitos
 
-- Node.js instalado (versión recomendada: == 18.16.1)
-- Angular CLI instalado globalmente (npm install -g @angular/cli@16)
+- Node.js instalado (versión recomendada: == 20.19.4)
+- Angular CLI instalado globalmente (npm install -g @angular/cli@17.3.17)
 
 ## Instalación
 
@@ -32,6 +32,12 @@ ng serve
 
 ```
 https://localhost:4200
+```
+
+5. Instala la libreria para la gráfica de esculas:
+
+```
+npm install apexcharts ng-apexcharts --save 
 ```
 
 Abre tu navegador y navega a esa URL para usar la aplicación.
