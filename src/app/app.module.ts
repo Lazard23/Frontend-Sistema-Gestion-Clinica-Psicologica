@@ -7,6 +7,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SharedModule } from './shared/shared.module';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { PermisionInterceptorInterceptor } from './permision-interceptor.interceptor';
+import { NgApexchartsModule } from 'ng-apexcharts';
 
 // import { HeaderComponent } from './common-component/header/header.component';
 // import { SidebarComponent } from './common-component/sidebar/sidebar.component';
@@ -21,7 +22,8 @@ import { PermisionInterceptorInterceptor } from './permision-interceptor.interce
     BrowserModule,
     AppRoutingModule,
     BrowserAnimationsModule,
-    SharedModule
+    SharedModule,
+    NgApexchartsModule
   ],
   providers: [
     {
