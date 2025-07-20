@@ -194,7 +194,7 @@ export class DataService {
   }
   public sideBar = [
     {
-      tittle: 'Main',
+      tittle: 'Módulos', //se cambio de Main Módulos
       showAsTab: false,
       separateRoute: false,
       menu: [

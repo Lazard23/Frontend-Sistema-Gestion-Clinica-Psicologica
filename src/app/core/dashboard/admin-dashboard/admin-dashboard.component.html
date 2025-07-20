@@ -19,76 +19,266 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="morning-user">
-                        <h2>Good Morning, <span>{{ user.name + ' ' + user.surname }}</span></h2>
-                        <p>Have a nice day at work</p>
-                    </div>
-                </div>
-                <div class="col-md-6 position-blk">
-                    <div class="morning-img">
-                        <img src="assets/img/morning-img-01.png" alt="">
+                        <!--<h2>Bienvenido, <span>{{ user.name + ' ' + user.surname }}</span></h2>-->
+                        <h2>Bienvenido, <span>{{user.surname }}</span></h2>
+                        <p>¡Que tengas un buen día en el trabajo!</p>
                     </div>
                 </div>
             </div>
         </div>
-        
+
+        <!-- INICIO: Totales por escuela en 2 filas -->
+
+
+  <!-- Stack the columns on mobile by making one full-width and the other half-width -->
+<div class="row">
+    <div class="col 12 col-md-8">
         <div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-            <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
-                <div class="dash-widget">
-                    <div class="dash-boxs comman-flex-center">
-                        <img src="assets/img/icons/calendar.svg" alt="">
+            <div class="container text-start">
+                <div class="row">
+                    <!-- Caja 1: Ingeniería Civil -->
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/ing-civil.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Ingeniería Civil</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="dash-content dash-count">
-                        <h4>Appointments</h4>
-                        <!-- [countUp]="250" [options]="{duration: 10}" -->
-                        <h2><span class="counter-up" >{{ num_appointments_current }}/ <small>{{ num_appointments_before }}</small> </span></h2>
-                        <p *ngIf="porcentaje_d >= 0"><span class="passive-view"><i class="feather icon-arrow-up-right me-1"></i>{{ porcentaje_d }}%</span> vs last month</p>
-                        <p *ngIf="porcentaje_d < 0"><span class="negative-view"><i class="feather icon-arrow-down-right me-1"></i>{{ porcentaje_d }}%</span> vs last month</p>
+
+                    <!-- Caja 2: Ingeniería Eléctrica -->
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/ing-electricity.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Ingeniería Eléctrica</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Caja 3: Ingeniería Industrial -->
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/ing-industrial.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Ingeniería Industrial</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Caja 4: Arquitectura -->
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/arquitectura.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Arquitectura</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
-                <div class="dash-widget">
-                    <div class="dash-boxs comman-flex-center">
-                        <img src="assets/img/icons/profile-add.svg" alt="">
+                <div class="row">
+                    <!-- Caja 5: Sistemas Informáticos -->
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/ing-informatica.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Sistemas Informáticos</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="dash-content dash-count">
-                        <h4>New Patients</h4>
-                        <!-- [countUp]="140" [options]="{duration: 10}" -->
-                        <h2><span class="counter-up" >{{ num_patients_current }}/ <small>{{ num_patients_before }}</small> </span></h2>
-                        <p *ngIf="porcentaje_dp >= 0"><span class="passive-view"><i class="feather icon-arrow-up-right me-1"></i>{{ porcentaje_dp }}%</span> vs last month</p>
-                        <p *ngIf="porcentaje_dp < 0"><span class="negative-view"><i class="feather icon-arrow-down-right me-1"></i>{{ porcentaje_dp }}%</span> vs last month</p>
+
+                    <!-- Caja 6: Química y Alimentos -->
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/ing-quimica.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Química y Alimentos</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
-                <div class="dash-widget">
-                    <div class="dash-boxs comman-flex-center">
-                        <img src="assets/img/icons/scissor.svg" alt="">
+
+                    <!-- Caja 7: Ingeniería Mecánica -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/ing-mecanica.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>Ingeniería Mecánica</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="dash-content dash-count">
-                        <h4>Operations</h4>
-                        <!-- [countUp]="56" [options]="{duration: 10}" -->
-                        <h2><span class="counter-up" >{{ num_appointments_attetion_current }}/ <small>{{ num_appointments_attetion_before }}</small> </span></h2>
-                        <p *ngIf="porcentaje_da >= 0"><span class="passive-view"><i class="feather icon-arrow-down-right me-1"></i>{{ porcentaje_da }}%</span> vs last month</p>
-                        <p *ngIf="porcentaje_da < 0"><span class="negative-view"><i class="feather icon-arrow-down-right me-1"></i>{{ porcentaje_da }}%</span> vs last month</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6 col-sm-6 col-lg-6 col-xl-3">
-                <div class="dash-widget">
-                    <div class="dash-boxs comman-flex-center">
-                        <img src="assets/img/icons/empty-wallet.svg" alt="">
-                    </div>
-                    <div class="dash-content dash-count">
-                        <h4>Earnings</h4>
-                        <!-- [countUp]="20250" [options]="{duration: 10}" -->
-                        <h2>$<span class="counter-up" > {{ appointments_total_current }}/ <small>{{ appointments_total_before }}</small> </span></h2>
-                        <p *ngIf="porcentaje_dt >= 0"><span class="passive-view"><i class="feather icon-arrow-up-right me-1"></i>{{ porcentaje_dt }}%</span> vs last month</p>
-                        <p *ngIf="porcentaje_dt < 0"><span class="negative-view"><i class="feather icon-arrow-down-right me-1"></i>{{ porcentaje_dt }}%</span> vs last month</p>
+
+                    <!-- Caja 8: TOTAL -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="dash-widget small-card">
+                            <div class="row">
+                                <div class="col-sm-5 col-md-4">
+                                    <div class="dash-boxs comman-flex-center">
+                                        <img src="assets/img/icons/total.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
+                                    <h4>TOTAL</h4>
+                                </div>
+                            </div>
+                            <div class="row row-cols-1">
+                                <div class="col">
+                                    <div class="container text-center">
+                                        <div class="dash-content dash-count">
+                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
+                                </div>
+                            </div>  
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+        <div class="col-12 col-md-4">
+            <div class="">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="chart-title">
+                            <p><strong>Actividad por Escuela</strong></p>
+                        </div>	
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- FIN: Totales por escuela -->
+
         <div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
             <div class="col-12 col-md-12 col-lg-6 col-xl-9">
                 <div class="card">
@@ -322,4 +512,3 @@
             </div>
         </div> -->
     </div>
-</div>
