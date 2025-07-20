@@ -282,8 +282,8 @@
                       class="form-control select"
                       placeholder="Seleccione una modalidad"
                     >
-                      <mat-option value="en_linea">En línea</mat-option>
-                      <mat-option value="presencial">Presencial</mat-option>
+                      <mat-option value="0">En línea</mat-option>
+                      <mat-option value="1">Presencial</mat-option>
                     </mat-select>
                   </div>
                 </div>
@@ -295,15 +295,14 @@
                       <span class="login-danger">*</span>
                     </label>
                     <mat-select
-                      [(ngModel)]="faculty_id"
+                      [(ngModel)]="degree_program_id"
                       [ngModelOptions]="{ standalone: true }"
                       class="form-control select"
                       placeholder="Seleccione su facultad"
                     >
-                      <mat-option value="0">INGENIERIA Y ARQUITECTURA</mat-option>
-                      <mat-option value="1">MEDICINA</mat-option>
-                      <mat-option value="2">PSICOLOGIA</mat-option>
-                      <mat-option value="3">MEXICO</mat-option>
+                      <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
+                        {{ data.name }}
+                      </mat-option>
                     </mat-select>
                   </div>
                 </div>

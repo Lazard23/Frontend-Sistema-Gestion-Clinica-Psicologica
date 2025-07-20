@@ -23,9 +23,11 @@ export class AddAppointmentsComponent {
 
   //
   currentDateTime: string = '';
+  degreePrograms: any = [];
+  user_id: number = this.authService.user.id;
 
   modality: string = 'en linea'; // o 'presencial' si quieres que esté preseleccionado
-  faculty_id: any;
+  degree_program_id: any;
   direction: string = '';
   actual_subject: string = '';
   subjects: Array<string> = [];
@@ -43,11 +45,16 @@ export class AddAppointmentsComponent {
     //Add 'implements OnInit' to the class.
     this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
 
-    const user = this.authService.user;
-    console.log('USUARIO LOGEADO', user);
+    console.log('USUARIO LOGEADO', this.user_id);
+
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
       this.specialities = resp.specialities;
+    });
+
+    this.appointmentService.listDegreePrograms().subscribe((resp: any) => {
+      this.degreePrograms = resp.degreePrograms;
+      console.log('Las carreras son: ', this.degreePrograms);
     });
   }
   setCurrentDateTime(): void {
@@ -96,19 +103,21 @@ export class AddAppointmentsComponent {
 
     let data = {
       doctor_id: this.DOCTOR_SELECTED.doctor.id,
-      // "patient_id",
+      patient_id: this.user_id,
+      /* NO
+      direction: this.direction,
       name: this.name,
       surname: this.surname,
       mobile: this.mobile,
       n_document: this.n_document,
       name_companion: this.name_companion,
       surname_companion: this.surname_companion,
+      */
       date_appointment: this.date_appointment,
       specialitie_id: this.specialitie_id,
       doctor_schedule_join_hour_id: this.selected_segment_hour.id,
       modality: this.modality,
-      faculty_id: this.faculty_id,
-      direction: this.direction,
+      degree_program_id: this.degree_program_id,
       subjects: this.subjects
     };
 
