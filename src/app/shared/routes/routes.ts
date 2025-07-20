@@ -73,6 +73,9 @@ export class routes {
   public static get editAppointment(): string {
     return this.baseUrl + '/appointments/edit-appointment';
   }
+  public static get atencionMedica(): string {
+    return this.baseUrl + 'list/atencion-medica/:id';
+  }
   public static get addAsset(): string {
     return this.baseUrl + '/assets/add-asset';
   }
