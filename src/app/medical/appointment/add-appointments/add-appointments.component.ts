@@ -17,9 +17,8 @@ export class AddAppointmentsComponent {
   name: string = '';
   surname: string = '';
   mobile: string = '';
-  n_document: number = 0;
-  name_companion: string = '';
-  surname_companion: string = '';
+  student_id: string = '';
+  email: string = '';
 
   //
   currentDateTime: string = '';
@@ -28,7 +27,7 @@ export class AddAppointmentsComponent {
 
   appointment_modality: number = 1;
   modality: number = 1;
-  degree_program_id: any;
+  degree_program_id: number = 0;
   direction: string = '';
   actual_subject: string = '';
   subjects: Array<string> = [];
@@ -56,6 +55,16 @@ export class AddAppointmentsComponent {
     this.appointmentService.listDegreePrograms().subscribe((resp: any) => {
       this.degreePrograms = resp.degreePrograms;
       console.log('Las carreras son: ', this.degreePrograms);
+    });
+
+    this.appointmentService.listSubjects(this.user_id).subscribe((resp: any) => {
+      resp.subjects.map((s: any) => {
+        this.subjects.push(s.name);
+      });
+      this.degree_program_id = resp.subjects[0].degree_programs_id;
+      this.modality = resp.subjects[0].modality_id;
+      console.log('Las ultimas materias que lleva, son: ', this.subjects);
+      console.log('El id de la carrera:', this.degree_program_id);
     });
   }
   setCurrentDateTime(): void {
@@ -148,18 +157,18 @@ export class AddAppointmentsComponent {
   }
 
   filterPatient() {
-    this.appointmentService.listPatient(this.n_document + '').subscribe((resp: any) => {
+    this.appointmentService.listPatient(this.student_id + '').subscribe((resp: any) => {
       console.log(resp);
       if (resp.message == 403) {
         this.name = '';
         this.surname = '';
         this.mobile = '';
-        this.n_document = 0;
+        this.student_id = '';
       } else {
         this.name = resp.name;
         this.surname = resp.surname;
         this.mobile = resp.mobile;
-        this.n_document = resp.n_document;
+        this.student_id = resp.n_document;
       }
     });
   }
@@ -168,6 +177,6 @@ export class AddAppointmentsComponent {
     this.name = '';
     this.surname = '';
     this.mobile = '';
-    this.n_document = 0;
+    this.student_id = '';
   }
 }

@@ -48,6 +48,12 @@ export class AppointmentService {
     return this.http.get(URL, { headers: headers });
   }
 
+  listSubjects(user_id: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/subjects/' + user_id;
+    return this.http.get(URL, { headers: headers });
+  }
+
   registerAppointment(data: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointmet';

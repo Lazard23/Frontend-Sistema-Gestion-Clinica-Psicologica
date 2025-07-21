@@ -207,7 +207,7 @@
                   <h4>Datos del paciente:</h4>
                   <button class="btn btn-sm btn-dark" (click)="resetPatient()">O</button>
                 </div>
-                <div class="col-12 col-md-6 col-xl-4">
+                <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
                       Nombres
@@ -217,7 +217,7 @@
                   </div>
                 </div>
 
-                <div class="col-12 col-md-6 col-xl-4">
+                <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
                       Apellidos
@@ -240,14 +240,14 @@
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
-                      N° Documento
+                      Carnet
                       <span class="login-danger">*</span>
                     </label>
                     <input
                       class="form-control"
                       (keyup.enter)="filterPatient()"
-                      [(ngModel)]="n_document"
-                      name="n_document"
+                      [(ngModel)]="student_id"
+                      name="student_id"
                       type="number"
                     />
                   </div>
@@ -256,29 +256,24 @@
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
                     <label>
-                      Nombre del Acompañante
+                      Correo institucional
                       <span class="login-danger">*</span>
                     </label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="name_companion"
-                      type="text"
-                      name="name_companion"
-                    />
+                    <input class="form-control" [(ngModel)]="email" type="email" name="email" />
                   </div>
                 </div>
 
-                <div class="col-12 col-sm-3">
+                <div class="col-12">
                   <div class="form-group local-forms">
                     <label>
-                      Apellido del Acompañante
+                      Lugar donde reside:
                       <span class="login-danger">*</span>
                     </label>
                     <input
-                      type="text"
                       class="form-control"
-                      [(ngModel)]="surname_companion"
-                      name="surname_companion"
+                      [(ngModel)]="direction"
+                      name="direction"
+                      type="text"
                     />
                   </div>
                 </div>
@@ -300,8 +295,8 @@
                       class="form-control select"
                       placeholder="Seleccione una modalidad"
                     >
-                      <mat-option value="1">En línea</mat-option>
-                      <mat-option value="2">Presencial</mat-option>
+                      <mat-option [value]="1">En línea</mat-option>
+                      <mat-option [value]="2">Presencial</mat-option>
                     </mat-select>
                   </div>
                 </div>
@@ -322,21 +317,6 @@
                         {{ data.name }}
                       </mat-option>
                     </mat-select>
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="form-group local-forms">
-                    <label>
-                      Lugar donde reside:
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="direction"
-                      name="direction"
-                      type="text"
-                    />
                   </div>
                 </div>
 
