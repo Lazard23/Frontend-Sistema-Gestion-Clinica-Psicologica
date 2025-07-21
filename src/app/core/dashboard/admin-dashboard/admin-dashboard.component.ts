@@ -95,6 +95,7 @@ export type ChartOptionsTwo = {
 export class AdminDashboardComponent {
   public routes = routes;
   public selectedValue : string = "2023";
+  public selectedMonth : string = "ENERO";
   @ViewChild('chart') chart!: ChartComponent;
   public chartOptionsOne: Partial<ChartOptions>;
   public chartOptionsOneTwo: Partial<ChartOptionsTwo>;
@@ -174,14 +175,9 @@ export class AdminDashboardComponent {
       },
       series: [
         {
-          name: 'Male',
+          name: 'Mes',
           color: '#2E37A4',
-          data: [],//[20, 30, 41, 67, 22, 43, 40, 10, 30, 20, 40],
-        },
-        {
-          name: 'Female',
-          color: '#00D3C7',
-          data: [],//[13, 23, 20, 8, 13, 27, 30, 25, 10, 15, 20],
+          data: [20, 30, 41, 67, 22, 43, 40, 10, 30, 20, 40],//[20, 30, 41, 67, 22, 43, 40, 10, 30, 20, 40],
         },
       ],
       xaxis: {
@@ -282,32 +278,119 @@ export class AdminDashboardComponent {
   }
 
   ngOnInit(): void {
-    //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
-    //Add 'implements OnInit' to the class.
     this.user = this.dashboardService.authService.user;
-    if(this.user.roles.includes("Super-Admin") || this.user.permissions.includes("admin_dashboard")){
-      this.dashboardService.dashboardAdmin({}).subscribe((resp:any) => {
-        console.log(resp);
+    if (this.user.roles.includes("Super-Admin") || this.user.permissions.includes("admin_dashboard")) {
+      this.dashboardService.dashboardAdmin({}).subscribe((resp: any) => {
         this.appointments = resp.appointments.data;
-  
+
         this.num_appointments_current = resp.num_appointments_current;
         this.num_appointments_before = resp.num_appointments_before;
         this.porcentaje_d = resp.porcentaje_d;
-  
+
         this.num_patients_current = resp.num_patients_current;
         this.num_patients_before = resp.num_patients_before;
         this.porcentaje_dp = resp.porcentaje_dp;
-  
+
         this.num_appointments_attetion_current = resp.num_appointments_attetion_current;
         this.num_appointments_attetion_before = resp.num_appointments_attetion_before;
         this.porcentaje_da = resp.porcentaje_da;
-  
+
         this.appointments_total_current = resp.num_appointments_total_current;
         this.appointments_total_before = resp.num_appointments_total_before;
         this.porcentaje_dt = resp.porcentaje_dt;
-      })
+      });
       this.dashboardAdminYear();
     }
+
+    // Mejorar la gráfica chartOptionsOne: por mes y tipo área, con datos de ejemplo
+    this.chartOptionsOne = {
+      chart: {
+        height: 230,
+        type: 'area',
+        toolbar: {
+          show: false,
+        },
+        zoom: {
+          enabled: false
+        }
+      },
+      grid: {
+        show: true,
+        xaxis: {
+          lines: {
+            show: false
+          }
+        },
+        yaxis: {
+          lines: {
+            show: true
+          }
+        },
+      },
+      responsive: [
+        {
+          breakpoint: 480,
+          options: {
+            legend: {
+              position: 'bottom',
+              offsetX: -10,
+              offsetY: 0,
+            },
+          },
+        },
+      ],
+      dataLabels: {
+        enabled: false,
+      },
+      stroke: {
+        curve: 'smooth',
+        width: 2
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          shadeIntensity: 1,
+          opacityFrom: 0.4,
+          opacityTo: 0.9,
+          stops: [0, 90, 100]
+        }
+      },
+      series: [
+        {
+          name: 'Consultas',
+          color: '#2E37A4',
+          data: [25, 32, 45, 60, 48, 55, 70, 65, 58, 62, 75, 80],
+        },
+        {
+          name: 'Ingresos',
+          color: '#00D3C7',
+          data: [15, 22, 35, 50, 38, 45, 60, 55, 48, 52, 65, 70],
+        }
+      ],
+      xaxis: {
+        categories: [
+          'Enero',
+          'Febrero',
+          'Marzo',
+          'Abril',
+          'Mayo',
+          'Junio',
+          'Julio',
+          'Agosto',
+          'Septiembre',
+          'Octubre',
+          'Noviembre',
+          'Diciembre',
+        ],
+        axisBorder: {
+          show: false,
+        },
+      },
+      legend: {
+        show: true,
+        position: 'top'
+      }
+    };
   }
 
   dashboardAdminYear(){
@@ -450,10 +533,18 @@ export class AdminDashboardComponent {
   }
 
   selecedList: data[] = [
-    {value: '2023'},
-    {value: '2022'},
-    {value: '2021'},
-    {value: '2020'},
+    {value: 'ENE'},
+    {value: 'BRE'},
+    {value: 'MAR'},
+    {value: 'ABR'},
+    {value: 'MAR'},
+    {value: 'JUN'},
+    {value: 'JUL'},
+    {value: 'AGOS'},
+    {value: 'SEP'},
+    {value: 'OCT'},
+    {value: 'NOVI'},
+    {value: 'DIC'},
   ];
 
   public chartOptionsBarSimple: Partial<ChartOptions> = {
@@ -527,6 +618,25 @@ export class AdminDashboardComponent {
         "Presencial",
         "Distancia"
       ]
+    }
+  };
+  // Gráfico 4: Área de barras
+  public chartOptionsBarArea: Partial<ChartOptions> = {
+    series: [
+      {
+        name: "Mes de atención",
+        data: [5, 41, 35, 51, 49, 62, 69, 41, 35, 51, 49, 62]
+      }
+    ],
+    chart: {
+      height: 400,
+      type: "area"
+    },
+    title: {
+      text: ""
+    },
+    xaxis: {
+      categories: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
     }
   };
 }
