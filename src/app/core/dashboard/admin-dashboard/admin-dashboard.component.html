@@ -31,254 +31,50 @@
 
 
   <!-- Stack the columns on mobile by making one full-width and the other half-width -->
-<div class="row">
-    <div class="col 12 col-md-8">
-        <div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-            <div class="container text-start">
-                <div class="row">
-                    <!-- Caja 1: Ingeniería Civil -->
-                    <div class="col-12 col-sm-4 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/ing-civil.svg" alt="">
-                                    </div>
+<!-- INICIO: Totales por escuela en 2 filas mejoradas y responsive -->
+<div class="row g-3 align-items-stretch">
+    <div class="col-12 col-md-8 d-flex">
+        <div class="row g-3 flex-grow-1 w-100">
+            <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
+                <ng-container *ngFor="let box of [
+                    { icon: 'ing-civil.svg', label: 'Ingeniería Civil' },
+                    { icon: 'ing-electricity.svg', label: 'Ingeniería Eléctrica' },
+                    { icon: 'ing-industrial.svg', label: 'Ingeniería Industrial' },
+                    { icon: 'arquitectura.svg', label: 'Arquitectura' },
+                    { icon: 'ing-informatica.svg', label: 'Sistemas Informáticos' },
+                    { icon: 'ing-quimica.svg', label: 'Química y Alimentos' },
+                    { icon: 'ing-mecanica.svg', label: 'Ingeniería Mecánica' },
+                    { icon: 'total.svg', label: 'TOTAL' }
+                ]; let i = index">
+                    <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
+                        <div class="dash-widget small-card w-100 h-100">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="dash-boxs comman-flex-center me-2">
+                                    <img [src]="'assets/img/icons/' + box.icon" alt="">
                                 </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Ingeniería Civil</h4>
-                                </div>
+                                <h4 class="mb-0">{{ box.label }}</h4>
                             </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
+                            <div class="dash-content dash-count text-center">
+                                <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
                             </div>
+                            <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 60px;"></div>
                         </div>
                     </div>
-
-                    <!-- Caja 2: Ingeniería Eléctrica -->
-                    <div class="col-12 col-sm-4 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/ing-electricity.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Ingeniería Eléctrica</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Caja 3: Ingeniería Industrial -->
-                    <div class="col-12 col-sm-4 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/ing-industrial.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Ingeniería Industrial</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Caja 4: Arquitectura -->
-                    <div class="col-12 col-sm-4 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/arquitectura.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Arquitectura</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <!-- Caja 5: Sistemas Informáticos -->
-                    <div class="col-12 col-sm-4 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/ing-informatica.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Sistemas Informáticos</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Caja 6: Química y Alimentos -->
-                    <div class="col-12 col-sm-4 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/ing-quimica.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Química y Alimentos</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Caja 7: Ingeniería Mecánica -->
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/ing-mecanica.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>Ingeniería Mecánica</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Caja 8: TOTAL -->
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="dash-widget small-card">
-                            <div class="row">
-                                <div class="col-sm-5 col-md-4">
-                                    <div class="dash-boxs comman-flex-center">
-                                        <img src="assets/img/icons/total.svg" alt="">
-                                    </div>
-                                </div>
-                                <div class="col-sm-5 offset-sm-2 col-md-6 offset-md-0">
-                                    <h4>TOTAL</h4>
-                                </div>
-                            </div>
-                            <div class="row row-cols-1">
-                                <div class="col">
-                                    <div class="container text-center">
-                                        <div class="dash-content dash-count">
-                                            <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 10px;"></div>
-                                </div>
-                            </div>  
-                        </div>
-                    </div>
-                </div>
-            </div>
+                </ng-container>
+            </ng-container>
         </div>
     </div>
-        <div class="col-12 col-md-4">
-            <div class="">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="chart-title">
-                                <div style="text-align:center">
-                                    <apx-chart
-                                        [series]="chartOptionsBarSimple.series"
-                                        [chart]="chartOptionsBarSimple.chart"
-                                        [xaxis]="chartOptionsBarSimple.xaxis"
-                                        [title]="chartOptionsBarSimple.title!"
-                                    >
-                                </apx-chart>
-                            </div>
-                        </div>	
+    <div class="col-12 col-md-4 d-flex align-items-stretch">
+        <div class="card h-100 w-100">
+            <div class="card-body d-flex align-items-center justify-content-center h-100">
+                <div class="chart-title w-100">
+                    <div style="text-align:center">
+                        <apx-chart
+                            [series]="chartOptionsBarSimple.series"
+                            [chart]="chartOptionsBarSimple.chart"
+                            [xaxis]="chartOptionsBarSimple.xaxis"
+                            [title]="chartOptionsBarSimple.title!">
+                        </apx-chart>
                     </div>
                 </div>
             </div>
@@ -286,6 +82,76 @@
     </div>
 </div>
 <!-- FIN: Totales por escuela -->
+
+<!--Inicio de las graficas de total por sexo-->
+<div class="container-fluid py-4">
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <div class="card h-100 text-white">
+                <div class="card-body">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-4 mb-2 mb-sm-0">
+                            <!-- contenido adicional o iconos -->
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mb-2">
+                                    <span class="fw-bold">400</span>
+                                </div>
+                                <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mt-2">
+                                    <span class="fw-bold">430</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-8">
+                            <apx-chart
+                                [series]="chartOptionsBarHorizontal.series"
+                                [chart]="chartOptionsBarHorizontal.chart"
+                                [plotOptions]="chartOptionsBarHorizontal.plotOptions"
+                                [xaxis]="chartOptionsBarHorizontal.xaxis"
+                                [title]="chartOptionsBarHorizontal.title!">
+                            </apx-chart>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="card h-100 text-white">
+                <div class="card-body">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-4 mb-2 mb-sm-0">
+                            <!-- contenido adicional o iconos -->
+                            <div class="d-flex flex-column h-100 justify-content-between">
+                                <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mb-2">
+                                    <span class="fw-bold">400</span>
+                                </div>
+                                <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mt-2">
+                                    <span class="fw-bold">430</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-8"><!--FALTA SU GRÁFICA-->  
+                            <apx-chart
+                                [series]="chartOptionsBarHorizontalmodalidad.series"
+                                [chart]="chartOptionsBarHorizontalmodalidad.chart"
+                                [plotOptions]="chartOptionsBarHorizontalmodalidad.plotOptions"
+                                [xaxis]="chartOptionsBarHorizontalmodalidad.xaxis"
+                                [title]="chartOptionsBarHorizontalmodalidad.title!">
+                            </apx-chart>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--FIN de las graficas de total por sexo-->
+
+
+
+
+
+
+
 
         <div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
             <div class="col-12 col-md-12 col-lg-6 col-xl-9">

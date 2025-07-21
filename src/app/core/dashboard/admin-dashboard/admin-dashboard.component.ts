@@ -459,7 +459,7 @@ export class AdminDashboardComponent {
   public chartOptionsBarSimple: Partial<ChartOptions> = {
     series: [
       {
-        name: "My-series",
+        name: "Escuelas",
         data: [5, 41, 35, 51, 49, 62, 69]
       }
     ],
@@ -472,6 +472,61 @@ export class AdminDashboardComponent {
     },
     xaxis: {
       categories: ["Civil", "Electrica", "Industrial", "Arquitectura", "Sistemas", "Quimica", "Mecanica"]
+    }
+  };
+
+  // Gráfico 2: Barras horizontales
+  public chartOptionsBarHorizontal: Partial<ChartOptions> = {
+    series: [
+      {
+        name: "Género",
+        data: [400, 430]
+      }
+    ],
+    chart: {
+      height: 150,
+      type: "bar"
+    },
+    plotOptions: {
+      bar: {
+        horizontal: true
+      }
+    },
+    title: {
+      text: "Estadísticas por sexo"
+    },
+    xaxis: {
+      categories: [
+        "Masculino",
+        "Femenino"
+      ]
+    }
+  };
+  // Gráfico 3: Barras horizontales
+  public chartOptionsBarHorizontalmodalidad: Partial<ChartOptions> = {
+    series: [
+      {
+        name: "Género",
+        data: [400, 430]
+      }
+    ],
+    chart: {
+      height: 150,
+      type: "bar"
+    },
+    plotOptions: {
+      bar: {
+        horizontal: true
+      }
+    },
+    title: {
+      text: "Estadísticas por modalidad"
+    },
+    xaxis: {
+      categories: [
+        "Presencial",
+        "Distancia"
+      ]
     }
   };
 }
