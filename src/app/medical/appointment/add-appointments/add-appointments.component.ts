@@ -26,7 +26,8 @@ export class AddAppointmentsComponent {
   degreePrograms: any = [];
   user_id: number = this.authService.user.id;
 
-  modality: string = 'en linea'; // o 'presencial' si quieres que esté preseleccionado
+  appointment_modality: number = 1;
+  modality: number = 1;
   degree_program_id: any;
   direction: string = '';
   actual_subject: string = '';
@@ -107,7 +108,8 @@ export class AddAppointmentsComponent {
       doctor_schedule_join_hour_id: this.selected_segment_hour.id,
       modality: this.modality,
       degree_program_id: this.degree_program_id,
-      subjects: this.subjects
+      subjects: this.subjects,
+      appointment_modality: this.appointment_modality
     };
 
     console.log('LA CITA SE AREGARA CON: ', data);

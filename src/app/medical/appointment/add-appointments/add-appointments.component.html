@@ -83,6 +83,24 @@
 
                 <div class="col-12 col-md-6 col-xl-3">
                   <div class="form-group local-forms">
+                    <label>
+                      Modalidad a ser atendido:
+                      <span class="login-danger">*</span>
+                    </label>
+                    <mat-select
+                      [(ngModel)]="appointment_modality"
+                      name="appointment_modality"
+                      class="form-control select"
+                      placeholder="Seleccione una modalidad"
+                    >
+                      <mat-option value="1">En línea</mat-option>
+                      <mat-option value="2">Presencial</mat-option>
+                    </mat-select>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-xl-3">
+                  <div class="form-group local-forms">
                     <button class="btn btn-sm btn-primary" (click)="filtro()">Filtro</button>
                   </div>
                 </div>
