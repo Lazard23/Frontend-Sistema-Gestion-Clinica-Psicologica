@@ -93,15 +93,15 @@
                       class="form-control select"
                       placeholder="Seleccione una modalidad"
                     >
-                      <mat-option value="1">En línea</mat-option>
-                      <mat-option value="2">Presencial</mat-option>
+                      <mat-option [value]="1">En línea</mat-option>
+                      <mat-option [value]="2">Presencial</mat-option>
                     </mat-select>
                   </div>
                 </div>
 
                 <div class="col-12 col-md-6 col-xl-3">
                   <div class="form-group local-forms">
-                    <button class="btn btn-sm btn-primary" (click)="filtro()">Filtro</button>
+                    <button class="btn btn-sm btn-primary" (click)="filtro()">Ver cupos</button>
                   </div>
                 </div>
               </div>
@@ -205,7 +205,6 @@
               <div class="row align-items-center py-4">
                 <div class="col-12 py-4">
                   <h4>Datos del paciente:</h4>
-                  <button class="btn btn-sm btn-dark" (click)="resetPatient()">O</button>
                 </div>
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
@@ -253,7 +252,7 @@
                   </div>
                 </div>
 
-                <div class="col-12 col-sm-3">
+                <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
                       Correo institucional

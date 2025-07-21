@@ -95,6 +95,43 @@ export class AddAppointmentsComponent {
   save() {
     this.text_validation = '';
 
+    // Validación de campos obligatorios
+    if (!this.date_appointment) {
+      this.text_validation = 'Debe seleccionar una fecha de cita.';
+      return;
+    }
+
+    if (!this.specialitie_id) {
+      this.text_validation = 'Debe seleccionar una especialidad.';
+      return;
+    }
+
+    if (!this.selected_segment_hour) {
+      this.text_validation = 'Debe seleccionar un horario disponible.';
+      return;
+    }
+
+    if (!this.modality) {
+      this.text_validation = 'Debe seleccionar la modalidad de estudio.';
+      return;
+    }
+
+    if (!this.degree_program_id || this.degree_program_id === 0) {
+      this.text_validation = 'Debe seleccionar una carrera/un programa.';
+      return;
+    }
+
+    if (!this.subjects.length) {
+      this.text_validation = 'Debe ingresar al menos una materia que esté cursando.';
+      return;
+    }
+
+    // Validación opcional de email (si se usa)
+    if (this.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
+      this.text_validation = 'El correo electrónico no tiene un formato válido.';
+      return;
+    }
+
     if (!this.date_appointment || !this.specialitie_id || !this.selected_segment_hour) {
       this.text_validation = 'LOS CAMPOS SON NECESARIOS';
       return;
@@ -131,17 +168,42 @@ export class AddAppointmentsComponent {
   }
 
   filtro() {
-    let data = {
+    this.text_validation = ''; // Limpiar mensajes previos
+
+    // Validaciones previas antes de hacer la petición
+    if (!this.date_appointment || !this.hour || !this.specialitie_id) {
+      this.text_validation =
+        'Debe seleccionar fecha, hora y especialidad para buscar disponibilidad.';
+      return;
+    }
+
+    const data = {
       date_appointment: this.date_appointment,
       hour: this.hour,
       specialitie_id: this.specialitie_id
     };
-    this.appointmentService.listFilter(data).subscribe((resp: any) => {
-      console.log(resp);
-      this.DOCTORS = resp.doctors;
-    });
-  }
 
+    this.appointmentService.listFilter(data).subscribe(
+      (resp: any) => {
+        console.log(resp);
+
+        if (!resp.doctors || resp.doctors.length === 0) {
+          this.DOCTORS = []; // Limpiar listado
+          this.DOCTOR_SELECTED = null;
+          this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
+          return;
+        }
+
+        // Si hay resultados
+        this.text_validation = '';
+        this.DOCTORS = resp.doctors;
+      },
+      (error) => {
+        console.error('Error al filtrar doctores:', error);
+        this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+      }
+    );
+  }
   countDisponibilidad(DOCTOR: any) {
     let SEGMENTS = [];
     SEGMENTS = DOCTOR.segments.filter((item: any) => !item.is_appointment);
