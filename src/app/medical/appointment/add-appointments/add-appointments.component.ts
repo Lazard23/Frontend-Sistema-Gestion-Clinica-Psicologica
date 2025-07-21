@@ -85,19 +85,8 @@ export class AddAppointmentsComponent {
   save() {
     this.text_validation = '';
 
-    if (
-      !this.name ||
-      !this.surname ||
-      !this.mobile ||
-      !this.n_document ||
-      !this.name_companion ||
-      !this.surname_companion ||
-      !this.date_appointment ||
-      !this.specialitie_id ||
-      !this.selected_segment_hour
-    ) {
-      this.text_validation =
-        'LOS CAMPOS SON NECESARIOS (SEGMENTO DE HORA, LA FECHA , LA ESPECIALIDAD, PACIENTE Y PAGOS)';
+    if (!this.date_appointment || !this.specialitie_id || !this.selected_segment_hour) {
+      this.text_validation = 'LOS CAMPOS SON NECESARIOS';
       return;
     }
 
@@ -123,12 +112,11 @@ export class AddAppointmentsComponent {
 
     console.log('LA CITA SE AREGARA CON: ', data);
 
-    /*
     this.appointmentService.registerAppointment(data).subscribe((resp: any) => {
       console.log(resp);
 
       this.text_success = 'LA CITA MEDICA SE REGISTRO CON EXITO';
-    });*/
+    });
   }
 
   filtro() {
