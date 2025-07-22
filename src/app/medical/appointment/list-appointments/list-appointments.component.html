@@ -93,18 +93,6 @@
                     </a>
                   </div>
                 </div>
-                <div class="col-auto text-end float-end ms-auto download-grp">
-                  <a href="javascript:;" class="me-2">
-                    <img src="assets/img/icons/pdf-icon-01.svg" alt="" />
-                  </a>
-                  <a href="javascript:;" class="me-2">
-                    <img src="assets/img/icons/pdf-icon-02.svg" alt="" />
-                  </a>
-                  <a href="javascript:;" class="me-2">
-                    <img src="assets/img/icons/pdf-icon-03.svg" alt="" />
-                  </a>
-                  <a href="javascript:;"><img src="assets/img/icons/pdf-icon-04.svg" alt="" /></a>
-                </div>
               </div>
             </div>
             <!-- /Table Header -->
@@ -117,20 +105,23 @@
               >
                 <thead>
                   <tr>
+                    <th mat-sort-header="name">#</th>
                     <th mat-sort-header="name">Doctor</th>
-                    <th mat-sort-header="email">Paciente</th>
                     <th mat-sort-header="mobile">Fecha</th>
                     <th mat-sort-header="birth_date">Hora</th>
                     <th mat-sort-header="n_document">Especialidad</th>
+                    <th mat-sort-header="n_document">Tipo de consulta</th>
+
                     <th mat-sort-header="status">Status</th>
                     <th mat-sort-header="created_at">Fecha de registro</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let data of appointmentList">
+                  <tr *ngFor="let data of appointmentList; let i = index">
+                    <td>{{ i + 1 }}</td>
+
                     <td>{{ data.doctor.full_name }}</td>
-                    <td>{{ data.patient.full_name }}</td>
                     <td>{{ data.date_appointment_format }}</td>
                     <td>
                       {{
@@ -140,6 +131,8 @@
                       }}
                     </td>
                     <td>{{ data.specialitie.name }}</td>
+                    <td>{{ data.modality_id == 1 ? 'En linea' : 'Presencial' }}</td>
+
                     <td>
                       <button
                         [ngClass]="{
