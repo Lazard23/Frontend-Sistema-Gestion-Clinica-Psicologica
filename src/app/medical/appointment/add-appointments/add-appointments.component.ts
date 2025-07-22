@@ -27,11 +27,16 @@ export class AddAppointmentsComponent {
 
   appointment_modality: number = 1;
   modality: number = 1;
-  degree_program_id: number = 0;
+  degree_program_id: number = 1;
   direction: string = '';
   actual_subject: string = '';
   subjects: Array<string> = [];
 
+  //
+  patient_id_to_seacrh: string = '';
+  patient_id_to_insert: string = '';
+
+  IS_DOCTOR: boolean = false;
   DOCTORS: any = [];
   DOCTOR_SELECTED: any;
   selected_segment_hour: any;
@@ -46,8 +51,16 @@ export class AddAppointmentsComponent {
     this.user = this.authService.user;
     this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
 
+    if (
+      this.user.roles.includes('Super-Admin') ||
+      this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
+    ) {
+      this.IS_DOCTOR = true;
+    }
+
     console.log('USUARIO LOGEADO', this.user.id);
 
+    //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
       this.specialities = resp.specialities;
@@ -57,7 +70,7 @@ export class AddAppointmentsComponent {
       console.log('Las carreras son: ', this.degreePrograms);
     });
 
-    if (!this.isDoctor()) {
+    if (!this.IS_DOCTOR) {
       this.setPatientData(this.user.id);
     }
   }
@@ -75,16 +88,51 @@ export class AddAppointmentsComponent {
     this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
   }
 
-  setPatientData(patient_id: number): void {
-    this.appointmentService.listSubjects(patient_id).subscribe((resp: any) => {
-      resp.subjects.map((s: any) => {
-        this.subjects.push(s.name);
-      });
-      this.degree_program_id = resp.subjects[0].degree_programs_id;
-      this.modality = resp.subjects[0].modality_id;
-      console.log('Las ultimas materias que lleva, son: ', this.subjects);
-      console.log('El id de la carrera:', this.degree_program_id);
-    });
+  setPatientData(patient_id: string): void {
+    if (!patient_id) {
+      this.text_validation = 'Ingrese un carnet del estudiante';
+      return;
+    }
+
+    this.patient_id_to_seacrh = patient_id;
+
+    this.appointmentService.listSubjects(patient_id).subscribe(
+      (resp: any) => {
+        // Limpiar datos antes de cargar nuevos
+        this.subjects = [];
+        this.degree_program_id = 1;
+        this.modality = 1;
+        this.name = '';
+        this.surname = '';
+        this.text_validation = ''; // Limpiar mensajes anteriores
+
+        // Cargar nuevas materias
+        resp.subjects.map((s: any) => {
+          this.subjects.push(s.name);
+        });
+
+        this.degree_program_id = resp.subjects[0]?.degree_programs_id || null;
+        this.modality = resp.subjects[0]?.modality_id || null;
+
+        // Datos del estudiante
+        this.patient_id_to_insert = patient_id;
+        this.name = resp.user.name;
+        this.surname = resp.user.surname;
+      },
+      (error) => {
+        // Limpiar campos en caso de error
+        this.subjects = [];
+        this.degree_program_id = 1;
+        this.modality = 1;
+        this.name = '';
+        this.surname = '';
+        this.patient_id_to_insert = '';
+
+        // Mensaje específico si no es estudiante
+
+        this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
+      }
+    );
   }
 
   addSubject(): void {
@@ -145,18 +193,14 @@ export class AddAppointmentsComponent {
       return;
     }
 
+    if (!this.patient_id_to_insert) {
+      this.text_validation = 'DEBE ASOCIAR UN ESTUDIANTE A LA CITA';
+      return;
+    }
+
     let data = {
       doctor_id: this.DOCTOR_SELECTED.doctor.id,
-      patient_id: this.user.id,
-      /* NO
-      direction: this.direction,
-      name: this.name,
-      surname: this.surname,
-      mobile: this.mobile,
-      n_document: this.n_document,
-      name_companion: this.name_companion,
-      surname_companion: this.surname_companion,
-      */
+      patient_id: this.patient_id_to_insert,
       date_appointment: this.date_appointment,
       specialitie_id: this.specialitie_id,
       doctor_schedule_join_hour_id: this.selected_segment_hour.id,
@@ -241,15 +285,5 @@ export class AddAppointmentsComponent {
         this.student_id = resp.n_document;
       }
     });
-  }
-
-  isDoctor() {
-    let band = false;
-    this.user.roles.forEach((rol: any) => {
-      if (rol.toUpperCase().indexOf('DOCTOR') != -1) {
-        band = true;
-      }
-    });
-    return band;
   }
 }

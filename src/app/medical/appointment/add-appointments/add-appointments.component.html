@@ -174,11 +174,9 @@
                         <button
                           type="button"
                           class="btn-close"
-                          data-bs-dismiss="alert"
+                          (click)="text_success = ''"
                           aria-label="Close"
-                        >
-                          <span aria-hidden="true"></span>
-                        </button>
+                        ></button>
                       </div>
                     </div>
                   </div>
@@ -191,11 +189,9 @@
                         <button
                           type="button"
                           class="btn-close"
-                          data-bs-dismiss="alert"
+                          (click)="text_validation = ''"
                           aria-label="Close"
-                        >
-                          <span aria-hidden="true"></span>
-                        </button>
+                        ></button>
                       </div>
                     </div>
                   </div>
@@ -206,13 +202,44 @@
                 <div class="col-12 py-4">
                   <h4>Datos del paciente:</h4>
                 </div>
+
+                <div class="col-12 col-md-6 col-xl-6" *ngIf="IS_DOCTOR">
+                  <div class="form-group local-forms">
+                    <label>
+                      Ingrese el carnet del estudiante:
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input
+                      class="form-control"
+                      [(ngModel)]="patient_id_to_seacrh"
+                      name="patient_id_to_seacrh"
+                      type="text"
+                    />
+                  </div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-3" *ngIf="IS_DOCTOR">
+                  <div class="form-group local-forms">
+                    <button
+                      class="btn btn-sm btn-primary"
+                      (click)="setPatientData(patient_id_to_seacrh)"
+                    >
+                      Buscar estudiante
+                    </button>
+                  </div>
+                </div>
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
                       Nombres
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="name" name="name" type="text" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="name"
+                      name="name"
+                      type="text"
+                      readonly
+                    />
                   </div>
                 </div>
 
@@ -222,7 +249,13 @@
                       Apellidos
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="surname" name="surname" type="text" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="surname"
+                      name="surname"
+                      type="text"
+                      readonly
+                    />
                   </div>
                 </div>
 
@@ -232,7 +265,13 @@
                       Teléfono
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="mobile" name="mobile" type="text" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="mobile"
+                      name="mobile"
+                      type="text"
+                      readonly
+                    />
                   </div>
                 </div>
 
@@ -248,6 +287,7 @@
                       [(ngModel)]="student_id"
                       name="student_id"
                       type="number"
+                      readonly
                     />
                   </div>
                 </div>
@@ -258,7 +298,13 @@
                       Correo institucional
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="email" type="email" name="email" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="email"
+                      type="email"
+                      name="email"
+                      readonly
+                    />
                   </div>
                 </div>
 
@@ -273,6 +319,7 @@
                       [(ngModel)]="direction"
                       name="direction"
                       type="text"
+                      readonly
                     />
                   </div>
                 </div>
