@@ -32,6 +32,9 @@ export class ListAppointmentsComponent {
 
   specialities: any = [];
   public user: any;
+
+  IS_DOCTOR: boolean = false;
+
   constructor(public appointmentService: AppointmentService) {}
   ngOnInit() {
     this.getTableData();
@@ -39,6 +42,13 @@ export class ListAppointmentsComponent {
       this.specialities = resp.specialities;
     });
     this.user = this.appointmentService.authService.user;
+
+    if (
+      this.user.roles.includes('Super-Admin') ||
+      this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
+    ) {
+      this.IS_DOCTOR = true;
+    }
 
     console.log('IS DOCTOR???', this.isPermited());
   }
