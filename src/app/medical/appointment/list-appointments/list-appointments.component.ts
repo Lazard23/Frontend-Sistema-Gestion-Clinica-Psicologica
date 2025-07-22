@@ -34,6 +34,7 @@ export class ListAppointmentsComponent {
   public user: any;
 
   IS_DOCTOR: boolean = false;
+  IS_SUPERADMIN: boolean = false;
 
   constructor(public appointmentService: AppointmentService) {}
   ngOnInit() {
@@ -43,24 +44,10 @@ export class ListAppointmentsComponent {
     });
     this.user = this.appointmentService.authService.user;
 
-    if (
-      this.user.roles.includes('Super-Admin') ||
-      this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
-    ) {
-      this.IS_DOCTOR = true;
-    }
+    this.IS_DOCTOR = this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'));
+    this.IS_SUPERADMIN = this.user.roles.includes('Super-Admin');
 
-    console.log('IS DOCTOR???', this.isPermited());
-  }
-
-  isPermited() {
-    let band = false;
-    this.user.roles.forEach((rol: any) => {
-      if (rol.toUpperCase().indexOf('DOCTOR') != -1) {
-        band = true;
-      }
-    });
-    return band;
+    console.log('IS DOCTOR???', this.IS_DOCTOR);
   }
 
   isPermision(permission: string) {

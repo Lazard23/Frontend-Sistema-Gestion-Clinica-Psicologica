@@ -40,7 +40,7 @@
                   </div>
                 </div>
                 <div class="col">
-                  <div class="form-group local-forms" *ngIf="!isPermited()">
+                  <div class="form-group local-forms" *ngIf="!IS_DOCTOR">
                     <label>
                       Especialidades
                       <span class="login-danger">*</span>
@@ -106,13 +106,16 @@
                 <thead>
                   <tr>
                     <th mat-sort-header="id_number">#</th>
-                    <th mat-sort-header="patient_name" *ngIf="IS_DOCTOR">Paciente</th>
-                    <th mat-sort-header="doctor_name">Doctor</th>
+                    <th mat-sort-header="patient_name" *ngIf="IS_DOCTOR || IS_SUPERADMIN">
+                      Paciente
+                    </th>
+                    <th mat-sort-header="doctor_name" *ngIf="!IS_DOCTOR || IS_SUPERADMIN">
+                      Doctor
+                    </th>
                     <th mat-sort-header="mobile">Fecha</th>
                     <th mat-sort-header="birth_date">Hora</th>
                     <th mat-sort-header="n_document">Especialidad</th>
                     <th mat-sort-header="type_attention">Tipo de consulta</th>
-
                     <th mat-sort-header="status">Status</th>
                     <th mat-sort-header="created_at">Fecha de registro</th>
                     <th></th>
@@ -121,9 +124,8 @@
                 <tbody>
                   <tr *ngFor="let data of appointmentList; let i = index">
                     <td>{{ i + 1 }}</td>
-
-                    <td *ngIf="IS_DOCTOR">{{ data.patient.full_name }}</td>
-                    <td>{{ data.doctor.full_name }}</td>
+                    <td *ngIf="IS_DOCTOR || IS_SUPERADMIN">{{ data.patient.full_name }}</td>
+                    <td *ngIf="!IS_DOCTOR || IS_SUPERADMIN">{{ data.doctor.full_name }}</td>
 
                     <td>{{ data.date_appointment_format }}</td>
                     <td>
