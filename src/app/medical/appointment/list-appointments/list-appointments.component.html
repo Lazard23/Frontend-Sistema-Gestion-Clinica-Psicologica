@@ -105,12 +105,14 @@
               >
                 <thead>
                   <tr>
-                    <th mat-sort-header="name">#</th>
-                    <th mat-sort-header="name">Doctor</th>
+                    <th mat-sort-header="id_number">#</th>
+                    <th mat-sort-header="name">
+                      {{ isPermited() ? 'Paciente' : 'Doctor' }}
+                    </th>
                     <th mat-sort-header="mobile">Fecha</th>
                     <th mat-sort-header="birth_date">Hora</th>
                     <th mat-sort-header="n_document">Especialidad</th>
-                    <th mat-sort-header="n_document">Tipo de consulta</th>
+                    <th mat-sort-header="type_attention">Tipo de consulta</th>
 
                     <th mat-sort-header="status">Status</th>
                     <th mat-sort-header="created_at">Fecha de registro</th>
@@ -121,7 +123,9 @@
                   <tr *ngFor="let data of appointmentList; let i = index">
                     <td>{{ i + 1 }}</td>
 
-                    <td>{{ data.doctor.full_name }}</td>
+                    <td>
+                      {{ isPermited() ? data.patient.full_name : data.doctor.full_name }}
+                    </td>
                     <td>{{ data.date_appointment_format }}</td>
                     <td>
                       {{

@@ -23,7 +23,7 @@ export class AddAppointmentsComponent {
   //
   currentDateTime: string = '';
   degreePrograms: any = [];
-  user_id: number = this.authService.user.id;
+  user: any;
 
   appointment_modality: number = 1;
   modality: number = 1;
@@ -43,30 +43,25 @@ export class AddAppointmentsComponent {
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
+    this.user = this.authService.user;
     this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
 
-    console.log('USUARIO LOGEADO', this.user_id);
+    console.log('USUARIO LOGEADO', this.user.id);
 
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
       this.specialities = resp.specialities;
     });
-
     this.appointmentService.listDegreePrograms().subscribe((resp: any) => {
       this.degreePrograms = resp.degreePrograms;
       console.log('Las carreras son: ', this.degreePrograms);
     });
 
-    this.appointmentService.listSubjects(this.user_id).subscribe((resp: any) => {
-      resp.subjects.map((s: any) => {
-        this.subjects.push(s.name);
-      });
-      this.degree_program_id = resp.subjects[0].degree_programs_id;
-      this.modality = resp.subjects[0].modality_id;
-      console.log('Las ultimas materias que lleva, son: ', this.subjects);
-      console.log('El id de la carrera:', this.degree_program_id);
-    });
+    if (!this.isDoctor()) {
+      this.setPatientData(this.user.id);
+    }
   }
+
   setCurrentDateTime(): void {
     const now = new Date();
     const options: Intl.DateTimeFormatOptions = {
@@ -79,6 +74,19 @@ export class AddAppointmentsComponent {
     };
     this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
   }
+
+  setPatientData(patient_id: number): void {
+    this.appointmentService.listSubjects(patient_id).subscribe((resp: any) => {
+      resp.subjects.map((s: any) => {
+        this.subjects.push(s.name);
+      });
+      this.degree_program_id = resp.subjects[0].degree_programs_id;
+      this.modality = resp.subjects[0].modality_id;
+      console.log('Las ultimas materias que lleva, son: ', this.subjects);
+      console.log('El id de la carrera:', this.degree_program_id);
+    });
+  }
+
   addSubject(): void {
     const subject = this.actual_subject.trim();
 
@@ -139,7 +147,7 @@ export class AddAppointmentsComponent {
 
     let data = {
       doctor_id: this.DOCTOR_SELECTED.doctor.id,
-      patient_id: this.user_id,
+      patient_id: this.user.id,
       /* NO
       direction: this.direction,
       name: this.name,
@@ -233,5 +241,15 @@ export class AddAppointmentsComponent {
         this.student_id = resp.n_document;
       }
     });
+  }
+
+  isDoctor() {
+    let band = false;
+    this.user.roles.forEach((rol: any) => {
+      if (rol.toUpperCase().indexOf('DOCTOR') != -1) {
+        band = true;
+      }
+    });
+    return band;
   }
 }

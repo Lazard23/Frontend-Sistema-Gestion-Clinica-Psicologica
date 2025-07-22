@@ -8,7 +8,7 @@ import { MatTableDataSource } from '@angular/material/table';
   styleUrls: ['./list-appointments.component.scss']
 })
 export class ListAppointmentsComponent {
-  public appointmentList:any = [];
+  public appointmentList: any = [];
   dataSource!: MatTableDataSource<any>;
 
   public showFilter = false;
@@ -18,8 +18,8 @@ export class ListAppointmentsComponent {
   public lastIndex = 0;
   public pageSize = 20;
   public totalData = 0;
-  public skip = 0;//MIN
-  public limit: number = this.pageSize;//MAX
+  public skip = 0; //MIN
+  public limit: number = this.pageSize; //MAX
   public pageIndex = 0;
   public serialNumberArray: Array<number> = [];
   public currentPage = 1;
@@ -27,60 +27,58 @@ export class ListAppointmentsComponent {
   public pageSelection: Array<any> = [];
   public totalPages = 0;
 
-  public patient_generals:any = [];
-  public appointment_selected:any;
+  public patient_generals: any = [];
+  public appointment_selected: any;
 
-  specialities:any = [];
-  public user:any;
-  constructor(
-    public appointmentService: AppointmentService,
-  ){
-
-  }
+  specialities: any = [];
+  public user: any;
+  constructor(public appointmentService: AppointmentService) {}
   ngOnInit() {
     this.getTableData();
-
-    this.appointmentService.listConfig().subscribe((resp:any) => {
+    this.appointmentService.listConfig().subscribe((resp: any) => {
       this.specialities = resp.specialities;
-    })
+    });
     this.user = this.appointmentService.authService.user;
+
+    console.log('IS DOCTOR???', this.isPermited());
   }
 
-  isPermited(){
+  isPermited() {
     let band = false;
-    this.user.roles.forEach((rol:any) => {
-      if((rol).toUpperCase().indexOf("DOCTOR") != -1){
+    this.user.roles.forEach((rol: any) => {
+      if (rol.toUpperCase().indexOf('DOCTOR') != -1) {
         band = true;
       }
     });
     return band;
   }
 
-  isPermision(permission:string){
-    if(this.user.roles.includes('Super-Admin')){
+  isPermision(permission: string) {
+    if (this.user.roles.includes('Super-Admin')) {
       return true;
     }
-    if(this.user.permissions.includes(permission)){
+    if (this.user.permissions.includes(permission)) {
       return true;
     }
     return false;
   }
-  private getTableData(page=1): void {
+
+  private getTableData(page = 1): void {
     this.appointmentList = [];
     this.serialNumberArray = [];
 
-    this.appointmentService.listAppointments(page,this.searchDataValue,this.specialitie_id,this.date).subscribe((resp:any) => {
+    this.appointmentService
+      .listAppointments(page, this.searchDataValue, this.specialitie_id, this.date)
+      .subscribe((resp: any) => {
+        console.log(resp);
 
-      console.log(resp);
- 
-      this.totalData = resp.total;
-      this.appointmentList = resp.appointments.data;
-      // this.getTableDataGeneral();
-      this.dataSource = new MatTableDataSource<any>(this.appointmentList);
-      this.calculateTotalPages(this.totalData, this.pageSize);
-    })
-
-
+        this.totalData = resp.total;
+        this.appointmentList = resp.appointments.data;
+        console.log('lista', this.appointmentList);
+        // this.getTableDataGeneral();
+        this.dataSource = new MatTableDataSource<any>(this.appointmentList);
+        this.calculateTotalPages(this.totalData, this.pageSize);
+      });
   }
 
   getTableDataGeneral() {
@@ -90,7 +88,6 @@ export class ListAppointmentsComponent {
     this.patient_generals.map((res: any, index: number) => {
       const serialNumber = index + 1;
       if (index >= this.skip && serialNumber <= this.limit) {
-        
         this.appointmentList.push(res);
         this.serialNumberArray.push(serialNumber);
       }
@@ -99,27 +96,30 @@ export class ListAppointmentsComponent {
     this.calculateTotalPages(this.totalData, this.pageSize);
   }
 
-  selectUser(rol:any){
+  selectUser(rol: any) {
     this.appointment_selected = rol;
   }
 
-  deleteAppointment(){
+  deleteAppointment() {
+    this.appointmentService
+      .deleteAppointment(this.appointment_selected.id)
+      .subscribe((resp: any) => {
+        console.log(resp);
+        let INDEX = this.appointmentList.findIndex(
+          (item: any) => item.id == this.appointment_selected.id
+        );
+        if (INDEX != -1) {
+          this.appointmentList.splice(INDEX, 1);
 
-    this.appointmentService.deleteAppointment(this.appointment_selected.id).subscribe((resp:any) => {
-      console.log(resp);
-      let INDEX = this.appointmentList.findIndex((item:any) => item.id == this.appointment_selected.id);
-      if(INDEX != -1){
-        this.appointmentList.splice(INDEX,1);
+          $('#delete_patient').hide();
+          $('#delete_patient').removeClass('show');
+          $('.modal-backdrop').remove();
+          $('body').removeClass();
+          $('body').removeAttr('style');
 
-        $('#delete_patient').hide();
-        $("#delete_patient").removeClass("show");
-        $(".modal-backdrop").remove();
-        $("body").removeClass();
-        $("body").removeAttr("style");
-
-        this.appointment_selected = null;
-      }
-    })
+          this.appointment_selected = null;
+        }
+      });
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public searchData() {
@@ -139,7 +139,7 @@ export class ListAppointmentsComponent {
     if (!sort.active || sort.direction === '') {
       this.appointmentList = data;
     } else {
-      this.appointmentList = data.sort((a:any, b:any) => {
+      this.appointmentList = data.sort((a: any, b: any) => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const aValue = (a as any)[sort.active];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -192,7 +192,7 @@ export class ListAppointmentsComponent {
     this.pageNumberArray = [];
     this.totalPages = totalData / pageSize;
     if (this.totalPages % 1 != 0) {
-      this.totalPages = Math.trunc(this.totalPages + 1);//10.6 o 10.9 11
+      this.totalPages = Math.trunc(this.totalPages + 1); //10.6 o 10.9 11
     }
     /* eslint no-var: off */
     for (var i = 1; i <= this.totalPages; i++) {
