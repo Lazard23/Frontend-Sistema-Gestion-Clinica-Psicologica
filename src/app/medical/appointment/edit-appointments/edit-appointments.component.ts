@@ -82,9 +82,6 @@ export class EditAppointmentsComponent {
     }
     // || !this.selected_segment_hour
 
-    console.log('DOCTOR ACTUAL ES: ', this.DOCTOR_SELECTED);
-    console.log('MODALITY ES: ', this.appointment_modality);
-
     let data = {
       doctor_id: this.DOCTOR_SELECTED.doctor.id,
       date_appointment: this.date_appointment,
@@ -116,19 +113,36 @@ export class EditAppointmentsComponent {
       hour: this.hour,
       specialitie_id: this.specialitie_id
     };
-    this.appointmentService.listFilter(data).subscribe((resp: any) => {
-      console.log(resp);
-      this.DOCTORS = resp.doctors;
+    this.appointmentService.listFilter(data).subscribe(
+      (resp: any) => {
+        console.log(resp);
+        this.DOCTORS = resp.doctors;
 
-      // this.DOCTORS.forEach((doctor:any) => {
-      //   if(doctor.doctor.id == this.appointment_selected.doctor_id){
-      //     let INDEX = doctor.segments.findIndex((item:any) => item.id == this.appointment_selected.doctor_schedule_join_hour_id)
-      //     if(INDEX != -1){
-      //       this.showSegment(doctor);
-      //     }
-      //   }
-      // });
-    });
+        if (!resp.doctors || resp.doctors.length === 0) {
+          this.DOCTORS = []; // Limpiar listado
+          this.DOCTOR_SELECTED = null;
+          this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
+          return;
+        }
+
+        // Si hay resultados
+        this.text_validation = '';
+        this.DOCTORS = resp.doctors;
+
+        // this.DOCTORS.forEach((doctor:any) => {
+        //   if(doctor.doctor.id == this.appointment_selected.doctor_id){
+        //     let INDEX = doctor.segments.findIndex((item:any) => item.id == this.appointment_selected.doctor_schedule_join_hour_id)
+        //     if(INDEX != -1){
+        //       this.showSegment(doctor);
+        //     }
+        //   }
+        // });
+      },
+      (error) => {
+        console.error('Error al filtrar doctores:', error);
+        this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+      }
+    );
   }
 
   isDoctorSelected(DOCTOR: any) {
@@ -172,12 +186,5 @@ export class EditAppointmentsComponent {
         this.student_id = resp.n_document;
       }
     });
-  }
-
-  resetPatient() {
-    this.name = '';
-    this.surname = '';
-    this.mobile = '';
-    this.student_id = '';
   }
 }

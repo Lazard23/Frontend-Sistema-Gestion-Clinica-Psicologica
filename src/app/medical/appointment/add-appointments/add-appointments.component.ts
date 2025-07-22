@@ -234,11 +234,4 @@ export class AddAppointmentsComponent {
       }
     });
   }
-
-  resetPatient() {
-    this.name = '';
-    this.surname = '';
-    this.mobile = '';
-    this.student_id = '';
-  }
 }
