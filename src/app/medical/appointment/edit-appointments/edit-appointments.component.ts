@@ -17,13 +17,10 @@ export class EditAppointmentsComponent {
   name: string = '';
   surname: string = '';
   mobile: string = '';
-  n_document: number = 0;
-  name_companion: string = '';
-  surname_companion: string = '';
+  student_id: string = '';
+  email: string = '';
 
-  amount: number = 0;
-  amount_add: number = 0;
-  method_payment: string = '';
+  appointment_modality: number = 1;
 
   DOCTORS: any = [];
   DOCTOR_SELECTED: any;
@@ -55,17 +52,15 @@ export class EditAppointmentsComponent {
         this.name = this.appointment_selected.patient.name;
         this.surname = this.appointment_selected.patient.surname;
         this.mobile = this.appointment_selected.patient.mobile;
-        this.n_document = this.appointment_selected.patient.n_document;
-        this.name_companion = this.appointment_selected.patient.name_companion;
-        this.surname_companion = this.appointment_selected.patient.surname_companion;
 
         this.date_appointment = new Date(this.appointment_selected.date_appointment).toISOString();
 
         this.specialitie_id = this.appointment_selected.specialitie_id;
         // this.selected_segment_hour = this.appointment_selected.selected_segment_hour;
-        this.amount = this.appointment_selected.amount;
         this.hour = this.appointment_selected.segment_hour.format_segment.hour;
         // this.filtro();
+        this.appointment_modality = resp.appointment.modality_id;
+        this.DOCTOR_SELECTED = { doctor: resp.appointment.doctor };
       });
     });
   }
@@ -73,8 +68,7 @@ export class EditAppointmentsComponent {
     this.text_validation = '';
 
     if (!this.date_appointment || !this.specialitie_id) {
-      this.text_validation =
-        'LOS CAMPOS SON NECESARIOS (LA FECHA , LA ESPECIALIDAD Y EL TOTAL DE PAGOS)';
+      this.text_validation = 'LOS CAMPOS SON NECESARIOS (LA FECHA , LA ESPECIALIDAD)';
       return;
     }
     if (
@@ -88,6 +82,9 @@ export class EditAppointmentsComponent {
     }
     // || !this.selected_segment_hour
 
+    console.log('DOCTOR ACTUAL ES: ', this.DOCTOR_SELECTED);
+    console.log('MODALITY ES: ', this.appointment_modality);
+
     let data = {
       doctor_id: this.DOCTOR_SELECTED.doctor.id,
       date_appointment: this.date_appointment,
@@ -95,7 +92,7 @@ export class EditAppointmentsComponent {
       doctor_schedule_join_hour_id: this.selected_segment_hour
         ? this.selected_segment_hour.id
         : this.appointment_selected.doctor_schedule_join_hour_id,
-      amount: this.amount
+      modality_id: this.appointment_modality
     };
 
     this.appointmentService.updateAppointment(this.appointment_id, data).subscribe((resp: any) => {
@@ -161,18 +158,18 @@ export class EditAppointmentsComponent {
   }
 
   filterPatient() {
-    this.appointmentService.listPatient(this.n_document + '').subscribe((resp: any) => {
+    this.appointmentService.listPatient(this.student_id + '').subscribe((resp: any) => {
       console.log(resp);
       if (resp.message == 403) {
         this.name = '';
         this.surname = '';
         this.mobile = '';
-        this.n_document = 0;
+        this.student_id = '';
       } else {
         this.name = resp.name;
         this.surname = resp.surname;
         this.mobile = resp.mobile;
-        this.n_document = resp.n_document;
+        this.student_id = resp.n_document;
       }
     });
   }
@@ -181,6 +178,6 @@ export class EditAppointmentsComponent {
     this.name = '';
     this.surname = '';
     this.mobile = '';
-    this.n_document = 0;
+    this.student_id = '';
   }
 }

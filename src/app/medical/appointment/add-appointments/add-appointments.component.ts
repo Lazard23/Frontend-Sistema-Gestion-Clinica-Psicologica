@@ -155,7 +155,7 @@ export class AddAppointmentsComponent {
       modality: this.modality,
       degree_program_id: this.degree_program_id,
       subjects: this.subjects,
-      appointment_modality: this.appointment_modality
+      modality_id: this.appointment_modality
     };
 
     console.log('LA CITA SE AREGARA CON: ', data);
