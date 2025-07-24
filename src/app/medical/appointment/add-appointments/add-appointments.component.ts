@@ -27,10 +27,10 @@ export class AddAppointmentsComponent {
 
   appointment_modality: number = 1;
   modality: number = 1;
-  degree_program_id: number = 1;
+  degree_program_id: any = null;
   direction: string = '';
-  actual_subject: string = '';
-  subjects: Array<string> = [];
+  actual_subject: any = null;
+  subjects: Array<any> = [];
 
   //
   patient_id_to_seacrh: string = '';
@@ -42,6 +42,8 @@ export class AddAppointmentsComponent {
   selected_segment_hour: any;
 
   room_doctor_name: string = '';
+
+  subjectsAvailable: any[] = []; // Materias que llegan del backend
 
   public text_success: string = '';
   public text_validation: string = '';
@@ -73,7 +75,7 @@ export class AddAppointmentsComponent {
     });
 
     if (!this.IS_DOCTOR) {
-      this.setPatientData(this.user.id);
+      //this.setPatientData(this.user.id);
     }
   }
 
@@ -137,8 +139,23 @@ export class AddAppointmentsComponent {
     );
   }
 
+  onDegreeProgramChange(): void {
+    if (!this.degree_program_id) {
+      this.subjectsAvailable = [];
+      return;
+    }
+
+    //Traer materias de carrera
+    this.appointmentService
+      .listSubjectsByDegreeProgram(this.degree_program_id)
+      .subscribe((resp: any) => {
+        this.subjectsAvailable = resp.subjects || [];
+      });
+  }
+
   addSubject(): void {
-    const subject = this.actual_subject.trim();
+    const subject = this.actual_subject;
+    console.log('actual subject', subject);
 
     if (subject && this.subjects.length < 5 && !this.subjects.includes(subject)) {
       this.subjects.push(subject);

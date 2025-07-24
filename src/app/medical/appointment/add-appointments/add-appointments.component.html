@@ -361,6 +361,7 @@
                       [ngModelOptions]="{ standalone: true }"
                       class="form-control select"
                       placeholder="Seleccione su facultad"
+                      (selectionChange)="onDegreeProgramChange()"
                     >
                       <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
                         {{ data.name }}
@@ -378,13 +379,17 @@
 
                     <!-- Input y botón en la misma línea -->
                     <div class="d-flex">
-                      <input
-                        class="form-control me-2"
+                      <mat-select
                         [(ngModel)]="actual_subject"
-                        name="actual_subject"
-                        type="text"
-                        placeholder="Ej. COS115"
-                      />
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-control select me-2"
+                        placeholder="Seleccione una materia"
+                      >
+                        <mat-option *ngFor="let subj of subjectsAvailable" [value]="subj">
+                          {{ subj.code }} - {{ subj.name }}
+                        </mat-option>
+                      </mat-select>
+
                       <button
                         type="button"
                         (click)="addSubject()"
@@ -394,13 +399,14 @@
                         +
                       </button>
                     </div>
+
                     <!-- Materias agregadas en horizontal -->
                     <div class="mt-2">
                       <span
                         *ngFor="let subject of subjects; let i = index"
                         class="badge bg-secondary me-1"
                       >
-                        {{ subject }}
+                        {{ subject.code }}
                         <button
                           type="button"
                           class="btn-close btn-close-white btn-sm ms-2"
