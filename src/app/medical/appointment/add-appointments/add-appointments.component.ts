@@ -41,6 +41,8 @@ export class AddAppointmentsComponent {
   DOCTOR_SELECTED: any;
   selected_segment_hour: any;
 
+  room_doctor_name: string = '';
+
   public text_success: string = '';
   public text_validation: string = '';
   constructor(public appointmentService: AppointmentService, public authService: AuthService) {}
@@ -235,6 +237,7 @@ export class AddAppointmentsComponent {
       specialitie_id: this.specialitie_id
     };
 
+    console.log('se envia:', data);
     this.appointmentService.listFilter(data).subscribe(
       (resp: any) => {
         console.log(resp);
@@ -247,6 +250,7 @@ export class AddAppointmentsComponent {
         }
 
         // Si hay resultados
+        console.log('DOCTORES GET', resp.doctors);
         this.text_validation = '';
         this.DOCTORS = resp.doctors;
       },

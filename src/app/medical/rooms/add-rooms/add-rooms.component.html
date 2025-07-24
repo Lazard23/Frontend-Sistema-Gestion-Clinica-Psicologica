@@ -29,6 +29,8 @@
               <label class="col-form-label col-md-2">Encargada</label>
               <div class="col-md-10">
                 <select [(ngModel)]="userId" name="user_id" class="form-select">
+                  <option [ngValue]="null" disabled selected>Seleccione una encargada</option>
+
                   <option *ngFor="let psicologa of psychologistsList" [value]="psicologa.id">
                     {{ psicologa.name }} {{ psicologa.surname }}
                   </option>
@@ -89,11 +91,9 @@
                   <button
                     type="button"
                     class="btn-close"
-                    data-bs-dismiss="alert"
+                    (click)="text_validation = ''"
                     aria-label="Close"
-                  >
-                    <span aria-hidden="true"></span>
-                  </button>
+                  ></button>
                 </div>
               </div>
             </div>

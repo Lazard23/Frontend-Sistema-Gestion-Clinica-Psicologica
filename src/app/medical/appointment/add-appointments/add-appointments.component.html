@@ -114,6 +114,7 @@
                         <tr>
                           <th>DOCTOR</th>
                           <th>DISPONIBILIDAD</th>
+                          <th>SALA</th>
                           <th>VER</th>
                         </tr>
                       </thead>
@@ -122,6 +123,8 @@
                           <tr>
                             <td>{{ DOCTOR.doctor.full_name }}</td>
                             <td>{{ countDisponibilidad(DOCTOR) }}</td>
+                            <td>{{ DOCTOR.doctor.room.name }}</td>
+
                             <td>
                               <button class="btn btn-primary btn-sm" (click)="showSegment(DOCTOR)">
                                 +

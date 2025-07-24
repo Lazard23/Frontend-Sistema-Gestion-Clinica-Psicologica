@@ -8,7 +8,7 @@ import { RoomsService } from '../service/rooms.service';
 })
 export class AddRoomsComponent {
   name: string = '';
-  userId: Number = 0;
+  userId: any = null;
   link: string = '';
 
   valid_form: boolean = false;
@@ -21,19 +21,21 @@ export class AddRoomsComponent {
   ngOnInit(): void {
     this.roomsService.listDoctors().subscribe((resp: any) => {
       this.psychologistsList = resp.users.data; // ajusta según la estructura real
+      console.log('RESPUESTA USUARIOS', resp.users);
 
-      if (this.psychologistsList.length > 0) {
-        this.userId = this.psychologistsList[0].id;
+      if (this.psychologistsList.length <= 0) {
+        this.text_validation = 'No hay usuarios psicologos';
       }
     });
   }
 
   save() {
     this.valid_form = false;
-    if (!this.name) {
-      this.valid_form = true;
+    if (!this.name || !this.userId || !this.link) {
+      this.text_validation = 'Ingrese un nombre, encargado y link para agregar la sala.';
       return;
     }
+
     let data = {
       name: this.name,
       user_id: this.userId,
@@ -50,6 +52,7 @@ export class AddRoomsComponent {
       } else {
         this.name = '';
         this.link = '';
+        this.userId = null;
         this.valid_form_success = true;
       }
     });
