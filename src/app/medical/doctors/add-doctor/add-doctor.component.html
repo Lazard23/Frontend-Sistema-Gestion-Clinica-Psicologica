@@ -106,7 +106,7 @@
                     <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                   </div>
                 </div>
-                <div class="col-12 col-md-6 col-xl-6">
+                <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group select-gender">
                     <label class="gen-label">
                       Género
@@ -136,34 +136,6 @@
                         Femenino
                       </label>
                     </div>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Educación
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="education"
-                      name="education"
-                      type="text"
-                    />
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Designación
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="designation"
-                      name="designation"
-                      type="text"
-                    />
                   </div>
                 </div>
                 <div class="col-12 col-md-6 col-xl-4">
@@ -217,29 +189,6 @@
                     ></textarea>
                   </div>
                 </div>
-
-                <div class="col-12 col-md-6 col-xl-6">
-                  <div class="form-group local-top-form">
-                    <label class="local-top">
-                      Avatar
-                      <span class="login-danger">*</span>
-                    </label>
-                    <div class="settings-btn upload-files-avator">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        name="image"
-                        id="file"
-                        (change)="loadFile($event)"
-                        class="hide-input"
-                      />
-                      <label for="file" class="upload">Seleccionar archivo</label>
-                    </div>
-                  </div>
-                  <div class="" *ngIf="FILE_AVATAR">
-                    <img [src]="IMAGEN_PREVIZUALIZA" width="250" alt="" srcset="" />
-                  </div>
-                </div>
                 <!-- <div class="col-12 col-md-6 col-xl-6">
                                     <div class="form-group select-gender">
                                         <label class="gen-label">Status <span class="login-danger">*</span></label>
@@ -289,6 +238,35 @@
                       </div>
                     </div>
                   </div>
+                </div>
+
+                <div class="card-box">
+                  <h4 class="card-title">Datos de sala de atención</h4>
+                  <form action="#">
+                    <!-- Campos -->
+                    <div class="form-group row">
+                      <label class="col-form-label col-md-2">Nombre</label>
+                      <div class="col-md-10">
+                        <input
+                          type="text"
+                          name="room_name"
+                          [(ngModel)]="room_name"
+                          class="form-control"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-form-label col-md-2">Link de acceso</label>
+                      <div class="col-md-10">
+                        <input
+                          type="text"
+                          name="room_link"
+                          [(ngModel)]="room_link"
+                          class="form-control"
+                        />
+                      </div>
+                    </div>
+                  </form>
                 </div>
                 <div class="col-12">
                   <div class="card-box">

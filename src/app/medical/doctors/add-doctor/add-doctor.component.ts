@@ -17,8 +17,6 @@ export class AddDoctorComponent {
 
   public birth_date: string = '';
   public gender: number = 1;
-  public education: string = '';
-  public designation: string = '';
   public address: string = '';
 
   public roles: any = [];
@@ -28,6 +26,9 @@ export class AddDoctorComponent {
 
   public specialitie_id: any;
   public specialities: any = [];
+
+  room_name: string = '';
+  room_link: string = '';
 
   public text_success: string = '';
   public text_validation: string = '';
@@ -70,7 +71,7 @@ export class AddDoctorComponent {
 
   save() {
     this.text_validation = '';
-    if (!this.name || !this.email || !this.surname || !this.FILE_AVATAR || !this.password) {
+    if (!this.name || !this.email || !this.surname || !this.password) {
       this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
       return;
     }
@@ -93,13 +94,15 @@ export class AddDoctorComponent {
     formData.append('mobile', this.mobile);
     formData.append('birth_date', this.birth_date);
     formData.append('gender', this.gender + '');
-    formData.append('education', this.education);
-    formData.append('designation', this.designation);
+    // formData.append('education', this.education);
+    // formData.append('designation', this.designation);
     formData.append('address', this.address);
     formData.append('password', this.password);
     formData.append('role_id', this.selectedValue);
     formData.append('specialitie_id', this.specialitie_id);
-    formData.append('imagen', this.FILE_AVATAR);
+    //formData.append('imagen', this.FILE_AVATAR);
+    formData.append('room_name', this.room_name);
+    formData.append('room_link', this.room_link);
 
     let HOUR_SCHEDULES: any = [];
 
@@ -114,6 +117,7 @@ export class AddDoctorComponent {
     });
 
     formData.append('schedule_hours', JSON.stringify(HOUR_SCHEDULES));
+
     this.doctorsService.registerDoctor(formData).subscribe((resp: any) => {
       console.log(resp);
 
@@ -128,8 +132,8 @@ export class AddDoctorComponent {
         this.mobile = '';
         this.birth_date = '';
         this.gender = 1;
-        this.education = '';
-        this.designation = '';
+        // this.education = '';
+        // this.designation = '';
         this.address = '';
         this.password = '';
         this.password_confirmation = '';
