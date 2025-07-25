@@ -101,6 +101,7 @@ export class AddAppointmentsComponent {
     }
 
     this.patient_id_to_seacrh = patient_id;
+    console.log('patient_id', patient_id);
 
     this.appointmentService.listSubjects(patient_id).subscribe(
       (resp: any) => {
@@ -112,8 +113,20 @@ export class AddAppointmentsComponent {
         this.surname = '';
         this.text_validation = ''; // Limpiar mensajes anteriores
 
-        console.log('MATERIAS', resp.subjects);
+        console.log('MATERIAS', resp);
+
+        if (resp.message) {
+          this.text_validation = 'No hay usuarios con ese carnet';
+          this.clearAll();
+          return;
+        }
+
+        if (!resp?.subjects || resp.subjects.length === 0) {
+          this.text_validation = 'El usuario no tiene materias registradas';
+          return;
+        }
         // Cargar nuevas materias
+
         resp.subjects.map((s: any) => {
           this.last_user_subjects.push(s);
           this.subjects.push(s);
@@ -130,17 +143,11 @@ export class AddAppointmentsComponent {
         this.surname = resp.user.surname;
       },
       (error) => {
-        // Limpiar campos en caso de error
-        this.subjects = [];
-        this.degree_program_id = 1;
-        this.modality = 1;
-        this.name = '';
-        this.surname = '';
-        this.patient_id_to_insert = '';
+        this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
+
+        this, this.clearAll();
 
         // Mensaje específico si no es estudiante
-
-        this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
       }
     );
   }
@@ -162,8 +169,9 @@ export class AddAppointmentsComponent {
   addSubject(): void {
     const subject = this.actual_subject;
     console.log('actual subject', subject);
+    const exists = this.subjects.some((s) => s.code === subject.code);
 
-    if (subject && this.subjects.length < 5 && !this.subjects.includes(subject)) {
+    if (subject && this.subjects.length < 5 && !exists) {
       this.subjects.push(subject);
       this.actual_subject = '';
     }
@@ -176,19 +184,8 @@ export class AddAppointmentsComponent {
   save() {
     this.text_validation = '';
 
-    // Validación de campos obligatorios
-    if (!this.date_appointment) {
-      this.text_validation = 'Debe seleccionar una fecha de cita.';
-      return;
-    }
-
     if (!this.specialitie_id) {
       this.text_validation = 'Debe seleccionar una especialidad.';
-      return;
-    }
-
-    if (!this.selected_segment_hour) {
-      this.text_validation = 'Debe seleccionar un horario disponible.';
       return;
     }
 
@@ -204,17 +201,6 @@ export class AddAppointmentsComponent {
 
     if (!this.subjects.length) {
       this.text_validation = 'Debe ingresar al menos una materia que esté cursando.';
-      return;
-    }
-
-    // Validación opcional de email (si se usa)
-    if (this.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
-      this.text_validation = 'El correo electrónico no tiene un formato válido.';
-      return;
-    }
-
-    if (!this.date_appointment || !this.specialitie_id || !this.selected_segment_hour) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS';
       return;
     }
 
@@ -332,5 +318,26 @@ export class AddAppointmentsComponent {
 
     // Si al menos uno difiere, son distintos
     return codes1.some((code, index) => code !== codes2[index]);
+  }
+
+  clearAll(): void {
+    // datos personales
+    this.name = '';
+    this.surname = '';
+    this.mobile = '';
+    this.student_id = '';
+    this.email = '';
+
+    // datos académicos
+    this.degree_program_id = null;
+    this.direction = '';
+    this.actual_subject = null;
+    this.subjects = [];
+    this.last_user_subjects = [];
+
+    // IDs de paciente
+    this.patient_id_to_insert = '';
+
+    this.modality = 1;
   }
 }
