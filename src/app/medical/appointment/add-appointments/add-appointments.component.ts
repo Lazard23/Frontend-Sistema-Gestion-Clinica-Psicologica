@@ -36,6 +36,8 @@ export class AddAppointmentsComponent {
   patient_id_to_seacrh: string = '';
   patient_id_to_insert: string = '';
 
+  last_user_subjects: Array<any> = [];
+
   IS_DOCTOR: boolean = false;
   DOCTORS: any = [];
   DOCTOR_SELECTED: any;
@@ -75,7 +77,7 @@ export class AddAppointmentsComponent {
     });
 
     if (!this.IS_DOCTOR) {
-      //this.setPatientData(this.user.id);
+      this.setPatientData(this.user.id);
     }
   }
 
@@ -110,12 +112,16 @@ export class AddAppointmentsComponent {
         this.surname = '';
         this.text_validation = ''; // Limpiar mensajes anteriores
 
+        console.log('MATERIAS', resp.subjects);
         // Cargar nuevas materias
         resp.subjects.map((s: any) => {
-          this.subjects.push(s.name);
+          this.last_user_subjects.push(s);
+          this.subjects.push(s);
         });
 
         this.degree_program_id = resp.subjects[0]?.degree_programs_id || null;
+        this.onDegreeProgramChange();
+
         this.modality = resp.subjects[0]?.modality_id || null;
 
         // Datos del estudiante
@@ -226,16 +232,25 @@ export class AddAppointmentsComponent {
       modality: this.modality,
       degree_program_id: this.degree_program_id,
       subjects: this.subjects,
-      modality_id: this.appointment_modality
+      modality_id: this.appointment_modality,
+      subjects_are_different: this.codesAreDifferent(this.last_user_subjects, this.subjects)
     };
 
     console.log('LA CITA SE AREGARA CON: ', data);
 
-    this.appointmentService.registerAppointment(data).subscribe((resp: any) => {
-      console.log(resp);
+    this.appointmentService.registerAppointment(data).subscribe(
+      (resp: any) => {
+        console.log(resp);
 
-      this.text_success = 'LA CITA MEDICA SE REGISTRO CON EXITO';
-    });
+        this.text_success = 'LA CITA MEDICA SE REGISTRO CON EXITO';
+      },
+      (error: any) => {
+        console.log('Error al registrar la cita:', error);
+
+        this.text_validation =
+          'Error al registrar la cita. Verifica que no hayas llevado ya esas materias.';
+      }
+    );
   }
 
   filtro() {
@@ -306,5 +321,16 @@ export class AddAppointmentsComponent {
         this.student_id = resp.n_document;
       }
     });
+  }
+
+  public codesAreDifferent(arr1: any[], arr2: any[]): boolean {
+    const codes1 = arr1.map((item) => item.code).sort();
+    const codes2 = arr2.map((item) => item.code).sort();
+
+    // Si tienen diferente cantidad de códigos, son distintos
+    if (codes1.length !== codes2.length) return true;
+
+    // Si al menos uno difiere, son distintos
+    return codes1.some((code, index) => code !== codes2[index]);
   }
 }
