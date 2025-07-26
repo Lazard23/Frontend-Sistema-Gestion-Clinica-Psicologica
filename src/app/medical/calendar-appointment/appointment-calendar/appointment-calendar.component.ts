@@ -9,7 +9,7 @@ import allLocales from '@fullcalendar/core/locales-all';
 @Component({
   selector: 'app-appointment-calendar',
   templateUrl: './appointment-calendar.component.html',
-  styleUrls: ['./appointment-calendar.component.scss'],
+  styleUrls: ['./appointment-calendar.component.scss']
 })
 export class AppointmentCalendarComponent {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,6 +21,12 @@ export class AppointmentCalendarComponent {
   public specialitie_id = '';
   public search_doctor = '';
   public search_patient = '';
+
+  public selectedAppointment: any = null;
+  public isModalOpen = false;
+
+  IS_DOCTOR: boolean = false;
+  IS_SUPERADMIN: boolean = false;
 
   public user: any;
   constructor(
@@ -38,7 +44,7 @@ export class AppointmentCalendarComponent {
       headerToolbar: {
         left: 'prev,next today',
         center: 'title',
-        right: 'dayGridMonth,timeGridWeek,timeGridDay',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
       },
       initialView: 'dayGridMonth',
       editable: true,
@@ -48,17 +54,20 @@ export class AppointmentCalendarComponent {
       events: [{ title: 'Meeting', start: new Date() }],
       locales: allLocales,
       locale: 'es',
+      eventClick: this.handleEventClick.bind(this) // 👉 Vinculamos la función del componente
     };
   }
 
-  isPermited() {
-    let band = false;
-    this.user.roles.forEach((rol: any) => {
-      if (rol.toUpperCase().indexOf('DOCTOR') != -1) {
-        band = true;
-      }
-    });
-    return band;
+  handleEventClick(arg: any): void {
+    const event = arg.event;
+    this.selectedAppointment = {
+      id: event.id,
+      title: event.title,
+      start: event.start,
+      end: event.end,
+      ...event.extendedProps
+    };
+    this.openModal();
   }
 
   ngOnInit(): void {
@@ -68,23 +77,34 @@ export class AppointmentCalendarComponent {
       this.specialities = resp.specialities;
     });
     this.user = this.appointmentPayService.authService.user;
+    this.IS_DOCTOR = this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'));
+    this.IS_SUPERADMIN = this.user.roles.includes('Super-Admin');
+
     this.calendarAppointment();
   }
   calendarAppointment() {
     let data = {
       specialitie_id: this.specialitie_id,
       search_doctor: this.search_doctor,
-      search_patient: this.search_patient,
+      search_patient: this.search_patient
     };
-    this.appointmentCalendarService
-      .calendarAppointment(data)
-      .subscribe((resp: any) => {
-        console.log(resp);
-        this.options = { ...this.options, ...{ events: resp.appointments } };
-      });
+    this.appointmentCalendarService.calendarAppointment(data).subscribe((resp: any) => {
+      console.log(resp);
+      this.options = { ...this.options, ...{ events: resp.appointments } };
+    });
   }
 
   searchData() {
     this.calendarAppointment();
+  }
+
+  closeModal(): void {
+    this.isModalOpen = false;
+    document.body.style.overflow = 'auto'; // Restaurar scroll
+  }
+
+  openModal(): void {
+    this.isModalOpen = true;
+    document.body.style.overflow = 'hidden'; // Congelar scroll de fondo
   }
 }

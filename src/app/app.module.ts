@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, LOCALE_ID } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -12,9 +12,13 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 // import { HeaderComponent } from './common-component/header/header.component';
 // import { SidebarComponent } from './common-component/sidebar/sidebar.component';
 
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+registerLocaleData(localeEs, 'es');
+
 @NgModule({
   declarations: [
-    AppComponent,
+    AppComponent
     // HeaderComponent,
     // SidebarComponent,
   ],
@@ -29,7 +33,11 @@ import { NgApexchartsModule } from 'ng-apexcharts';
     {
       provide: HTTP_INTERCEPTORS,
       useClass: PermisionInterceptorInterceptor,
-      multi: true,
+      multi: true
+    },
+    {
+      provide: LOCALE_ID,
+      useValue: 'es'
     }
   ],
   bootstrap: [AppComponent],
@@ -38,4 +46,4 @@ import { NgApexchartsModule } from 'ng-apexcharts';
     // SidebarComponent,
   ]
 })
-export class AppModule { }
+export class AppModule {}

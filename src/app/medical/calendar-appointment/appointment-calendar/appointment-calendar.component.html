@@ -4,7 +4,7 @@
       <div class="col-sm-8 col-12">
         <ul class="breadcrumb">
           <li class="breadcrumb-item">
-            <a href="#" onclick="return false;">Cita </a>
+            <a href="#" onclick="return false;">Cita</a>
           </li>
           <li class="breadcrumb-item">
             <i class="feather icon-chevron-right"></i>
@@ -17,9 +17,9 @@
     <div class="row">
       <div class="col-lg-12">
         <div class="row">
-          <div class="col-12 col-md-6 col-xl-3" *ngIf="!isPermited()">
+          <div class="col-12 col-md-6 col-xl-3" *ngIf="!IS_DOCTOR || IS_SUPERADMIN">
             <div class="form-group local-forms">
-              <label>Nombre de doctor </label>
+              <label>Nombre de doctor</label>
               <input
                 class="form-control"
                 [(ngModel)]="search_doctor"
@@ -28,9 +28,9 @@
               />
             </div>
           </div>
-          <div class="col-12 col-md-6 col-xl-3">
+          <div class="col-12 col-md-6 col-xl-3" *ngIf="IS_DOCTOR || IS_SUPERADMIN">
             <div class="form-group local-forms">
-              <label>Nombre de paciente </label>
+              <label>Nombre de paciente</label>
               <input
                 class="form-control"
                 [(ngModel)]="search_patient"
@@ -39,9 +39,9 @@
               />
             </div>
           </div>
-          <div class="col-12 col-md-6 col-xl-3" *ngIf="!isPermited()">
+          <div class="col-12 col-md-6 col-xl-3" *ngIf="!IS_DOCTOR || IS_SUPERADMIN">
             <div class="form-group local-forms">
-              <label>Especialidades </label>
+              <label>Especialidades</label>
               <mat-select
                 [(ngModel)]="specialitie_id"
                 [ngModelOptions]="{ standalone: true }"
@@ -76,6 +76,75 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Detalle de Cita -->
+  <div
+    class="modal fade show d-block custom-modal-backdrop"
+    tabindex="-1"
+    role="dialog"
+    *ngIf="isModalOpen"
+  >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h3 class="modal-title">Detalle de la Cita</h3>
+          <button
+            type="button"
+            class="btn-close"
+            (click)="closeModal()"
+            aria-label="Cerrar"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <p>
+            <strong>Paciente:</strong>
+            {{ selectedAppointment?.patient_name }}
+          </p>
+          <p>
+            <strong>Doctor:</strong>
+            {{ selectedAppointment?.doctor_name }}
+          </p>
+          <p>
+            <strong>Fecha de cita:</strong>
+            {{ selectedAppointment?.date_appointment | date : 'fullDate' }}
+          </p>
+          <p>
+            <strong>Hora:</strong>
+            {{ selectedAppointment?.hour_start }} - {{ selectedAppointment?.hour_end }}
+          </p>
+          <p>
+            <strong>Estado:</strong>
+            <span
+              [ngClass]="{
+                'status-pink': selectedAppointment?.status === 1,
+                'status-green': selectedAppointment?.status === 2
+              }"
+              class="custom-badge"
+            >
+              {{ selectedAppointment?.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
+            </span>
+          </p>
+          <p>
+            <strong>Link de acceso:</strong>
+            <a
+              *ngIf="
+                selectedAppointment?.access_link &&
+                selectedAppointment?.access_link !== 'No disponible'
+              "
+              [href]="selectedAppointment?.access_link"
+              target="_blank"
+            >
+              {{ selectedAppointment?.access_link }}
+            </a>
+            <span *ngIf="selectedAppointment?.access_link === 'No disponible'">No disponible</span>
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-primary" (click)="closeModal()">Cerrar</button>
         </div>
       </div>
     </div>

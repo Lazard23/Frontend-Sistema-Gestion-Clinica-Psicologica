@@ -1,0 +1,27 @@
+/* Oscurece el fondo detrás del modal */
+.custom-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+}
+
+/* Estiliza el contenido del modal */
+.custom-modal {
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* Animación al aparecer */
+@keyframes fadeInUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
