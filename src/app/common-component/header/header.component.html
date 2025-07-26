@@ -17,7 +17,7 @@
             <a href="javascript:void(0);" class="dropdown-toggle nav-link" data-bs-toggle="dropdown"><img src="assets/img/icons/note-icon-02.svg" alt=""><span class="pulse"></span> </a>
             <div class="dropdown-menu notifications">
                 <div class="topnav-dropdown-header">
-                    <span>Notifications</span>
+                    <span>Notificaciones</span>
                 </div>
                 <div class="drop-scroll">
                     <ul class="notification-list">
@@ -99,10 +99,10 @@
                 </span>
             </a>
             <div class="dropdown-menu">
-                <a class="dropdown-item" [routerLink]="routes.profile">My Profile</a>
-                <a class="dropdown-item" [routerLink]="routes.editProfile">Edit Profile</a>
-                <a class="dropdown-item" [routerLink]="routes.settings">Settings</a>
-                <a class="dropdown-item" href="#" onclick="return false;" (click)="logout()" >Logout</a>
+                <a class="dropdown-item" [routerLink]="routes.profile">Mi perfil</a>
+                <a class="dropdown-item" [routerLink]="routes.editProfile">Editar perfil</a>
+                <a class="dropdown-item" [routerLink]="routes.settings">Configuración</a>
+                <a class="dropdown-item" href="#" onclick="return false;" (click)="logout()" >Salir</a>
                 <!-- [routerLink]="routes.login" -->
             </div>
         </li>
@@ -113,17 +113,17 @@
     <div class="dropdown mobile-user-menu float-end">
         <a href="javascript:void(0);" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-ellipsis-vertical"></i></a>
         <div class="dropdown-menu dropdown-menu-end">
-            <a class="dropdown-item" [routerLink]="routes.profile">My Profile</a>
-            <a class="dropdown-item" [routerLink]="routes.editProfile">Edit Profile</a>
-            <a class="dropdown-item" [routerLink]="routes.settings">Settings</a>
-            <a class="dropdown-item" [routerLink]="routes.login">Logout</a>
+            <a class="dropdown-item" [routerLink]="routes.profile">Mi perfil</a>
+            <a class="dropdown-item" [routerLink]="routes.editProfile">Editar perfil</a>
+            <a class="dropdown-item" [routerLink]="routes.settings">Configuración</a>
+            <a class="dropdown-item" [routerLink]="routes.login">Salir</a>
         </div>
     </div>
 </div>
 <div class="notification-box">
     <div class="msg-sidebar notifications msg-noti">
         <div class="topnav-dropdown-header">
-            <span>Messages</span>
+            <span>Mensajes</span>
         </div>
         <div class="drop-scroll msg-list-scroll" id="msg_list">
             <ul class="list-box">
