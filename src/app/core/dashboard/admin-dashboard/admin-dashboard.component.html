@@ -35,7 +35,7 @@
 <div class="row g-3 align-items-stretch">
     <div class="col-12 col-md-8 d-flex">
         <div class="row g-3 flex-grow-1 w-100">
-            <ng-container *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
+            <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
                 <ng-container *ngFor="let box of [
                     { icon: 'ing-civil.svg', label: 'Ingeniería Civil' },
                     { icon: 'ing-electricity.svg', label: 'Ingeniería Eléctrica' },
@@ -55,7 +55,16 @@
                                 <h4 class="mb-0">{{ box.label }}</h4>
                             </div>
                             <div class="dash-content dash-count text-center">
-                                <h2><span class="counter-up">{{ appointments_total_current }}</span></h2>
+                                <div class="dash-content dash-count text-center">
+                                    <h2 *ngIf="box.label === 'TOTAL'">
+                                        <span class="counter-up">{{ num_appointments_current }}</span>
+                                    </h2>
+                                </div>
+                                <!--<div class="dash-content dash-count text-center">
+                                    <h2 *ngIf="box.label === 'Ingeniería Mecánica'">
+                                        <span class="counter-up">{{ num_appointments_current }}</span>
+                                    </h2>
+                                </div>-->
                             </div>
                             <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 60px;"></div>
                         </div>
@@ -64,7 +73,7 @@
             </ng-container>
         </div>
     </div>
-    <ng-container *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
+    <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
         <div class="col-12 col-md-4 d-flex align-items-stretch">
             <div class="card h-100 w-100">
                 <div class="card-body d-flex align-items-center justify-content-center h-100">
@@ -86,7 +95,7 @@
 <!-- FIN: Totales por escuela -->
 
 <!--Inicio de las graficas de total por sexo-->
-<ng-container *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
+<ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
     <div class="container-fluid py-4">
         <div class="row g-3">
             <div class="col-12 col-md-6">
@@ -97,10 +106,10 @@
                                 <!-- contenido adicional o iconos -->
                                 <div class="d-flex flex-column h-100 justify-content-between">
                                     <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mb-2">
-                                        <span class="fw-bold">400</span>
+                                        <span class="fw-bold text-white">{{ malePatientsCount }}</span>
                                     </div>
                                     <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mt-2">
-                                        <span class="fw-bold">430</span>
+                                        <span class="fw-bold">{{ femalePatientsCount }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -110,8 +119,10 @@
                                     [chart]="chartOptionsBarHorizontal.chart"
                                     [plotOptions]="chartOptionsBarHorizontal.plotOptions"
                                     [xaxis]="chartOptionsBarHorizontal.xaxis"
-                                    [title]="chartOptionsBarHorizontal.title!">
+                                    [title]="chartOptionsBarHorizontal.title!"
+                                    [grid]="chartOptionsBarHorizontal.grid">
                                 </apx-chart>
+                                <!--[dataLabels]="chartOptionsBarHorizontal.dataLabels"-->
                             </div>
                         </div>
                     </div>
@@ -151,7 +162,7 @@
 </ng-container>
 
 <!--Inicia las gráficas por atención por mes-->
-<div class="row" *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
+<div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
     <div class="col-12">
         <div class="card h-100 w-100">
             <div class="card-body">

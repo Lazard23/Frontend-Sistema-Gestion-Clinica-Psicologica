@@ -94,7 +94,7 @@ export type ChartOptionsTwo = {
 })
 export class AdminDashboardComponent {
   public routes = routes;
-  public selectedValue : string = "2023";
+  public selectedValue : string = "2025";
   public selectedMonth : string = "ENERO";
   @ViewChild('chart') chart!: ChartComponent;
   public chartOptionsOne: Partial<ChartOptions>;
@@ -123,11 +123,20 @@ export class AdminDashboardComponent {
   public appointments_total_before:number = 0;
   public porcentaje_dt:number = 0;
 
+  public appointments_by_month: any = {};
+  public malePatientsCount: number = 0;
+  public femalePatientsCount: number = 0;
+
   public query_patient_by_genders:any = [];
   public query_patients_speciality:any = [];
   public query_patients_speciality_percentage:any = [];
   public query_income_year:any = [];
   public user:any;
+
+  getMonthKeys(): string[] {
+    return Object.keys(this.appointments_by_month);
+  }
+
   constructor(public data : DataService,public dashboardService: DashboardService,) {
     this.chartOptionsOne = {
       chart: {
@@ -281,10 +290,10 @@ export class AdminDashboardComponent {
     this.user = this.dashboardService.authService.user;
     if (this.user.roles.includes("Super-Admin") || this.user.permissions.includes("admin_dashboard")) {
       this.dashboardService.dashboardAdmin({}).subscribe((resp: any) => {
-        this.appointments = resp.appointments.data;
-
+        //this.appointments = resp.appointments.data;
+        console.log(resp);
         this.num_appointments_current = resp.num_appointments_current;
-        this.num_appointments_before = resp.num_appointments_before;
+        /*this.num_appointments_before = resp.num_appointments_before;
         this.porcentaje_d = resp.porcentaje_d;
 
         this.num_patients_current = resp.num_patients_current;
@@ -298,6 +307,11 @@ export class AdminDashboardComponent {
         this.appointments_total_current = resp.num_appointments_total_current;
         this.appointments_total_before = resp.num_appointments_total_before;
         this.porcentaje_dt = resp.porcentaje_dt;
+        this.appointments_by_month = resp.appointments_by_month;*/
+
+        if (resp.gender_stats) {
+          this.updateGenderChart(resp.gender_stats);
+        }
       });
       this.dashboardAdminYear();
     }
@@ -566,17 +580,63 @@ export class AdminDashboardComponent {
     }
   };
 
+  private updateGenderChart(stats: { male: number, female: number }): void {
+    // Actualiza los contadores
+    this.malePatientsCount = stats.male;
+    this.femalePatientsCount = stats.female;
+
+    this.chartOptionsBarHorizontal = {
+      series: [{
+        name: "Pacientes",
+        data: [stats.male, stats.female]
+      }],
+      chart: {
+        height: 150,
+        type: "bar"
+      },
+      plotOptions: {
+        bar: {
+          horizontal: true
+        }
+      },
+      title: {
+        text: "Pacientes por género (mes actual)"
+      },
+      xaxis: {
+        categories: ["Masculino", "Femenino"]
+      },
+      colors: ['#2E37A4', '#E91E63'], // Colores consistentes con tu tema
+      dataLabels: {
+        enabled: false
+      },
+      grid: {
+        show: true,
+        xaxis: {
+          lines: {
+            show: false
+          }
+        },
+        yaxis: {
+          lines: {
+            show: true
+          }
+        }
+      }
+    };
+  }
+
   // Gráfico 2: Barras horizontales
   public chartOptionsBarHorizontal: Partial<ChartOptions> = {
-    series: [
-      {
-        name: "Género",
-        data: [400, 430]
-      }
-    ],
+    series: [{
+      name: "Género",
+      data: [0, 0] // Valores iniciales
+    }],
     chart: {
       height: 150,
-      type: "bar"
+      type: "bar",
+      toolbar: {
+        show: false
+      }
     },
     plotOptions: {
       bar: {
@@ -584,15 +644,30 @@ export class AdminDashboardComponent {
       }
     },
     title: {
-      text: "Estadísticas por sexo"
+      text: "Estadísticas por sexo (cargando...)"
     },
     xaxis: {
-      categories: [
-        "Masculino",
-        "Femenino"
-      ]
-    }
-  };
+      categories: ["Masculino", "Femenino"]
+    },
+    colors: ['#85cbebff', '#E91E63'],
+    dataLabels: {
+      enabled: true
+    },
+    grid: {
+      show: true,
+      xaxis: {
+        lines: {
+          show: true
+        }
+      },
+      yaxis: {
+        lines: {
+          show: true
+        }
+      }
+  }
+};
+  
   // Gráfico 3: Barras horizontales
   public chartOptionsBarHorizontalmodalidad: Partial<ChartOptions> = {
     series: [
