@@ -353,10 +353,4 @@ export class AddAppointmentsComponent {
 
     this.modality = 1;
   }
-
-  testOk() {
-    this.notification.showSuccess(
-      'Este es un mensjae largo confirmando el extio del proceso. aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
-    );
-  }
 }

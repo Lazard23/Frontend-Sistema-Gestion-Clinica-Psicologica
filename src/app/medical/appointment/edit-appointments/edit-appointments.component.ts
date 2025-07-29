@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { ActivatedRoute } from '@angular/router';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-edit-appointments',
@@ -26,11 +27,14 @@ export class EditAppointmentsComponent {
   DOCTOR_SELECTED: any;
   selected_segment_hour: any;
 
-  public text_success: string = '';
   public text_validation: string = '';
   public appointment_id: any;
   public appointment_selected: any;
-  constructor(public appointmentService: AppointmentService, public activedRoute: ActivatedRoute) {}
+  constructor(
+    public appointmentService: AppointmentService,
+    public activedRoute: ActivatedRoute,
+    private notification: NotificationService
+  ) {}
 
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -45,8 +49,6 @@ export class EditAppointmentsComponent {
       this.specialities = resp.specialities;
 
       this.appointmentService.showAppointment(this.appointment_id).subscribe((resp: any) => {
-        console.log(resp);
-
         this.appointment_selected = resp.appointment;
         // Datos del paciente
         this.name = this.appointment_selected.patient.name;
@@ -97,7 +99,7 @@ export class EditAppointmentsComponent {
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
-        this.text_success = 'LA CITA MEDICA SE EDITO CON EXITO';
+        this.notification.showSuccess('La cita se actualizó con éxito');
       }
     });
   }
