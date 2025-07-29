@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import dayGridPlugin from '@fullcalendar/daygrid';
-import { AppointmentPayService } from '../../appointment-pay/service/appointment-pay.service';
 import { CalendarAppointmentService } from '../service/calendar-appointment.service';
 import allLocales from '@fullcalendar/core/locales-all';
+import { AppointmentService } from '../../appointment/service/appointment.service';
 
 @Component({
   selector: 'app-appointment-calendar',
@@ -30,7 +30,7 @@ export class AppointmentCalendarComponent {
 
   public user: any;
   constructor(
-    public appointmentPayService: AppointmentPayService,
+    public appointmentService: AppointmentService,
     public appointmentCalendarService: CalendarAppointmentService
   ) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -73,10 +73,10 @@ export class AppointmentCalendarComponent {
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
-    this.appointmentPayService.listConfig().subscribe((resp: any) => {
+    this.appointmentService.listConfig().subscribe((resp: any) => {
       this.specialities = resp.specialities;
     });
-    this.user = this.appointmentPayService.authService.user;
+    this.user = this.appointmentService.authService.user;
     this.IS_DOCTOR = this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'));
     this.IS_SUPERADMIN = this.user.roles.includes('Super-Admin');
 
