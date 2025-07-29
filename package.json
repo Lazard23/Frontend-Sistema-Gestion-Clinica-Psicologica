@@ -28,6 +28,7 @@
     "@fullcalendar/interaction": "^6.1.18",
     "@fullcalendar/list": "^6.1.18",
     "@fullcalendar/timegrid": "^6.1.18",
+    "angular-toastify": "^2.0.0",
     "apexcharts": "^3.54.1",
     "bootstrap": "^5.2.3",
     "jquery": "^3.6.3",

@@ -8,6 +8,7 @@ import { SharedModule } from './shared/shared.module';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { PermisionInterceptorInterceptor } from './permision-interceptor.interceptor';
 import { NgApexchartsModule } from 'ng-apexcharts';
+import { ToastService, AngularToastifyModule } from 'angular-toastify';
 
 // import { HeaderComponent } from './common-component/header/header.component';
 // import { SidebarComponent } from './common-component/sidebar/sidebar.component';
@@ -27,7 +28,8 @@ registerLocaleData(localeEs, 'es');
     AppRoutingModule,
     BrowserAnimationsModule,
     SharedModule,
-    NgApexchartsModule
+    NgApexchartsModule,
+    AngularToastifyModule
   ],
   providers: [
     {
@@ -38,7 +40,8 @@ registerLocaleData(localeEs, 'es');
     {
       provide: LOCALE_ID,
       useValue: 'es'
-    }
+    },
+    ToastService
   ],
   bootstrap: [AppComponent],
   exports: [

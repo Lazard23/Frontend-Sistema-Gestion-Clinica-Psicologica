@@ -1,6 +1,6 @@
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
-@use "@angular/material" as mat;
+@use '@angular/material' as mat;
 // Plus imports for other components in your app.
 
 // Include the common styles for Angular Material. We include this here so that you only
@@ -12,12 +12,7 @@
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
 // hue. Available color palettes: https://material.io/design/color/
 $preclinic-angular-primary: mat.define-palette(mat.$indigo-palette);
-$preclinic-angular-accent: mat.define-palette(
-  mat.$pink-palette,
-  A200,
-  A100,
-  A400
-);
+$preclinic-angular-accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
 
 // The warn palette is optional (defaults to red).
 $preclinic-angular-warn: mat.define-palette(mat.$red-palette);
@@ -29,8 +24,8 @@ $preclinic-angular-theme: mat.define-light-theme(
     color: (
       primary: $preclinic-angular-primary,
       accent: $preclinic-angular-accent,
-      warn: $preclinic-angular-warn,
-    ),
+      warn: $preclinic-angular-warn
+    )
   )
 );
 
@@ -41,17 +36,18 @@ $preclinic-angular-theme: mat.define-light-theme(
 
 /* You can add global styles to this file, and also import other style files */
 
-@import url("https://cdn.jsdelivr.net/npm/lightgallery@2.0.0-beta.4/css/lightgallery.css");
-@import url("https://cdn.jsdelivr.net/npm/lightgallery@2.0.0-beta.4/css/lg-zoom.css");
-@import url("https://cdn.jsdelivr.net/npm/lightgallery@2.0.0-beta.4/css/lg-thumbnail.css");
+@import url('https://cdn.jsdelivr.net/npm/lightgallery@2.0.0-beta.4/css/lightgallery.css');
+@import url('https://cdn.jsdelivr.net/npm/lightgallery@2.0.0-beta.4/css/lg-zoom.css');
+@import url('https://cdn.jsdelivr.net/npm/lightgallery@2.0.0-beta.4/css/lg-thumbnail.css');
 
-@import "src/assets/style.scss";
+@import 'src/assets/style.scss';
 
 .full-cal {
   .fc .fc-button .fc-icon {
     color: #797979;
   }
-  .fc-header-toolbar.fc-toolbar .fc-button,.fc-header-toolbar.fc-toolbar .fc-button:active {
+  .fc-header-toolbar.fc-toolbar .fc-button,
+  .fc-header-toolbar.fc-toolbar .fc-button:active {
     background-color: #f1f1f1;
     border: 0 none;
     color: #797979;
@@ -62,9 +58,9 @@ $preclinic-angular-theme: mat.define-light-theme(
     color: #fff;
     text-shadow: none;
   }
-  .fc-header-toolbar.fc-toolbar .fc-button:not(:disabled).fc-button-active:focus,.fc-header-toolbar.fc-toolbar .fc-button:not(:disabled):active:focus,
-  .fc-header-toolbar.fc-toolbar .fc-button:focus
-  {
+  .fc-header-toolbar.fc-toolbar .fc-button:not(:disabled).fc-button-active:focus,
+  .fc-header-toolbar.fc-toolbar .fc-button:not(:disabled):active:focus,
+  .fc-header-toolbar.fc-toolbar .fc-button:focus {
     box-shadow: 0 0 0;
   }
   .fc-button-group.fc .fc-button-primary:not(:disabled).fc-button-active {
@@ -110,7 +106,7 @@ $preclinic-angular-theme: mat.define-light-theme(
     flex-wrap: wrap;
     display: flex;
     justify-content: space-between;
-}
+  }
 }
 .table_header {
   display: flex;
@@ -218,8 +214,8 @@ ngx-material-timepicker-content {
   text-align: center;
 }
 @media only screen and (max-width: 768px) {
-	.table_footer {
+  .table_footer {
     flex-wrap: wrap;
     justify-content: center;
   }
-	}
+}

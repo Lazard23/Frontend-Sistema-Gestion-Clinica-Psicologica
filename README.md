@@ -41,3 +41,9 @@ npm install apexcharts ng-apexcharts --save
 ```
 
 Abre tu navegador y navega a esa URL para usar la aplicación.
+
+## Librerias
+
+Toastify
+
+npm i angular-toastify

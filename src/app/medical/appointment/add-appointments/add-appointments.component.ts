@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-add-appointments',
@@ -47,9 +48,12 @@ export class AddAppointmentsComponent {
 
   subjectsAvailable: any[] = []; // Materias que llegan del backend
 
-  public text_success: string = '';
   public text_validation: string = '';
-  constructor(public appointmentService: AppointmentService, public authService: AuthService) {}
+  constructor(
+    public appointmentService: AppointmentService,
+    public authService: AuthService,
+    private notification: NotificationService
+  ) {}
 
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -182,30 +186,38 @@ export class AddAppointmentsComponent {
   }
 
   save() {
-    this.text_validation = '';
+    if (!this.DOCTOR_SELECTED) {
+      this.notification.showWarning('Debe seleccionar un doctor.');
+      return;
+    }
+
+    if (!this.selected_segment_hour) {
+      this.notification.showWarning('Debe seleccionar una fecha de la cita.');
+      return;
+    }
 
     if (!this.specialitie_id) {
-      this.text_validation = 'Debe seleccionar una especialidad.';
+      this.notification.showWarning('Debe seleccionar una especialidad.');
       return;
     }
 
     if (!this.modality) {
-      this.text_validation = 'Debe seleccionar la modalidad de estudio.';
+      this.notification.showWarning('Debe seleccionar la modalidad de estudio.');
       return;
     }
 
     if (!this.degree_program_id || this.degree_program_id === 0) {
-      this.text_validation = 'Debe seleccionar una carrera/un programa.';
+      this.notification.showWarning('Debe seleccionar una carrera/un programa.');
       return;
     }
 
     if (!this.subjects.length) {
-      this.text_validation = 'Debe ingresar al menos una materia que esté cursando.';
+      this.notification.showWarning('Debe ingresar al menos una materia que esté cursando.');
       return;
     }
 
     if (!this.patient_id_to_insert) {
-      this.text_validation = 'DEBE ASOCIAR UN ESTUDIANTE A LA CITA';
+      this.notification.showError('Debe asociar un estudiante a la cita.');
       return;
     }
 
@@ -228,13 +240,14 @@ export class AddAppointmentsComponent {
       (resp: any) => {
         console.log(resp);
 
-        this.text_success = 'LA CITA MEDICA SE REGISTRO CON EXITO';
+        this.notification.showSuccess('LA CITA MEDICA SE REGISTRO CON EXITO');
       },
       (error: any) => {
         console.log('Error al registrar la cita:', error);
 
-        this.text_validation =
-          'Error al registrar la cita. Verifica que no hayas llevado ya esas materias.';
+        this.notification.showError(
+          'Error al registrar la cita. Verifica que no hayas llevado ya esas materias.'
+        );
       }
     );
   }
@@ -339,5 +352,11 @@ export class AddAppointmentsComponent {
     this.patient_id_to_insert = '';
 
     this.modality = 1;
+  }
+
+  testOk() {
+    this.notification.showSuccess(
+      'Este es un mensjae largo confirmando el extio del proceso. aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    );
   }
 }
