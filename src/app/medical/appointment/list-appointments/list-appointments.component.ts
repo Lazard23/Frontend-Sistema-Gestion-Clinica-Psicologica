@@ -12,7 +12,9 @@ export class ListAppointmentsComponent {
   dataSource!: MatTableDataSource<any>;
 
   public showFilter = false;
-  public searchDataValue = '';
+  public searchDataDoctor = '';
+  public searchDataPatient = '';
+
   public specialitie_id = '';
   public date = null;
   public lastIndex = 0;
@@ -65,7 +67,13 @@ export class ListAppointmentsComponent {
     this.serialNumberArray = [];
 
     this.appointmentService
-      .listAppointments(page, this.searchDataValue, this.specialitie_id, this.date)
+      .listAppointments(
+        page,
+        this.searchDataDoctor,
+        this.searchDataPatient,
+        this.specialitie_id,
+        this.date
+      )
       .subscribe((resp: any) => {
         console.log(resp);
 
@@ -179,7 +187,8 @@ export class ListAppointmentsComponent {
     this.limit = this.pageSize;
     this.skip = 0;
     this.currentPage = 1;
-    this.searchDataValue = '';
+    this.searchDataDoctor = '';
+    this.searchDataPatient = '';
     this.specialitie_id = '';
     this.date = null;
     this.getTableData();

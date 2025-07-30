@@ -17,14 +17,18 @@ export class AppointmentService {
 
   listAppointments(
     page: number = 1,
-    search: string = '',
+    searchDoctor: string = '',
+    searchPatient: string = '',
     specialitie_id: string = '',
     date: any = null
   ) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let LINK = '';
-    if (search) {
-      LINK += '&search=' + search;
+    if (searchDoctor) {
+      LINK += '&searchDoctor=' + searchDoctor;
+    }
+    if (searchPatient) {
+      LINK += '&searchPatient=' + searchPatient;
     }
     if (specialitie_id) {
       LINK += '&specialitie_id=' + specialitie_id;

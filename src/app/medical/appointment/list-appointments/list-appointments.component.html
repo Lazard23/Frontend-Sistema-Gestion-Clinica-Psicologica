@@ -26,12 +26,23 @@
                 <div class="col">
                   <div class="doctor-table-blk">
                     <h3>Lista de citas</h3>
-                    <div class="doctor-search-blk">
+                    <div class="doctor-search-blk" *ngIf="!IS_DOCTOR || IS_SUPERADMIN">
                       <div class="top-nav-search table-search-blk">
                         <input
                           class="form-control"
-                          placeholder="Buscar"
-                          [(ngModel)]="searchDataValue"
+                          placeholder="Buscar por nombre de doctor"
+                          [(ngModel)]="searchDataDoctor"
+                          (keyup.enter)="searchData()"
+                        />
+                        <a class="btn"><img src="assets/img/icons/search-normal.svg" alt="" /></a>
+                      </div>
+                    </div>
+                    <div class="doctor-search-blk" *ngIf="IS_DOCTOR || IS_SUPERADMIN">
+                      <div class="top-nav-search table-search-blk">
+                        <input
+                          class="form-control"
+                          placeholder="Buscar por nombre"
+                          [(ngModel)]="searchDataPatient"
                           (keyup.enter)="searchData()"
                         />
                         <a class="btn"><img src="assets/img/icons/search-normal.svg" alt="" /></a>
