@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { MatTableDataSource } from '@angular/material/table';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-list-appointments',
@@ -38,7 +39,12 @@ export class ListAppointmentsComponent {
   IS_DOCTOR: boolean = false;
   IS_SUPERADMIN: boolean = false;
 
-  constructor(public appointmentService: AppointmentService) {}
+  text_validation: string = '';
+
+  constructor(
+    public appointmentService: AppointmentService,
+    private notificationService: NotificationService
+  ) {}
   ngOnInit() {
     this.getTableData();
     this.appointmentService.listConfig().subscribe((resp: any) => {
@@ -78,6 +84,13 @@ export class ListAppointmentsComponent {
         console.log(resp);
 
         this.totalData = resp.total;
+
+        if (!resp.total) {
+          this.notificationService.showWarning(
+            'No se encontraron citas con el nombre, especialidad y fecha asignada.'
+          );
+          return;
+        }
         this.appointmentList = resp.appointments.data;
         console.log('lista', this.appointmentList);
         // this.getTableDataGeneral();
