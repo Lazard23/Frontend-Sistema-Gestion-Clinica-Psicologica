@@ -40,6 +40,8 @@ export class AppointmentService {
     return this.http.get(URL, { headers: headers });
   }
 
+  listAppointmentsByPatientId(patientId: number) {}
+
   listConfig() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointmet/config';

@@ -10,24 +10,25 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from 'src/app/shared/shared.module';
-
+import { MedicalRecordComponent } from './medical-record/medical-record.component';
 
 @NgModule({
   declarations: [
     StaffComponent,
     AddStaffNComponent,
     EditStaffNComponent,
-    ListStaffNComponent
+    ListStaffNComponent,
+    MedicalRecordComponent
   ],
   imports: [
     CommonModule,
     StaffRoutingModule,
     SharedModule,
-    // 
+    //
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
     RouterModule
   ]
 })
-export class StaffModule { }
+export class StaffModule {}

@@ -1,0 +1,91 @@
+import { Component } from '@angular/core';
+import { StaffService } from '../service/staff.service';
+import { ActivatedRoute } from '@angular/router';
+import { AppointmentService } from '../../appointment/service/appointment.service';
+
+@Component({
+  selector: 'app-medical-record',
+  templateUrl: './medical-record.component.html',
+  styleUrl: './medical-record.component.scss'
+})
+export class MedicalRecordComponent {
+  public selectedValue!: string;
+  public name: string = '';
+  public surname: string = '';
+  public mobile: string = '';
+  public email: string = '';
+
+  public birth_date: string = '';
+  public gender: number = 1;
+  public address: string = '';
+
+  public roles: any = [];
+
+  public text_success: string = '';
+  public text_validation: string = '';
+
+  public staff_id: any;
+  public staff_selected: any;
+
+  //citas
+  patient_id: number = 0;
+  public appointmentList: any = [];
+
+  constructor(
+    public staffService: StaffService,
+    public activedRoute: ActivatedRoute,
+    public appointmentService: AppointmentService
+  ) {}
+  ngOnInit(): void {
+    //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
+    //Add 'implements OnInit' to the class.
+    this.activedRoute.params.subscribe((resp: any) => {
+      console.log(resp);
+      this.staff_id = resp.id;
+    });
+
+    //Info de usuario
+    this.staffService.showUser(this.staff_id).subscribe((resp: any) => {
+      console.log('EL PACIENTE ES:', resp);
+
+      this.patient_id = resp.user.id;
+      this.staff_selected = resp.user;
+
+      this.selectedValue = this.staff_selected.role.id;
+      this.name = this.staff_selected.name;
+      this.surname = this.staff_selected.surname;
+      this.mobile = this.staff_selected.mobile;
+      this.email = this.staff_selected.email;
+      this.birth_date = new Date(this.staff_selected.birth_date).toISOString();
+      this.gender = this.staff_selected.gender;
+      this.address = this.staff_selected.address;
+    });
+
+    this.staffService.listConfig().subscribe((resp: any) => {
+      console.log(resp);
+      this.roles = resp.roles;
+    });
+
+    //Info de citas de usuario
+  }
+
+  save() {
+    console.log('SAVE???');
+  }
+
+  public sortData(sort: any) {
+    const data = this.appointmentList.slice();
+
+    if (!sort.active || sort.direction === '') {
+      this.appointmentList = data;
+    } else {
+      this.appointmentList = data.sort((a: any, b: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const aValue = (a as any)[sort.active];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const bValue = (b as any)[sort.active];
+        return (aValue < bValue ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1);
+      });
+    }
+  }
+}

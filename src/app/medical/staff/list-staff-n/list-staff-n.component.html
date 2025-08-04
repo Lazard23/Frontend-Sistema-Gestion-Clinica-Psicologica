@@ -121,6 +121,15 @@
                             <i class="fa fa-trash-alt m-r-5"></i>
                             Eliminar
                           </a>
+
+                          <a
+                            class="dropdown-item"
+                            *ngIf="isPermision('medical_record')"
+                            [routerLink]="['/staffs/list-staff/medical-record/', data.id]"
+                          >
+                            <i class="fa-solid fa-pen-to-square m-r-5"></i>
+                            Expediente médico
+                          </a>
                         </div>
                       </div>
                     </td>

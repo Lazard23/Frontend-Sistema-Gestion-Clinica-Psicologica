@@ -302,6 +302,13 @@ export class DataService {
               base: '',
               permision: 'delete_staff',
               show_nav: false
+            },
+            {
+              menuValue: 'Historial médico',
+              route: routes.staffMedicalRecord,
+              base: routes.staffMedicalRecord,
+              permision: 'medical_record',
+              show_nav: false
             }
             // {
             //   menuValue: 'Attendance',
