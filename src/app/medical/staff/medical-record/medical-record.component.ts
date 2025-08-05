@@ -9,6 +9,8 @@ import { AppointmentService } from '../../appointment/service/appointment.servic
   styleUrl: './medical-record.component.scss'
 })
 export class MedicalRecordComponent {
+  public user: any;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -26,9 +28,11 @@ export class MedicalRecordComponent {
 
   public staff_id: any;
   public staff_selected: any;
+  public appointment_selected: any;
 
   //citas
-  patient_id: number = 0;
+  public patient_id: number = 0;
+  public totalAppointments: number = 0;
   public appointmentList: any = [];
 
   constructor(
@@ -44,12 +48,16 @@ export class MedicalRecordComponent {
       this.staff_id = resp.id;
     });
 
+    //user logeado
+    this.user = this.appointmentService.authService.user;
+
     //Info de usuario
     this.staffService.showUser(this.staff_id).subscribe((resp: any) => {
       console.log('EL PACIENTE ES:', resp);
 
       this.patient_id = resp.user.id;
       this.staff_selected = resp.user;
+      console.log('CAMBIO PATIENT ID', this.patient_id);
 
       this.selectedValue = this.staff_selected.role.id;
       this.name = this.staff_selected.name;
@@ -59,18 +67,42 @@ export class MedicalRecordComponent {
       this.birth_date = new Date(this.staff_selected.birth_date).toISOString();
       this.gender = this.staff_selected.gender;
       this.address = this.staff_selected.address;
+
+      //Info de citas de usuario
+      this.loadAppointments();
     });
 
     this.staffService.listConfig().subscribe((resp: any) => {
       console.log(resp);
       this.roles = resp.roles;
     });
-
-    //Info de citas de usuario
   }
 
-  save() {
-    console.log('SAVE???');
+  loadAppointments(): void {
+    this.appointmentService.listAppointmentsByPatientId(this.patient_id).subscribe({
+      next: (resp: any) => {
+        this.appointmentList = resp.appointments.data;
+        this.totalAppointments = resp.total;
+        console.log('Citas cargadas:', this.appointmentList);
+      },
+      error: (error) => {
+        console.log('Error al cargar citas:', error);
+      }
+    });
+  }
+
+  selectUser(rol: any) {
+    this.appointment_selected = rol;
+  }
+
+  public isPermision(permission: string) {
+    if (this.user.roles.includes('Super-Admin')) {
+      return true;
+    }
+    if (this.user.permissions.includes(permission)) {
+      return true;
+    }
+    return false;
   }
 
   public sortData(sort: any) {
