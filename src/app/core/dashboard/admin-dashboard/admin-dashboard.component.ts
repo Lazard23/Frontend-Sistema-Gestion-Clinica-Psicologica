@@ -605,7 +605,7 @@ export class AdminDashboardComponent {
       xaxis: {
         categories: ["Masculino", "Femenino"]
       },
-      colors: ['#2E37A4', '#E91E63'], // Colores consistentes con tu tema
+      colors: ['#2E37A4', '#E91E63'], // Colores consistentes con el tema
       dataLabels: {
         enabled: false
       },
@@ -672,7 +672,7 @@ export class AdminDashboardComponent {
   public chartOptionsBarHorizontalmodalidad: Partial<ChartOptions> = {
     series: [
       {
-        name: "Género",
+        name: "modalidad",
         data: [400, 430]
       }
     ],

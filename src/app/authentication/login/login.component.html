@@ -16,49 +16,39 @@
 
                 <!-- Form -->
                 <form [formGroup]="form" (ngSubmit)="loginFormSubmit()">
+                  <!-- Email -->
                   <div class="form-group">
                     <label class="text-muted">
-                      Correo institucional
-                      <span class="login-danger">*</span>
+                      Correo institucional <span class="login-danger">*</span>
                     </label>
                     <input
                       class="form-control"
                       formControlName="email"
-                      type="text"
-                      [ngClass]="{
-                        'is-invalid': f['email'].touched && f['email'].invalid
-                      }"
+                      type="email"
+                      autocomplete="username"
+                      placeholder="carnet@ues.edu.sv"
+                      [ngClass]="{ 'is-invalid': f['email'].touched && f['email'].invalid }"
                     />
                     <div *ngIf="f['email'].touched && f['email'].invalid" class="invalid-feedback">
-                      <div *ngIf="f['email'].errors && f['email'].errors['required']">
-                        Email is required.
-                      </div>
-                      <div *ngIf="f['email'].errors && f['email'].errors['email']">
-                        Please, enter valid email address.
-                      </div>
+                      <div *ngIf="f['email'].errors?.['required']">Email es requerido.</div>
+                      <div *ngIf="f['email'].errors?.['email']">Por favor ingresa un email válido.</div>
                     </div>
                   </div>
 
-                  <div class="form-group">
+                  <!-- Password -->
+                  <div class="form-group position-relative">
                     <label class="text-muted">
-                      Contraseña
-                      <span class="login-danger">*</span>
+                      Contraseña <span class="login-danger">*</span>
                     </label>
                     <input
                       class="form-control pass-input"
                       [type]="passwordClass ? 'text' : 'password'"
+                      autocomplete="current-password"
                       formControlName="password"
-                      [ngClass]="{
-                        'is-invalid': f['password'].touched && f['password'].invalid
-                      }"
+                      [ngClass]="{ 'is-invalid': f['password'].touched && f['password'].invalid }"
                     />
-                    <div
-                      *ngIf="f['password'].touched && f['password'].invalid"
-                      class="invalid-feedback"
-                    >
-                      <div *ngIf="f['password'].errors && f['password'].errors['required']">
-                        Password is required.
-                      </div>
+                    <div *ngIf="f['password'].touched && f['password'].invalid" class="invalid-feedback">
+                      <div *ngIf="f['password'].errors?.['required']">Contraseña es requerida.</div>
                     </div>
                     <span
                       (click)="togglePassword()"
@@ -67,32 +57,59 @@
                     ></span>
                   </div>
 
+                  <!-- Sección OTP (2FA) -->
+                  <div *ngIf="showOtpField" class="mt-4 p-3 border rounded bg-light">
+                    <h5 class="mb-3">Verificación en dos pasos</h5>
+                    <p class="small text-muted mb-2">
+                      Ingresa el código que enviamos a tu correo institucional.
+                    </p>
+                    <div class="form-group">
+                      <label class="text-muted">
+                        Código<span class="login-danger">*</span>
+                      </label>
+                      <input
+                        class="form-control"
+                        formControlName="otp"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="6"
+                        placeholder="Código de 6 dígitos"
+                        [ngClass]="{'is-invalid': f['otp'].touched && f['otp'].invalid}"
+                      />
+                      <div *ngIf="f['otp'].touched && f['otp'].invalid" class="invalid-feedback">
+                        <div *ngIf="f['otp'].errors?.['required']">El código es requerido.</div>
+                        <div *ngIf="f['otp'].errors?.['pattern']">Debe ser un código de 6 dígitos.</div>
+                      </div>
+                    </div>
+                    <!-- Reenviar OTP -->
+                    <div class="text-end">
+                      <small class="text-muted">
+                        ¿No recibiste el código?
+                        <a (click)="resendOtp()" class="text-primary" style="cursor: pointer;">Reenviar</a>
+                      </small>
+                    </div>
+                  </div>
+
+                  <!-- Mensaje de error -->
                   <div
-                    class="alert alert-danger alert-dismissible fade show mb-3"
+                    class="alert alert-danger alert-dismissible fade show mb-3 mt-3"
                     role="alert"
                     *ngIf="ERROR"
                   >
                     <i class="fas fa-exclamation-circle me-2"></i>
-                    <strong>Error!</strong>
-                    El usuario y contraseña son incorrectos.
-                    <button
-                      type="button"
-                      class="btn-close"
-                      data-bs-dismiss="alert"
-                      aria-label="Close"
-                    >
-                      <span aria-hidden="true"></span>
-                    </button>
+                    <strong>Error:</strong> {{ errorMessage }}
+                    <button type="button" class="btn-close" (click)="ERROR = false"></button>
                   </div>
 
+                  <!-- Botón dinámico -->
                   <div class="form-group login-btn mb-3">
                     <button
-                      [disabled]="form.invalid"
+                      [disabled]="form.invalid || loading"
                       class="btn btn-primary btn-block w-100 py-2 login-button"
                       type="submit"
                     >
-                      <i class="fas fa-sign-in-alt me-2"></i>
-                      Iniciar sesión
+                      <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                      {{ showOtpField ? 'Verificar código' : 'Iniciar sesión' }}
                     </button>
                   </div>
                 </form>
