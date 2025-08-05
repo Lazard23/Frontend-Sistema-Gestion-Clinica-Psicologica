@@ -16,6 +16,7 @@ import {
   ApexTitleSubtitle,
   ApexTooltip,
   ApexYAxis,
+  ApexAnnotations,
   
 } from 'ng-apexcharts';
 import { Sort } from '@angular/material/sort';
@@ -31,6 +32,8 @@ export type ChartOptions = {
   dataLabels: ApexDataLabels | any;
    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   plotOptions: ApexPlotOptions | any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  markers: ApexMarkers | any;
    // eslint-disable-next-line @typescript-eslint/no-explicit-any
   responsive: ApexResponsive[] | any;
    // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,9 +41,13 @@ export type ChartOptions = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   legend: ApexLegend | any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  yaxis: ApexYAxis | any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fill: ApexFill | any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  colors: any;
+  tooltip: ApexTooltip | any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  colors: any | any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   grid: ApexGrid | any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,10 +56,16 @@ export type ChartOptions = {
   labels: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   title: ApexTitleSubtitle;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  annotations: ApexAnnotations | any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  toolbar: any | any;
 };
+
 interface data {
   value: string ;
 }
+
 export type ChartOptionsTwo = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   series: ApexAxisChartSeries | any;
@@ -124,9 +137,14 @@ export class AdminDashboardComponent {
   public porcentaje_dt:number = 0;
 
   public appointments_by_month: any = {};
+
+  // Contadores para pacientes por género y modalidad
   public malePatientsCount: number = 0;
   public femalePatientsCount: number = 0;
+  public onlineCount: number = 0;
+  public presencialCount: number = 0;
 
+  // Gráficas
   public query_patient_by_genders:any = [];
   public query_patients_speciality:any = [];
   public query_patients_speciality_percentage:any = [];
@@ -292,7 +310,11 @@ export class AdminDashboardComponent {
       this.dashboardService.dashboardAdmin({}).subscribe((resp: any) => {
         //this.appointments = resp.appointments.data;
         console.log(resp);
+        
         this.num_appointments_current = resp.num_appointments_current;
+        this.updateModalityChart(resp.modality_stats);
+        this.updateAppointmentsByMonthChart(resp.appointments_by_month_real);
+
         /*this.num_appointments_before = resp.num_appointments_before;
         this.porcentaje_d = resp.porcentaje_d;
 
@@ -312,6 +334,8 @@ export class AdminDashboardComponent {
         if (resp.gender_stats) {
           this.updateGenderChart(resp.gender_stats);
         }
+
+
       });
       this.dashboardAdminYear();
     }
@@ -502,15 +526,6 @@ export class AdminDashboardComponent {
           categories: resp.months_name,// ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
         },
       };
-
-      // this.chartOptionsOneTwo.series = [
-      //   {
-      //     name: 'Income',
-      //     color: '#2E37A4',
-      //     data: data_income,
-      //   },
-      // ]
-      // this.chartOptionsOneTwo.xaxis.categories = resp.months_name;
     })
 
   }
@@ -592,7 +607,10 @@ export class AdminDashboardComponent {
       }],
       chart: {
         height: 150,
-        type: "bar"
+        type: "bar",
+        toolbar: {
+          show: false
+        }
       },
       plotOptions: {
         bar: {
@@ -600,7 +618,7 @@ export class AdminDashboardComponent {
         }
       },
       title: {
-        text: "Pacientes por género (mes actual)"
+        text: "Pacientes por género"
       },
       xaxis: {
         categories: ["Masculino", "Femenino"]
@@ -665,53 +683,152 @@ export class AdminDashboardComponent {
           show: true
         }
       }
+    }
   }
+  
+  public chartOptionsBarHorizontalmodalidad: Partial<ChartOptions> = {
+      series: [
+        {
+          name: "Consultas",
+          data: [0, 0]
+        }
+      ],
+      chart: {
+        height: 150,
+        type: "bar",
+        toolbar: {
+          show: false
+        }
+      },
+      plotOptions: {
+        bar: {
+          horizontal: true
+        }
+      },
+      title: {
+        text: "Estadísticas por modalidad (cargando...)"
+      },
+      xaxis: {
+        categories: ["Presencial", "En línea"]
+      },
+      colors: ['#008FFB', '#00E396'],
+      dataLabels: {
+        enabled: true
+      },
+      grid: {
+        show: true,
+        xaxis: {
+          lines: {
+            show: true
+          }
+        },
+        yaxis: {
+          lines: {
+            show: true
+          }
+        }
+      }
+    } 
+
+
+  //MODADALITY 05.08.2025
+  private updateModalityChart(stats: { online: number, presencial: number }): void {
+
+    this.presencialCount = stats.presencial;
+    this.onlineCount = stats.online;
+
+    this.chartOptionsBarHorizontalmodalidad = {
+      series: [
+        {
+          name: "Consultas",
+          data: [stats.presencial, stats.online]
+        }
+      ],
+      chart: {
+        height: 150,
+        type: "bar",
+        toolbar: {
+          show: false
+        }
+      },
+      plotOptions: {
+        bar: {
+          horizontal: true
+        }
+      },
+      title: {
+        text: "Estadísticas por modalidad"
+      },
+      xaxis: {
+        categories: [
+          "Presencial",
+          "En línea"
+        ]
+      },
+      colors: ['#008FFB', '#00E396'],
+      dataLabels: {
+        enabled: true
+      },
+      grid: {
+        show: true,
+        xaxis: {
+          lines: {
+            show: true
+          }
+        },
+        yaxis: {
+          lines: {
+            show: true
+          }
+        }
+      }
+    };
+  }
+
+  //Función para actualizar el gráfico de citas por mes
+  private updateAppointmentsByMonthChart(data: any[]): void {
+    const meses = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    const seriesData = Array(12).fill(0);
+
+    data.forEach(item => {
+      const index = item.mes_num - 1;
+      seriesData[index] = item.total_citas;
+    });
+
+    this.chartOptionsBarArea = {
+      series: [
+        {
+          name: "Total de citas atendidas",
+          data: seriesData
+        }
+      ],
+      chart: {
+        height: 400,
+        type: "area",
+        /*toolbar: {
+          show: false // Descomentar si se desea ocultar la barra de herramientas
+        }*/
+      },
+      title: {
+        text: "Frecuencia de citas por mes"
+      },
+      xaxis: {
+        categories: meses
+      }
+    };
+  }
+
+  // Gráfico 4: Gráfico de areas para frecuencia de pacientes atendidos por mes
+  public chartOptionsBarArea: Partial<ChartOptions> = {
+    series: [{ name: "Mes de atención", data: [] }],
+    chart: { height: 400, type: "area" },
+    title: { text: "Frecuencia de citas por mes" },
+    xaxis: { categories: [] }
+  };
 };
   
-  // Gráfico 3: Barras horizontales
-  public chartOptionsBarHorizontalmodalidad: Partial<ChartOptions> = {
-    series: [
-      {
-        name: "modalidad",
-        data: [400, 430]
-      }
-    ],
-    chart: {
-      height: 150,
-      type: "bar"
-    },
-    plotOptions: {
-      bar: {
-        horizontal: true
-      }
-    },
-    title: {
-      text: "Estadísticas por modalidad"
-    },
-    xaxis: {
-      categories: [
-        "Presencial",
-        "Distancia"
-      ]
-    }
-  };
-  // Gráfico 4: Área de barras
-  public chartOptionsBarArea: Partial<ChartOptions> = {
-    series: [
-      {
-        name: "Mes de atención",
-        data: [5, 41, 35, 51, 49, 62, 69, 41, 35, 51, 49, 62]
-      }
-    ],
-    chart: {
-      height: 400,
-      type: "area"
-    },
-    title: {
-      text: ""
-    },
-    xaxis: {
-      categories: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
-    }
-  };
-}
+

@@ -136,14 +136,14 @@
                                 <!-- contenido adicional o iconos -->
                                 <div class="d-flex flex-column h-100 justify-content-between">
                                     <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mb-2">
-                                        <span class="fw-bold">400</span>
+                                        <span class="fw-bold text-white">{{ presencialCount }}</span>
                                     </div>
                                     <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mt-2">
-                                        <span class="fw-bold">430</span>
+                                        <span class="fw-bold text-white">{{ onlineCount }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-sm-8"><!--FALTA SU GRÁFICA-->  
+                            <div class="col-12 col-sm-8">
                                 <apx-chart
                                     [series]="chartOptionsBarHorizontalmodalidad.series"
                                     [chart]="chartOptionsBarHorizontalmodalidad.chart"
@@ -166,21 +166,6 @@
     <div class="col-12">
         <div class="card h-100 w-100">
             <div class="card-body">
-                <div class="chart-title patient-visit">
-                    <div>
-                        <ul class="nav chat-user-total">
-                            <h4>Frecuencia de atención por mes</h4>
-                        </ul>
-                    </div>
-                    <div class="form-group mb-0">
-                        <mat-select [(ngModel)]="selectedValue" class="form-control select"  
-                        placeholder="MESES" (selectionChange)="selectedYear()">
-                            <mat-option *ngFor="let data of selecedList" [value]="data.value">
-                                {{data.value}}
-                            </mat-option>
-                        </mat-select>
-                    </div>
-                </div>	
                 <div id="patient-chart">  
                     <apx-chart
                         [series]="chartOptionsBarArea.series"
