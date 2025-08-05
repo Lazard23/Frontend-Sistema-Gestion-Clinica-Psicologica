@@ -213,7 +213,7 @@
                       <th mat-sort-header="id_number">#</th>
                       <th mat-sort-header="doctor_name">Profesional encargado</th>
                       <th mat-sort-header="mobile">Especialidad</th>
-                      <th mat-sort-header="mobile">Fecha de creación</th>
+                      <th mat-sort-header="mobile">Fecha de cita</th>
                       <th mat-sort-header="birth_date">Última modificación</th>
                       <th mat-sort-header="n_document">Estado</th>
                       <th></th>
@@ -224,7 +224,7 @@
                       <td>{{ appointment.id }}</td>
                       <td>{{ appointment.doctor.full_name }}</td>
                       <td>{{ appointment.specialitie.name }}</td>
-                      <td>{{ appointment.created_at }}</td>
+                      <td>{{ appointment.date_appointment }}</td>
 
                       <td>
                         {{ appointment.updated_at }}

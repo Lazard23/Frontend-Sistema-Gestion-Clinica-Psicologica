@@ -268,6 +268,7 @@ export class DataService {
             }
           ]
         },
+
         {
           menuValue: 'Pacientes',
           hasSubRoute: true,
@@ -398,6 +399,7 @@ export class DataService {
             }
           ]
         },
+        /*
         {
           menuValue: 'Pacientes',
           hasSubRoute: true,
@@ -441,7 +443,7 @@ export class DataService {
               show_nav: false
             }
           ]
-        },
+        },*/
         {
           menuValue: 'Citas',
           hasSubRoute: true,
