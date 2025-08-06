@@ -21,6 +21,7 @@ export class AddAppointmentsComponent {
   mobile: string = '';
   student_id: string = '';
   email: string = '';
+  carnet: string = '';
 
   //
   currentDateTime: string = '';
@@ -139,7 +140,6 @@ export class AddAppointmentsComponent {
 
         if (!resp?.subjects || resp.subjects.length === 0) {
           this.text_validation = 'El usuario no tiene materias registradas';
-          return;
         }
         // Cargar nuevas materias
 
@@ -157,6 +157,10 @@ export class AddAppointmentsComponent {
         this.patient_id_to_insert = patient_id;
         this.name = resp.user.name;
         this.surname = resp.user.surname;
+        this.carnet = resp.user.carnet;
+        this.mobile = resp.user.mobile;
+        this.email = resp.user.email;
+        this.direction = resp.user.address;
       },
       (error) => {
         this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
