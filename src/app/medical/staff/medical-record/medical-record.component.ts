@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { StaffService } from '../service/staff.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AppointmentService } from '../../appointment/service/appointment.service';
 import { NotificationService } from 'src/app/notification/notification.service';
 
@@ -37,7 +37,8 @@ export class MedicalRecordComponent {
     public staffService: StaffService,
     public activedRoute: ActivatedRoute,
     public appointmentService: AppointmentService,
-    public notificationService: NotificationService
+    public notificationService: NotificationService,
+    private router: Router
   ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -118,5 +119,11 @@ export class MedicalRecordComponent {
         return (aValue < bValue ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1);
       });
     }
+  }
+
+  goToAddAppointment(patient_id: number) {
+    this.router.navigate(['/appointment-m/register'], {
+      queryParams: { patient_id }
+    });
   }
 }

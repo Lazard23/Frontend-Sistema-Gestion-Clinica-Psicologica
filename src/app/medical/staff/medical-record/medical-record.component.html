@@ -167,6 +167,20 @@
             <div class="form-heading">
               <h4>Citas</h4>
 
+              <div class="row align-items-center">
+                <div class="col-12">
+                  <div class="doctor-submit text-end">
+                    <button
+                      type="button"
+                      (click)="goToAddAppointment(patient_id)"
+                      class="btn btn-primary submit-form me-2"
+                    >
+                      Agregar cita
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <table
                 *ngIf="appointmentList.length > 0; else noAppointments"
                 matSort

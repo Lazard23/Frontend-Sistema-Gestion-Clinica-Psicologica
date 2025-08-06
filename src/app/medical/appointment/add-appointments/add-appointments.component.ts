@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-add-appointments',
@@ -49,10 +50,15 @@ export class AddAppointmentsComponent {
   subjectsAvailable: any[] = []; // Materias que llegan del backend
 
   public text_validation: string = '';
+
+  //parametros
+  patient_id?: number;
+
   constructor(
     public appointmentService: AppointmentService,
     public authService: AuthService,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -80,9 +86,15 @@ export class AddAppointmentsComponent {
       console.log('Las carreras son: ', this.degreePrograms);
     });
 
-    if (!this.IS_DOCTOR) {
-      this.setPatientData(this.user.id);
-    }
+    // Obtener patient_id si existe
+    this.route.queryParams.subscribe((params) => {
+      if (params['patient_id']) {
+        this.patient_id_to_seacrh = params['patient_id'];
+        this.setPatientData(this.patient_id_to_seacrh);
+      } else if (!this.IS_DOCTOR) {
+        this.setPatientData(this.user.id);
+      }
+    });
   }
 
   setCurrentDateTime(): void {
