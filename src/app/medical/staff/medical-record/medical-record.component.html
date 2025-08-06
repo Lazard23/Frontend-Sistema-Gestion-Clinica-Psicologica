@@ -164,85 +164,84 @@
             </div>
 
             <!-- Citas de estudiante-->
-            <div class="col-12">
-              <div class="form-heading">
-                <h4>Citas</h4>
-                <table
-                  matSort
-                  (matSortChange)="sortData($event)"
-                  class="table border-0 custom-table comman-table datatable mb-0"
-                >
-                  <thead>
-                    <tr>
-                      <th mat-sort-header="id_number">#</th>
-                      <th mat-sort-header="doctor_name">Profesional encargado</th>
-                      <th mat-sort-header="mobile">Especialidad</th>
-                      <th mat-sort-header="mobile">Fecha de cita</th>
-                      <th mat-sort-header="birth_date">Última modificación</th>
-                      <th mat-sort-header="n_document">Estado</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr *ngFor="let appointment of appointmentList">
-                      <td>{{ appointment.id }}</td>
-                      <td>{{ appointment.doctor.full_name }}</td>
-                      <td>{{ appointment.specialitie.name }}</td>
-                      <td>{{ appointment.date_appointment }}</td>
+            <div class="form-heading">
+              <h4>Citas</h4>
 
-                      <td>
-                        {{ appointment.updated_at }}
-                      </td>
-                      <td>
-                        <button
-                          [ngClass]="{
-                            'status-pink': appointment.status === 1,
-                            'status-green': appointment.status === 2
-                          }"
-                          class="custom-badge"
+              <table
+                *ngIf="appointmentList.length > 0; else noAppointments"
+                matSort
+                (matSortChange)="sortData($event)"
+                class="table border-0 custom-table comman-table datatable mb-0"
+              >
+                <thead>
+                  <tr>
+                    <th mat-sort-header="id_number">#</th>
+                    <th mat-sort-header="doctor_name">Profesional encargado</th>
+                    <th mat-sort-header="mobile">Especialidad</th>
+                    <th mat-sort-header="mobile">Fecha de cita</th>
+                    <th mat-sort-header="birth_date">Última modificación</th>
+                    <th mat-sort-header="n_document">Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let appointment of appointmentList; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ appointment.doctor.full_name }}</td>
+                    <td>{{ appointment.specialitie.name }}</td>
+                    <td>{{ appointment.date_appointment }}</td>
+                    <td>{{ appointment.updated_at }}</td>
+                    <td>
+                      <button
+                        [ngClass]="{
+                          'status-pink': appointment.status === 1,
+                          'status-green': appointment.status === 2
+                        }"
+                        class="custom-badge"
+                      >
+                        {{ appointment.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
+                      </button>
+                    </td>
+                    <td class="text-end">
+                      <div class="dropdown dropdown-action" *ngIf="appointment.id > 0">
+                        <a
+                          href="javascript:void(0);"
+                          class="action-icon dropdown-toggle"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
                         >
-                          {{ appointment.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
-                        </button>
-                      </td>
-                      <td class="text-end">
-                        <div class="dropdown dropdown-action" *ngIf="appointment.id > 0">
+                          <i class="fa fa-ellipsis-v"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end">
                           <a
-                            href="javascript:void(0);"
-                            class="action-icon dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
+                            class="dropdown-item"
+                            *ngIf="isPermision('edit_appointment')"
+                            [routerLink]="['/appointment-m/list/edit/', appointment.id]"
                           >
-                            <i class="fa fa-ellipsis-v"></i>
+                            <i class="fa-solid fa-pen-to-square m-r-5"></i>
+                            Editar
                           </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <!--  -->
-                            <a
-                              class="dropdown-item"
-                              *ngIf="isPermision('edit_appointment')"
-                              [routerLink]="['/appointment-m/list/edit/', appointment.id]"
-                            >
-                              <i class="fa-solid fa-pen-to-square m-r-5"></i>
-                              EditarS
-                            </a>
 
-                            <a
-                              class="dropdown-item"
-                              *ngIf="isPermision('attention_appointment')"
-                              [routerLink]="[
-                                '/appointment-m/list/atencion-medica/',
-                                appointment.id
-                              ]"
-                            >
-                              <i class="fa fa-stethoscope m-r-5"></i>
-                              Detalles de atención
-                            </a>
-                          </div>
+                          <a
+                            class="dropdown-item"
+                            *ngIf="isPermision('attention_appointment')"
+                            [routerLink]="['/appointment-m/list/atencion-medica/', appointment.id]"
+                          >
+                            <i class="fa fa-stethoscope m-r-5"></i>
+                            Detalles de atención
+                          </a>
                         </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <ng-template #noAppointments>
+                <div class="alert alert-warning mt-3" role="alert">
+                  El paciente no tiene citas registradas.
+                </div>
+              </ng-template>
             </div>
           </div>
         </div>
