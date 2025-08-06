@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
 import { ActivatedRoute } from '@angular/router';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-edit-doctor',
@@ -30,7 +31,6 @@ export class EditDoctorComponent {
   public specialitie_id: any;
   public specialities: any = [];
 
-  public text_success: string = '';
   public text_validation: string = '';
 
   public days_week = [
@@ -59,7 +59,11 @@ export class EditDoctorComponent {
   public hours_selecteds: any = [];
   public doctor_id: any;
   public doctor_selected: any;
-  constructor(public doctorsService: DoctorService, public activedRoute: ActivatedRoute) {}
+  constructor(
+    public doctorsService: DoctorService,
+    public activedRoute: ActivatedRoute,
+    public notificationService: NotificationService
+  ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -160,7 +164,7 @@ export class EditDoctorComponent {
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
-        this.text_success = 'El usuario ha sido editado correctamente';
+        this.notificationService.showSuccess('El usuario ha sido editado correctamente');
       }
     });
   }

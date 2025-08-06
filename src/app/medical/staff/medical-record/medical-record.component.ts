@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { StaffService } from '../service/staff.service';
 import { ActivatedRoute } from '@angular/router';
 import { AppointmentService } from '../../appointment/service/appointment.service';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-medical-record',
@@ -23,9 +24,6 @@ export class MedicalRecordComponent {
 
   public roles: any = [];
 
-  public text_success: string = '';
-  public text_validation: string = '';
-
   public staff_id: any;
   public staff_selected: any;
   public appointment_selected: any;
@@ -38,7 +36,8 @@ export class MedicalRecordComponent {
   constructor(
     public staffService: StaffService,
     public activedRoute: ActivatedRoute,
-    public appointmentService: AppointmentService
+    public appointmentService: AppointmentService,
+    public notificationService: NotificationService
   ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.

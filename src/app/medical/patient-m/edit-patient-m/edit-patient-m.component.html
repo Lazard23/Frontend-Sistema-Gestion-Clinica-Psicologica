@@ -5,13 +5,11 @@
       <div class="row">
         <div class="col-sm-12">
           <ul class="breadcrumb">
-            <li class="breadcrumb-item"><a href="#">Pacientes </a></li>
+            <li class="breadcrumb-item"><a href="#">Pacientes</a></li>
             <li class="breadcrumb-item">
               <i class="feather icon-chevron-right"></i>
             </li>
-            <li class="breadcrumb-item active">
-              Editar paciente : #{{ patient_id }}
-            </li>
+            <li class="breadcrumb-item active">Editar paciente : #{{ patient_id }}</li>
           </ul>
         </div>
       </div>
@@ -30,58 +28,47 @@
                 </div>
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>Nombres <span class="login-danger">*</span></label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="name"
-                      name="name"
-                      type="text"
-                    />
+                    <label>
+                      Nombres
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input class="form-control" [(ngModel)]="name" name="name" type="text" />
                   </div>
                 </div>
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>Apellidos <span class="login-danger">*</span></label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="surname"
-                      name="surname"
-                      type="text"
-                    />
+                    <label>
+                      Apellidos
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input class="form-control" [(ngModel)]="surname" name="surname" type="text" />
                   </div>
                 </div>
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label
-                      >Número de teléfono
-                      <span class="login-danger">*</span></label
-                    >
-                    <input
-                      class="form-control"
-                      [(ngModel)]="mobile"
-                      name="mobile"
-                      type="text"
-                    />
+                    <label>
+                      Número de teléfono
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input class="form-control" [(ngModel)]="mobile" name="mobile" type="text" />
                   </div>
                 </div>
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
-                    <label>Correo <span class="login-danger">*</span></label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="email"
-                      name="email"
-                      type="email"
-                    />
+                    <label>
+                      Correo
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input class="form-control" [(ngModel)]="email" name="email" type="email" />
                   </div>
                 </div>
 
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
-                    <label
-                      >Fecha de nacimiento
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Fecha de nacimiento
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       class="form-control datetimepicker"
                       [(ngModel)]="birth_date"
@@ -91,17 +78,15 @@
                       [matDatepicker]="picker"
                     />
                     <mat-datepicker #picker></mat-datepicker>
-                    <mat-datepicker-toggle
-                      matIconSuffix
-                      [for]="picker"
-                    ></mat-datepicker-toggle>
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                   </div>
                 </div>
                 <div class="col-12 col-md-4 col-xl-4">
                   <div class="form-group select-gender">
-                    <label class="gen-label"
-                      >Género<span class="login-danger">*</span></label
-                    >
+                    <label class="gen-label">
+                      Género
+                      <span class="login-danger">*</span>
+                    </label>
                     <div class="form-check-inline">
                       <label class="form-check-label">
                         <input
@@ -110,7 +95,8 @@
                           [value]="1"
                           [(ngModel)]="gender"
                           class="form-check-input"
-                        />Masculino
+                        />
+                        Masculino
                       </label>
                     </div>
                     <div class="form-check-inline">
@@ -121,14 +107,18 @@
                           [value]="2"
                           [(ngModel)]="gender"
                           class="form-check-input"
-                        />Femenino
+                        />
+                        Femenino
                       </label>
                     </div>
                   </div>
                 </div>
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>Educación <span class="login-danger">*</span></label>
+                    <label>
+                      Educación
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       class="form-control"
                       [(ngModel)]="education"
@@ -140,9 +130,10 @@
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label
-                      >N° Documento <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      N° Documento
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       class="form-control"
                       [(ngModel)]="n_document"
@@ -154,7 +145,10 @@
 
                 <div class="col-12 col-sm-12">
                   <div class="form-group local-forms">
-                    <label>Dirección <span class="login-danger">*</span></label>
+                    <label>
+                      Dirección
+                      <span class="login-danger">*</span>
+                    </label>
                     <textarea
                       class="form-control"
                       [(ngModel)]="address"
@@ -167,9 +161,10 @@
 
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-top-form">
-                    <label class="local-top"
-                      >Foto <span class="login-danger">*</span></label
-                    >
+                    <label class="local-top">
+                      Foto
+                      <span class="login-danger">*</span>
+                    </label>
                     <div class="settings-btn upload-files-avator">
                       <input
                         type="file"
@@ -179,27 +174,20 @@
                         (change)="loadFile($event)"
                         class="hide-input"
                       />
-                      <label for="file" class="upload"
-                        >Seleccionar archivo</label
-                      >
+                      <label for="file" class="upload">Seleccionar archivo</label>
                     </div>
                   </div>
                   <div class="" *ngIf="IMAGEN_PREVIZUALIZA">
-                    <img
-                      [src]="IMAGEN_PREVIZUALIZA"
-                      width="250"
-                      alt=""
-                      srcset=""
-                    />
+                    <img [src]="IMAGEN_PREVIZUALIZA" width="250" alt="" srcset="" />
                   </div>
                 </div>
 
                 <div class="col-12 col-sm-12">
                   <div class="form-group local-forms">
-                    <label
-                      >Enfermedad Actual
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Enfermedad Actual
+                      <span class="login-danger">*</span>
+                    </label>
                     <textarea
                       class="form-control"
                       [(ngModel)]="current_disease"
@@ -211,39 +199,18 @@
                 </div>
 
                 <div class="col-12">
-                  <div class="form-group row my-4" *ngIf="text_success">
-                    <div class="col-md-8">
-                      <div
-                        class="alert alert-success alert-dismissible fade show"
-                        role="alert"
-                      >
-                        <strong>Exito!</strong> {{ text_success }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          data-bs-dismiss="alert"
-                          aria-label="Close"
-                        >
-                          <span aria-hidden="true"> </span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
                   <div class="form-group row my-4" *ngIf="text_validation">
                     <div class="col-md-8">
-                      <div
-                        class="alert alert-warning alert-dismissible fade show"
-                        role="alert"
-                      >
-                        <strong>!</strong> {{ text_validation }}.
+                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>!</strong>
+                        {{ text_validation }}.
                         <button
                           type="button"
                           class="btn-close"
                           data-bs-dismiss="alert"
                           aria-label="Close"
                         >
-                          <span aria-hidden="true"> </span>
+                          <span aria-hidden="true"></span>
                         </button>
                       </div>
                     </div>
@@ -251,11 +218,7 @@
                 </div>
                 <div class="col-12">
                   <div class="doctor-submit text-end">
-                    <button
-                      type="button"
-                      (click)="save()"
-                      class="btn btn-primary submit-form me-2"
-                    >
+                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
                       Guardar
                     </button>
                   </div>
@@ -279,10 +242,10 @@
 
                 <div class="col-12 col-sm-4">
                   <div class="form-group local-forms">
-                    <label
-                      >Antecedente Personal
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Antecedente Personal
+                      <span class="login-danger">*</span>
+                    </label>
                     <textarea
                       class="form-control"
                       [(ngModel)]="antecedent_family"
@@ -295,10 +258,10 @@
 
                 <div class="col-12 col-sm-4">
                   <div class="form-group local-forms">
-                    <label
-                      >Antecedente Familiar
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Antecedente Familiar
+                      <span class="login-danger">*</span>
+                    </label>
                     <textarea
                       class="form-control"
                       [(ngModel)]="antecedent_personal"
@@ -311,10 +274,10 @@
 
                 <div class="col-12 col-sm-4">
                   <div class="form-group local-forms">
-                    <label
-                      >Antecedente Alergico
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Antecedente Alergico
+                      <span class="login-danger">*</span>
+                    </label>
                     <textarea
                       class="form-control"
                       [(ngModel)]="antecedent_allergic"
@@ -327,11 +290,7 @@
 
                 <div class="col-12">
                   <div class="doctor-submit text-end">
-                    <button
-                      type="button"
-                      (click)="save()"
-                      class="btn btn-primary submit-form me-2"
-                    >
+                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
                       Guardar
                     </button>
                   </div>
@@ -355,10 +314,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Nombre del Acompañante
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Nombre del Acompañante
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       class="form-control"
                       [(ngModel)]="name_companion"
@@ -370,10 +329,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Apellido del Acompañante
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Apellido del Acompañante
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="text"
                       class="form-control"
@@ -385,10 +344,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Telefono del Acompañante
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Telefono del Acompañante
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="text"
                       class="form-control"
@@ -400,10 +359,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Relación con el Acompañante
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Relación con el Acompañante
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="text"
                       class="form-control"
@@ -415,10 +374,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Nombre del Responsable
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Nombre del Responsable
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       class="form-control"
                       [(ngModel)]="name_responsible"
@@ -430,10 +389,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Apellido del Responsable
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Apellido del Responsable
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="text"
                       class="form-control"
@@ -445,10 +404,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Telefono del Responsable
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Telefono del Responsable
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="text"
                       class="form-control"
@@ -460,10 +419,10 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Relación con el Responsable
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Relación con el Responsable
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="text"
                       class="form-control"
@@ -475,11 +434,7 @@
 
                 <div class="col-12">
                   <div class="doctor-submit text-end">
-                    <button
-                      type="button"
-                      (click)="save()"
-                      class="btn btn-primary submit-form me-2"
-                    >
+                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
                       Guardar
                     </button>
                   </div>
@@ -503,22 +458,20 @@
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label>TA(mm/Hg) <span class="login-danger">*</span></label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="ta"
-                      type="number"
-                      name="ta"
-                    />
+                    <label>
+                      TA(mm/Hg)
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input class="form-control" [(ngModel)]="ta" type="number" name="ta" />
                   </div>
                 </div>
 
                 <div class="col-12 col-sm-3">
                   <div class="form-group local-forms">
-                    <label
-                      >Temperatura (°C)
-                      <span class="login-danger">*</span></label
-                    >
+                    <label>
+                      Temperatura (°C)
+                      <span class="login-danger">*</span>
+                    </label>
                     <input
                       type="number"
                       class="form-control"
@@ -530,53 +483,37 @@
 
                 <div class="col-12 col-sm-2">
                   <div class="form-group local-forms">
-                    <label
-                      >Frecuencia Cardi.(por minuto)
-                      <span class="login-danger">*</span></label
-                    >
-                    <input
-                      type="number"
-                      class="form-control"
-                      [(ngModel)]="fc"
-                      name="fc"
-                    />
+                    <label>
+                      Frecuencia Cardi.(por minuto)
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input type="number" class="form-control" [(ngModel)]="fc" name="fc" />
                   </div>
                 </div>
 
                 <div class="col-12 col-sm-2">
                   <div class="form-group local-forms">
-                    <label
-                      >Frecuencia Resp.(por minuto)
-                      <span class="login-danger">*</span></label
-                    >
-                    <input
-                      type="number"
-                      class="form-control"
-                      [(ngModel)]="fr"
-                      name="fr"
-                    />
+                    <label>
+                      Frecuencia Resp.(por minuto)
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input type="number" class="form-control" [(ngModel)]="fr" name="fr" />
                   </div>
                 </div>
 
                 <div class="col-12 col-sm-2">
                   <div class="form-group local-forms">
-                    <label>Peso(Kg) <span class="login-danger">*</span></label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="peso"
-                      type="number"
-                      name="peso"
-                    />
+                    <label>
+                      Peso(Kg)
+                      <span class="login-danger">*</span>
+                    </label>
+                    <input class="form-control" [(ngModel)]="peso" type="number" name="peso" />
                   </div>
                 </div>
 
                 <div class="col-12">
                   <div class="doctor-submit text-end">
-                    <button
-                      type="button"
-                      (click)="save()"
-                      class="btn btn-primary submit-form me-2"
-                    >
+                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
                       Guardar
                     </button>
                   </div>
