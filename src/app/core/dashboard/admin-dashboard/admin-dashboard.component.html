@@ -184,34 +184,18 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="chart-title patient-visit mb-0">
-                            <h4>Static of your Health</h4>
-                                <div class="income-value">
-                                    <p><span class="passive-view"><i class="feather icon-arrow-up-right me-1"></i>40%</span> vs last month</p>
-                                </div>
-                                <div class="average-health">
-                                    <h5>72bmp <span>Average</span></h5>
-                                </div>
-                                <div class="form-group mb-0">
-                                    <mat-select [(ngModel)]="selectedValue" class="form-control select"  placeholder="2022">
-                                        <mat-option *ngFor="let data of selecedList" [value]="data.value">
-                                        {{data.value}}
-                                        </mat-option>
-                                    </mat-select>
-                                </div>
                             </div>	
-                            <div id="health-chart">
-                                <apx-chart
-                                [series]="chartOptionsOne.series"
-                                [chart]="chartOptionsOne.chart"
-                                [xaxis]="chartOptionsOne.xaxis"
-                                [dataLabels]="chartOptionsOne.dataLabels"
-                                [grid]="chartOptionsOne.grid"
-                                [stroke]="chartOptionsOne.stroke"
-                                [title]="chartOptionsOne.title!"
-                                [markers]="chartOptionsOne.markers"
-                                [yaxis]="chartOptionsOne.yaxis"
-                                [fill]="chartOptionsOne.fill"
-                            ></apx-chart>
+                            <div id="paciente-chart" class="mt-4">
+                            <apx-chart
+                                [series]="chartOptionsBarAreaEstudiante.series"
+                                [chart]="chartOptionsBarAreaEstudiante.chart"
+                                [xaxis]="chartOptionsBarAreaEstudiante.xaxis"
+                                [title]="chartOptionsBarAreaEstudiante.title!"
+                                [dataLabels]="chartOptionsBarAreaEstudiante.dataLabels"
+                                [stroke]="chartOptionsBarAreaEstudiante.stroke"
+                                [fill]="chartOptionsBarAreaEstudiante.fill"
+                                [legend]="chartOptionsBarAreaEstudiante.legend">
+                            </apx-chart>
                         </div>
                     </div>
                 </div>

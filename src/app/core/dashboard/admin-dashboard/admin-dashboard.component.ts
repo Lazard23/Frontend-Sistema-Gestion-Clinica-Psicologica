@@ -329,34 +329,22 @@ export class AdminDashboardComponent {
         this.updateModalityChart(resp.modality_stats);
         this.updateAppointmentsByMonthChart(resp.appointments_by_month_real);
         this.updateAppointmentsByFacultyChart(resp.appointments_by_faculty);
-        
-
-        /*this.appointmentsByFaculty = resp.appointments_by_faculty;*/
-
-        /*this.num_appointments_before = resp.num_appointments_before;
-        this.porcentaje_d = resp.porcentaje_d;
-
-        this.num_patients_current = resp.num_patients_current;
-        this.num_patients_before = resp.num_patients_before;
-        this.porcentaje_dp = resp.porcentaje_dp;
-
-        this.num_appointments_attetion_current = resp.num_appointments_attetion_current;
-        this.num_appointments_attetion_before = resp.num_appointments_attetion_before;
-        this.porcentaje_da = resp.porcentaje_da;
-
-        this.appointments_total_current = resp.num_appointments_total_current;
-        this.appointments_total_before = resp.num_appointments_total_before;
-        this.porcentaje_dt = resp.porcentaje_dt;
-        this.appointments_by_month = resp.appointments_by_month;*/
 
         if (resp.gender_stats) {
           this.updateGenderChart(resp.gender_stats);
         }
-
-
       });
       this.dashboardAdminYear();
     }
+
+            //DATOS PARA EL PACIENTE (ESTUDIANTE)
+      this.user = this.dashboardService.authService.user;
+        if (this.user.roles.includes("Estudiante") || this.user.permissions.includes("patient_dashboard")) {
+          this.dashboardService.dashboardPaciente().subscribe((resp: any) => {
+            console.log("Datos de estudiante:", resp);
+            this.updatePatientAppointmentsChart(resp.appointments_stats);
+          });
+      }
 
     // Mejorar la gráfica chartOptionsOne: por mes y tipo área, con datos de ejemplo
     this.chartOptionsOne = {
@@ -920,6 +908,67 @@ export class AdminDashboardComponent {
       }
     }
 
+  // Función para estudiante de citas pendientes vs atendidas por mes en el año actual
+    private updatePatientAppointmentsChart(data: any[]): void {
+      const meses = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+
+      const atendidas = Array(12).fill(0);
+      const pendientes = Array(12).fill(0);
+
+      data.forEach(item => {
+        const index = item.mes - 1;
+        atendidas[index] = item.citas_atendidas || 0;
+        pendientes[index] = item.citas_pendientes || 0;
+      });
+
+      this.chartOptionsBarAreaEstudiante = {
+        series: [
+          {
+            name: 'Citas atendidas',
+            data: atendidas,
+            color: '#00E396'
+          },
+          {
+            name: 'Citas pendientes',
+            data: pendientes,
+            color: '#FF4560'
+          }
+        ],
+        chart: {
+          height: 400,
+          type: 'area',
+        },
+        title: {
+          text: 'Citas por mes (estudiante)'
+        },
+        xaxis: {
+          categories: meses
+        },
+        legend: {
+          show: true,
+          position: 'top'
+        },
+        dataLabels: {
+          enabled: false
+        },
+        stroke: {
+          curve: 'smooth',
+          width: 2
+        },
+        fill: {
+          type: 'gradient',
+          gradient: {
+            shadeIntensity: 1,
+            opacityFrom: 0.4,
+            opacityTo: 0.9,
+            stops: [0, 90, 100]
+          }
+        }
+      };
+    }
 
 
   //Función para actualizar el gráfico de citas por mes
@@ -964,6 +1013,14 @@ export class AdminDashboardComponent {
     series: [{ name: "Mes de atención", data: [] }],
     chart: { height: 400, type: "area" },
     title: { text: "Frecuencia de citas por mes" },
+    xaxis: { categories: [] }
+  };
+
+  // Gráfico 5: Gráfico de áreas para citas por mes (estudiante)
+  public chartOptionsBarAreaEstudiante: Partial<ChartOptions> = {
+    series: [],
+    chart: { height: 400, type: "area" },
+    title: { text: "Citas por mes (estudiante)" },
     xaxis: { categories: [] }
   };
 };
