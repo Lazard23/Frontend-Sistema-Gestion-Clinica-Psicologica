@@ -144,12 +144,26 @@ export class AdminDashboardComponent {
   public onlineCount: number = 0;
   public presencialCount: number = 0;
 
+  //contadores para pacientes por facultad
+  public civilCount: number = 0;
+  public electricaCount = 0;
+  public industrialCount = 0;
+  public arquitecturaCount = 0;
+  public sistemasCount = 0;
+  public quimicaCount = 0;
+  public mecanicaCount = 0;
+
   // Gráficas
   public query_patient_by_genders:any = [];
   public query_patients_speciality:any = [];
   public query_patients_speciality_percentage:any = [];
   public query_income_year:any = [];
   public user:any;
+
+  // Gráfico de barras para citas por mes por facultad
+  public appointmentsByFaculty: any[] = [];
+  public facultyCountsMap: { [label: string]: number } = {};
+
 
   getMonthKeys(): string[] {
     return Object.keys(this.appointments_by_month);
@@ -314,6 +328,10 @@ export class AdminDashboardComponent {
         this.num_appointments_current = resp.num_appointments_current;
         this.updateModalityChart(resp.modality_stats);
         this.updateAppointmentsByMonthChart(resp.appointments_by_month_real);
+        this.updateAppointmentsByFacultyChart(resp.appointments_by_faculty);
+        
+
+        /*this.appointmentsByFaculty = resp.appointments_by_faculty;*/
 
         /*this.num_appointments_before = resp.num_appointments_before;
         this.porcentaje_d = resp.porcentaje_d;
@@ -576,11 +594,12 @@ export class AdminDashboardComponent {
     {value: 'DIC'},
   ];
 
+  //Grafico 1: Barras simples para citas por facultad en el mes actual
   public chartOptionsBarSimple: Partial<ChartOptions> = {
     series: [
       {
-        name: "Escuelas",
-        data: [5, 41, 35, 51, 49, 62, 69]
+        name: "Consultas",
+        data: []
       }
     ],
     chart: {
@@ -588,13 +607,31 @@ export class AdminDashboardComponent {
       type: "bar"
     },
     title: {
-      text: "Actividad por Escuela"
+      text: "Citas por Facultad (Mes actual)"
     },
     xaxis: {
-      categories: ["Civil", "Electrica", "Industrial", "Arquitectura", "Sistemas", "Quimica", "Mecanica"]
+      categories: []
+    },
+    colors: ['#2E37A4'],
+    dataLabels: {
+      enabled: true
+    },
+    grid: {
+      show: true,
+      xaxis: {
+        lines: {
+          show: true
+        }
+      },
+      yaxis: {
+        lines: {
+          show: true
+        }
+      }
     }
   };
 
+  //función para actualizar el gráfico de pacientes por género
   private updateGenderChart(stats: { male: number, female: number }): void {
     // Actualiza los contadores
     this.malePatientsCount = stats.male;
@@ -784,6 +821,106 @@ export class AdminDashboardComponent {
       }
     };
   }
+
+  // Función para actualizar el gráfico de citas por facultad
+  /*private updateAppointmentsByFacultyChart(data: any[]): void {
+    if (data && data.length > 0) {
+      const facultyNames = data.map((f: any) => f.facultad);
+      const facultyCounts = data.map((f: any) => f.total_citas);
+
+      // Llenar el mapa para las cajas
+      this.facultyCountsMap = {};
+      data.forEach((item: any) => {
+        this.facultyCountsMap[item.facultad] = item.total_citas;
+      });
+
+      this.chartOptionsBarSimple = {
+        series: [
+          {
+            name: "Consultas",
+            data: facultyCounts
+          }
+        ],
+        chart: {
+          height: 400,
+          type: "bar"
+        },
+        title: {
+          text: "Citas por Facultad (Mes actual)"
+        },
+        xaxis: {
+          categories: facultyNames
+        }
+      };
+    } else {
+      this.facultyCountsMap = {};
+      this.chartOptionsBarSimple = {
+        series: [{ name: "Consultas", data: [] }],
+        chart: { height: 400, type: "bar" },
+        title: { text: "Citas por Facultad (Mes actual)" },
+        xaxis: { categories: [] }
+      };
+    }
+  }*/
+
+    private updateAppointmentsByFacultyChart(data: any[]): void {
+      this.facultyCountsMap = {};
+      this.civilCount = this.electricaCount = this.industrialCount =
+        this.arquitecturaCount = this.sistemasCount =
+        this.quimicaCount = this.mecanicaCount = 0;
+
+      if (data && data.length > 0) {
+        const facultyNames = data.map((f: any) => f.facultad);
+        const facultyCounts = data.map((f: any) => f.total_citas);
+
+        data.forEach((item: any) => {
+          console.log("FACULTAD RECIBIDA:", item.facultad);
+          const facultad = item.facultad;
+          const total = item.total_citas;
+          this.facultyCountsMap[facultad] = total;
+
+          switch (facultad) {
+            case 'Ingeniería Civil':
+              this.civilCount = total;
+              break;
+            case 'Ingeniería Eléctrica':
+              this.electricaCount = total;
+              break;
+            case 'Ingeniería Industrial':
+              this.industrialCount = total;
+              break;
+            case 'Arquitectura':
+              this.arquitecturaCount = total;
+              break;
+            case 'Sistemas Informáticos':
+              this.sistemasCount = total;
+              break;
+            case 'Química y Alimentos':
+              this.quimicaCount = total;
+              break;
+            case 'Ingeniería Mecánica':
+              this.mecanicaCount = total;
+              break;
+          }
+        });
+
+        this.chartOptionsBarSimple = {
+          series: [{ name: "Consultas", data: facultyCounts }],
+          chart: { height: 400, type: "bar" },
+          title: { text: "Citas por Facultad (Mes actual)" },
+          xaxis: { categories: facultyNames }
+        };
+      } else {
+        this.chartOptionsBarSimple = {
+          series: [{ name: "Consultas", data: [] }],
+          chart: { height: 400, type: "bar" },
+          title: { text: "Citas por Facultad (Mes actual)" },
+          xaxis: { categories: [] }
+        };
+      }
+    }
+
+
 
   //Función para actualizar el gráfico de citas por mes
   private updateAppointmentsByMonthChart(data: any[]): void {

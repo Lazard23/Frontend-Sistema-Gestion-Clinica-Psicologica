@@ -219,14 +219,14 @@ export class DataService {
               base: routes.doctorDashboard,
               permision: 'doctor_dashboard',
               show_nav: true
-            }
-            // {
-            //   menuValue: 'Patient Dashboard',
-            //   route: routes.patientDashboard,
-            //   base: routes.patientDashboard,
-            //   permision: '',
-            //   show_nav: true,
-            // },
+            },
+            {
+              menuValue: 'Patient Dashboard',
+              route: routes.patientDashboard,
+              base: routes.patientDashboard,
+              permision: 'patient_dashboard',
+              show_nav: true,
+            },
           ]
         },
         {
