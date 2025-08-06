@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { StaffService } from '../service/staff.service';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-add-staff-n',
@@ -26,9 +27,8 @@ export class AddStaffNComponent {
   public FILE_AVATAR: any;
   public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
 
-  public text_success: string = '';
   public text_validation: string = '';
-  constructor(public staffService: StaffService) {}
+  constructor(public staffService: StaffService, public notificationService: NotificationService) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -71,7 +71,7 @@ export class AddStaffNComponent {
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
-        this.text_success = 'El usuario ha sido registrado correctamente';
+        this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
 
         this.name = '';
         this.surname = '';

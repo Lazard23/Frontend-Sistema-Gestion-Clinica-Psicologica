@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { PatientMService } from '../service/patient-m.service';
 import { ActivatedRoute } from '@angular/router';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-edit-patient-m',
@@ -48,11 +49,14 @@ export class EditPatientMComponent {
   public FILE_AVATAR: any;
   public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
 
-  public text_success: string = '';
   public text_validation: string = '';
 
   public patient_id: any;
-  constructor(public patientService: PatientMService, public activedRoute: ActivatedRoute) {}
+  constructor(
+    public patientService: PatientMService,
+    public activedRoute: ActivatedRoute,
+    public notificationService: NotificationService
+  ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -186,7 +190,7 @@ export class EditPatientMComponent {
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
-        this.text_success = 'El paciente ha sido editado correctamente';
+        this.notificationService.showSuccess('El paciente ha sido editado correctamente');
       }
     });
   }

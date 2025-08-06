@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { StaffService } from '../service/staff.service';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-edit-staff-n',
@@ -27,12 +28,15 @@ export class EditStaffNComponent {
   public FILE_AVATAR: any;
   public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
 
-  public text_success: string = '';
   public text_validation: string = '';
 
   public staff_id: any;
   public staff_selected: any;
-  constructor(public staffService: StaffService, public activedRoute: ActivatedRoute) {}
+  constructor(
+    public staffService: StaffService,
+    public activedRoute: ActivatedRoute,
+    public notificationService: NotificationService
+  ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -108,7 +112,7 @@ export class EditStaffNComponent {
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
-        this.text_success = 'El usuario ha editado correctamente';
+        this.notificationService.showSuccess('El usuario ha editado correctamente');
       }
     });
   }

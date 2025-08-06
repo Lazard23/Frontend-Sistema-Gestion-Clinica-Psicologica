@@ -331,6 +331,9 @@ export class routes {
   public static get staffAttendance(): string {
     return this.baseUrl + '/staff/staff-attendance';
   }
+  public static get staffMedicalRecord(): string {
+    return this.baseUrl + '/list-staff/medical-record/:id';
+  }
   public static get staffHoliday(): string {
     return this.baseUrl + '/staff/staff-holiday';
   }
