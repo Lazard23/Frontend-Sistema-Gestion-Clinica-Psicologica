@@ -30,18 +30,18 @@
                       <div class="top-nav-search table-search-blk">
                         <input
                           class="form-control"
-                          placeholder="Buscar por nombre de doctor"
+                          placeholder="Buscar por doctor"
                           [(ngModel)]="searchDataDoctor"
                           (keyup.enter)="searchData()"
                         />
                         <a class="btn"><img src="assets/img/icons/search-normal.svg" alt="" /></a>
                       </div>
                     </div>
-                    <div class="doctor-search-blk" *ngIf="IS_DOCTOR || IS_SUPERADMIN">
+                    <div class="doctor-search-blk mt-2" *ngIf="IS_DOCTOR || IS_SUPERADMIN">
                       <div class="top-nav-search table-search-blk">
                         <input
                           class="form-control"
-                          placeholder="Buscar por nombre"
+                          placeholder="Buscar por paciente"
                           [(ngModel)]="searchDataPatient"
                           (keyup.enter)="searchData()"
                         />
