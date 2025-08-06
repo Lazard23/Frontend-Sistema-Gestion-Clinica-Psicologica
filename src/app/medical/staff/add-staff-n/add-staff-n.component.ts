@@ -18,14 +18,10 @@ export class AddStaffNComponent {
 
   public birth_date: string = '';
   public gender: number = 1;
-  public education: string = '';
-  public designation: string = '';
+  public carnet: string = '';
   public address: string = '';
 
   public roles: any = [];
-
-  public FILE_AVATAR: any;
-  public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
 
   public text_validation: string = '';
   constructor(public staffService: StaffService, public notificationService: NotificationService) {}
@@ -40,7 +36,7 @@ export class AddStaffNComponent {
 
   save() {
     this.text_validation = '';
-    if (!this.name || !this.email || !this.surname || !this.FILE_AVATAR || !this.password) {
+    if (!this.name || !this.email || !this.surname || !this.password) {
       this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
       return;
     }
@@ -58,12 +54,10 @@ export class AddStaffNComponent {
     formData.append('mobile', this.mobile);
     formData.append('birth_date', this.birth_date);
     formData.append('gender', this.gender + '');
-    formData.append('education', this.education);
-    formData.append('designation', this.designation);
+    formData.append('carnet', this.carnet);
     formData.append('address', this.address);
     formData.append('password', this.password);
     formData.append('role_id', this.selectedValue);
-    formData.append('imagen', this.FILE_AVATAR);
 
     this.staffService.registerUser(formData).subscribe((resp: any) => {
       console.log(resp);
@@ -79,28 +73,12 @@ export class AddStaffNComponent {
         this.mobile = '';
         this.birth_date = '';
         this.gender = 1;
-        this.education = '';
-        this.designation = '';
+        this.carnet = '';
         this.address = '';
         this.password = '';
         this.password_confirmation = '';
         this.selectedValue = '';
-        this.FILE_AVATAR = null;
-        this.IMAGEN_PREVIZUALIZA = null;
       }
     });
-  }
-
-  loadFile($event: any) {
-    if ($event.target.files[0].type.indexOf('image') < 0) {
-      // alert("SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN");
-      this.text_validation = 'SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN';
-      return;
-    }
-    this.text_validation = '';
-    this.FILE_AVATAR = $event.target.files[0];
-    let reader = new FileReader();
-    reader.readAsDataURL(this.FILE_AVATAR);
-    reader.onloadend = () => (this.IMAGEN_PREVIZUALIZA = reader.result);
   }
 }
