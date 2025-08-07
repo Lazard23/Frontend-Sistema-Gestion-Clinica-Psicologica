@@ -174,17 +174,12 @@
                       [(ngModel)]="password_confirmation"
                       name="password_confirmation"
                       type="password"
-                      required
                       #passwordConfirmModel="ngModel"
                     />
                     <div
                       *ngIf="passwordConfirmModel.invalid && passwordConfirmModel.touched"
                       class="invalid-feedback d-block"
-                    >
-                      <div *ngIf="passwordConfirmModel.errors?.['required']">
-                        La confirmación de contraseña es obligatoria.
-                      </div>
-                    </div>
+                    ></div>
                     <div
                       *ngIf="
                         passwordConfirmModel.valid &&

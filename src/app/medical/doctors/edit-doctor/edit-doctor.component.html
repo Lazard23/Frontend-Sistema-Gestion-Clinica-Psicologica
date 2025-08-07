@@ -178,12 +178,12 @@
                       [(ngModel)]="password_confirmation"
                       name="password_confirmation"
                       type="password"
+                      required
                       #passwordConfirmModel="ngModel"
                     />
                     <div
                       *ngIf="
-                        passwordConfirmModel.valid &&
-                        passwordConfirmModel.touched &&
+                        (passwordConfirmModel.touched || passwordModel.touched) &&
                         password !== password_confirmation
                       "
                       class="invalid-feedback d-block"

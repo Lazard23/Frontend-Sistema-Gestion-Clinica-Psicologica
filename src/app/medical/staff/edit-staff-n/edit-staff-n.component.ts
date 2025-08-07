@@ -70,6 +70,15 @@ export class EditStaffNComponent {
   }
 
   save() {
+    // Verificar si las contraseñas coinciden
+    if (this.password !== this.password_confirmation) {
+      // Marcar ambos campos como touched para mostrar el error
+      this.patientForm.controls['password'].markAsTouched();
+      this.patientForm.controls['password_confirmation'].markAsTouched();
+      this.scrollToFirstInvalidControl();
+      return;
+    }
+
     if (this.patientForm.invalid) {
       this.markFormTouched(this.patientForm);
       this.scrollToFirstInvalidControl();
@@ -98,8 +107,6 @@ export class EditStaffNComponent {
       if (resp.message == 403) {
         this.notificationService.showError(resp.message_text);
       } else {
-        this.password = '';
-        this.password_confirmation = '';
         this.notificationService.showSuccess('El usuario ha editado correctamente');
       }
     });

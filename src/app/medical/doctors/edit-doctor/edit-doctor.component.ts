@@ -121,6 +121,15 @@ export class EditDoctorComponent {
   }
 
   save() {
+    // Verificar si las contraseñas coinciden
+    if (this.password !== this.password_confirmation) {
+      // Marcar ambos campos como touched para mostrar el error
+      this.doctorForm.controls['password'].markAsTouched();
+      this.doctorForm.controls['password_confirmation'].markAsTouched();
+      this.scrollToFirstInvalidControl();
+      return;
+    }
+
     if (this.doctorForm.invalid || this.hours_selecteds.length === 0) {
       this.markFormTouched(this.doctorForm);
       this.scrollToFirstInvalidControl();
@@ -172,8 +181,6 @@ export class EditDoctorComponent {
       if (resp.message == 403) {
         this.notificationService.showError(resp.message_text);
       } else {
-        this.password = '';
-        this.password_confirmation = '';
         this.notificationService.showSuccess('El usuario ha sido editado correctamente');
       }
     });
