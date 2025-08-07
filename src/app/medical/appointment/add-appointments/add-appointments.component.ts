@@ -75,7 +75,7 @@ export class AddAppointmentsComponent {
       this.IS_DOCTOR = true;
     }
 
-    console.log('USUARIO LOGEADO', this.user.id);
+    console.log('USUARIO LOGEADO', this.user.carnet);
 
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
@@ -93,7 +93,7 @@ export class AddAppointmentsComponent {
         this.patient_id_to_seacrh = params['patient_carnet'];
         this.setPatientData(this.patient_id_to_seacrh);
       } else if (!this.IS_DOCTOR) {
-        this.setPatientData(this.user.id);
+        this.setPatientData(this.user.carnet);
       }
     });
   }
@@ -111,16 +111,16 @@ export class AddAppointmentsComponent {
     this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
   }
 
-  setPatientData(patient_id: string): void {
-    if (!patient_id) {
+  setPatientData(patient_carnet: string): void {
+    if (!patient_carnet) {
       this.text_validation = 'Ingrese un carnet del estudiante';
       return;
     }
 
-    this.patient_id_to_seacrh = patient_id;
-    console.log('patient_id', patient_id);
+    this.patient_id_to_seacrh = patient_carnet;
+    console.log('patient_carnet', patient_carnet);
 
-    this.appointmentService.listSubjects(patient_id).subscribe(
+    this.appointmentService.listSubjects(patient_carnet).subscribe(
       (resp: any) => {
         // Limpiar datos antes de cargar nuevos
         this.subjects = [];
@@ -154,13 +154,15 @@ export class AddAppointmentsComponent {
         this.modality = resp.subjects[0]?.modality_id || null;
 
         // Datos del estudiante
-        this.patient_id_to_insert = patient_id;
+        this.patient_id_to_insert = resp.user.id;
         this.name = resp.user.name;
         this.surname = resp.user.surname;
         this.carnet = resp.user.carnet;
         this.mobile = resp.user.mobile;
         this.email = resp.user.email;
         this.direction = resp.user.address;
+
+        console.log('a actualizar es: ', this.patient_id_to_insert);
       },
       (error) => {
         this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
