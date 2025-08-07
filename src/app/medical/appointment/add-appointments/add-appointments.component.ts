@@ -75,7 +75,7 @@ export class AddAppointmentsComponent {
       this.IS_DOCTOR = true;
     }
 
-    console.log('USUARIO LOGEADO', this.user.carnet);
+    console.log('USUARIO LOGEADO', this.user);
 
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {

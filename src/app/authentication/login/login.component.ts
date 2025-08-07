@@ -7,7 +7,7 @@ import { routes } from 'src/app/shared/routes/routes';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
+  styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
   public routes = routes;
@@ -43,52 +43,52 @@ export class LoginComponent implements OnInit {
 
     if (!this.showOtpField) {
       // Primera fase: Login tradicional
-      this.auth.login(this.form.value.email ?? '', this.form.value.password ?? '')
-        .subscribe({
-          next: (resp: any) => {
-            this.loading = false;
-            if (resp?.needsOtp || resp?.success) {
-              this.showOtpField = true;
-              this.form.get('otp')?.setValidators([
-                Validators.required,
-                Validators.pattern(/^\d{6}$/)
-              ]);
-              this.form.get('otp')?.updateValueAndValidity();
-            } else {
-              this.ERROR = true;
-              this.errorMessage = resp?.message || 'Credenciales inválidas.';
+      this.auth.login(this.form.value.email ?? '', this.form.value.password ?? '').subscribe({
+        next: (resp: any) => {
+          this.loading = false;
+          if (resp?.needsOtp || resp?.success) {
+            if (!resp.user.is_2fa_enabled) {
+              this.router.navigate([routes.adminDashboard]);
             }
-          },
-          error: (error) => {
-            this.loading = false;
+            this.showOtpField = true;
+            this.form
+              .get('otp')
+              ?.setValidators([Validators.required, Validators.pattern(/^\d{6}$/)]);
+            this.form.get('otp')?.updateValueAndValidity();
+          } else {
             this.ERROR = true;
-            this.errorMessage = error?.error?.message || 'Error en el servidor.';
+            this.errorMessage = resp?.message || 'Credenciales inválidas.';
           }
-        });
+        },
+        error: (error) => {
+          this.loading = false;
+          this.ERROR = true;
+          this.errorMessage = error?.error?.message || 'Error en el servidor.';
+        }
+      });
     } else {
       // Segunda fase: Verificación OTP
-      this.auth.verifyOtp(this.form.value.email ?? '', this.form.value.otp ?? '')
-        .subscribe({
-          next: (resp: any) => {
-            this.loading = false;
-            if (resp?.success && resp?.token) {
-              localStorage.setItem('authenticated', 'true');
-              localStorage.setItem('token', resp.token);
-              if (resp?.user) {
-                localStorage.setItem('user', JSON.stringify(resp.user));
-              }
-              this.router.navigate([routes.adminDashboard]);
-            } else {
-              this.ERROR = true;
-              this.errorMessage = resp?.message || 'Código OTP inválido.';
+      this.auth.verifyOtp(this.form.value.email ?? '', this.form.value.otp ?? '').subscribe({
+        next: (resp: any) => {
+          this.loading = false;
+          if (resp?.success && resp?.token) {
+            localStorage.setItem('authenticated', 'true');
+            localStorage.setItem('token', resp.token);
+            if (resp?.user) {
+              localStorage.setItem('user', JSON.stringify(resp.user));
             }
-          },
-          error: (error) => {
-            this.loading = false;
+            this.router.navigate([routes.adminDashboard]);
+          } else {
             this.ERROR = true;
-            this.errorMessage = error?.error?.message || 'Error al verificar el código.';
+            this.errorMessage = resp?.message || 'Código OTP inválido.';
           }
-        });
+        },
+        error: (error) => {
+          this.loading = false;
+          this.ERROR = true;
+          this.errorMessage = error?.error?.message || 'Error al verificar el código.';
+        }
+      });
     }
   }
 
@@ -102,24 +102,23 @@ export class LoginComponent implements OnInit {
     this.loading = true;
     this.ERROR = false;
 
-    this.auth.resendOtp(this.form.value.email ?? '')
-      .subscribe({
-        next: (resp: any) => {
-          this.loading = false;
-          if (resp?.success) {
-            this.errorMessage = 'Código reenviado correctamente. Revisa tu correo.';
-            this.ERROR = false;
-          } else {
-            this.ERROR = true;
-            this.errorMessage = resp?.message || 'No se pudo reenviar el código.';
-          }
-        },
-        error: (error) => {
-          this.loading = false;
+    this.auth.resendOtp(this.form.value.email ?? '').subscribe({
+      next: (resp: any) => {
+        this.loading = false;
+        if (resp?.success) {
+          this.errorMessage = 'Código reenviado correctamente. Revisa tu correo.';
+          this.ERROR = false;
+        } else {
           this.ERROR = true;
-          this.errorMessage = error?.error?.message || 'Error en el servidor al reenviar el código.';
+          this.errorMessage = resp?.message || 'No se pudo reenviar el código.';
         }
-      });
+      },
+      error: (error) => {
+        this.loading = false;
+        this.ERROR = true;
+        this.errorMessage = error?.error?.message || 'Error en el servidor al reenviar el código.';
+      }
+    });
   }
 
   togglePassword() {
