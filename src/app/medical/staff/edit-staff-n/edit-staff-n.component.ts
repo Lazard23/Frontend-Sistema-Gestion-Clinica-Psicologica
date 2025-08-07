@@ -24,8 +24,6 @@ export class EditStaffNComponent {
 
   public roles: any = [];
 
-  public text_validation: string = '';
-
   public staff_id: any;
   public staff_selected: any;
   constructor(
@@ -63,14 +61,15 @@ export class EditStaffNComponent {
   }
 
   save() {
-    this.text_validation = '';
     if (!this.name || !this.email || !this.surname) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo)';
+      this.notificationService.showWarning(
+        'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo)'
+      );
       return;
     }
     if (this.password) {
       if (this.password != this.password_confirmation) {
-        this.text_validation = 'LAS CONTRASEÑA DEBEN SER IGUALES';
+        this.notificationService.showError('LAS CONTRASEÑA DEBEN SER IGUALES');
         return;
       }
     }
@@ -80,6 +79,7 @@ export class EditStaffNComponent {
     formData.append('name', this.name);
     formData.append('surname', this.surname);
     formData.append('email', this.email);
+    formData.append('carnet', this.carnet);
     formData.append('mobile', this.mobile);
     formData.append('birth_date', this.birth_date);
     formData.append('gender', this.gender + '');
@@ -95,7 +95,7 @@ export class EditStaffNComponent {
       console.log(resp);
 
       if (resp.message == 403) {
-        this.text_validation = resp.message_text;
+        this.notificationService.showError(resp.message_text);
       } else {
         this.notificationService.showSuccess('El usuario ha editado correctamente');
       }

@@ -193,22 +193,7 @@
                                         </div>
                                     </div>
                                 </div> -->
-                <div class="col-12">
-                  <div class="form-group row my-4" *ngIf="text_validation">
-                    <div class="col-md-8">
-                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <strong>!</strong>
-                        {{ text_validation }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          (click)="text_validation = ''"
-                          aria-label="Close"
-                        ></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+
                 <div class="col-12">
                   <div class="doctor-submit text-end">
                     <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
