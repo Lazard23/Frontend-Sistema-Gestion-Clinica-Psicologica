@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { StaffService } from '../service/staff.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-add-staff-n',
@@ -8,6 +9,8 @@ import { NotificationService } from 'src/app/notification/notification.service';
   styleUrls: ['./add-staff-n.component.scss']
 })
 export class AddStaffNComponent {
+  @ViewChild('patientForm') patientForm!: NgForm;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -23,7 +26,6 @@ export class AddStaffNComponent {
 
   public roles: any = [];
 
-  public text_validation: string = '';
   constructor(public staffService: StaffService, public notificationService: NotificationService) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -34,18 +36,18 @@ export class AddStaffNComponent {
     });
   }
 
-  save() {
-    this.text_validation = '';
-    if (!this.name || !this.email || !this.surname || !this.password) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
-      return;
-    }
+  markFormTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control.markAsTouched();
+    });
+  }
 
-    if (this.password != this.password_confirmation) {
-      this.text_validation = 'LAS CONTRASEÑA DEBEN SER IGUALES';
+  save() {
+    if (this.patientForm.invalid) {
+      this.markFormTouched(this.patientForm);
+      this.scrollToFirstInvalidControl();
       return;
     }
-    console.log(this.selectedValue);
 
     let formData = new FormData();
     formData.append('name', this.name);
@@ -63,22 +65,31 @@ export class AddStaffNComponent {
       console.log(resp);
 
       if (resp.message == 403) {
-        this.text_validation = resp.message_text;
+        this.notificationService.showError(resp.message_text);
       } else {
         this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
 
-        this.name = '';
-        this.surname = '';
-        this.email = '';
-        this.mobile = '';
-        this.birth_date = '';
-        this.gender = 1;
-        this.carnet = '';
-        this.address = '';
-        this.password = '';
-        this.password_confirmation = '';
-        this.selectedValue = '';
+        this.patientForm.resetForm(); // si deseas limpiar el formulario
       }
     });
+  }
+
+  scrollToFirstInvalidControl() {
+    const invalidElements = Array.from(
+      document.querySelectorAll(
+        'input.ng-invalid, select.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid'
+      )
+    ) as HTMLElement[];
+
+    const firstInvalidElement = invalidElements.find((el) => el.offsetParent !== null); // visible
+
+    if (firstInvalidElement) {
+      firstInvalidElement.focus();
+
+      // Para evitar que mat-select o componentes de Material fallen:
+      setTimeout(() => {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
   }
 }

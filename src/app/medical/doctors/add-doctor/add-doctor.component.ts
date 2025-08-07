@@ -128,7 +128,7 @@ export class AddDoctorComponent {
       } else {
         this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
 
-        this.doctorForm.resetForm(); // si deseas limpiar el formulario
+        this.doctorForm.resetForm();
         this.hours_selecteds = [];
       }
     });
