@@ -218,28 +218,6 @@
                   </div>
                 </div>
 
-                <div class="col-12 col-md-6 col-xl-6">
-                  <div class="form-group local-top-form">
-                    <label class="local-top">
-                      Avatar
-                      <span class="login-danger">*</span>
-                    </label>
-                    <div class="settings-btn upload-files-avator">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        name="image"
-                        id="file"
-                        (change)="loadFile($event)"
-                        class="hide-input"
-                      />
-                      <label for="file" class="upload">Choose File</label>
-                    </div>
-                  </div>
-                  <div class="" *ngIf="IMAGEN_PREVIZUALIZA">
-                    <img [src]="IMAGEN_PREVIZUALIZA" width="250" alt="" srcset="" />
-                  </div>
-                </div>
                 <!-- <div class="col-12 col-md-6 col-xl-6">
                                     <div class="form-group select-gender">
                                         <label class="gen-label">Status <span class="login-danger">*</span></label>
@@ -302,6 +280,7 @@
                                 </td>
                                 <ng-container *ngFor="let day of days_week">
                                   <td>
+                                    <!--
                                     <div class="checkbox">
                                       <label>
                                         <input
@@ -312,7 +291,7 @@
                                         />
                                         {{ hours_day.format_hour }} : TODOS
                                       </label>
-                                    </div>
+                                    </div>-->
 
                                     <br />
                                     <ng-container *ngFor="let item of hours_day.items">

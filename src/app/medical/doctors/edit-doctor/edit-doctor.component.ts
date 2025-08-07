@@ -25,9 +25,6 @@ export class EditDoctorComponent {
 
   public roles: any = [];
 
-  public FILE_AVATAR: any;
-  public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
-
   public specialitie_id: any;
   public specialities: any = [];
 
@@ -93,7 +90,6 @@ export class EditDoctorComponent {
         this.education = this.doctor_selected.education;
         this.designation = this.doctor_selected.designation;
         this.address = this.doctor_selected.address;
-        this.IMAGEN_PREVIZUALIZA = this.doctor_selected.avatar;
         this.hours_selecteds = this.doctor_selected.schedule_selecteds;
       });
     });
@@ -141,9 +137,6 @@ export class EditDoctorComponent {
     if (this.password) {
       formData.append('password', this.password);
     }
-    if (this.FILE_AVATAR) {
-      formData.append('imagen', this.FILE_AVATAR);
-    }
 
     let HOUR_SCHEDULES: any = [];
 
@@ -167,19 +160,6 @@ export class EditDoctorComponent {
         this.notificationService.showSuccess('El usuario ha sido editado correctamente');
       }
     });
-  }
-
-  loadFile($event: any) {
-    if ($event.target.files[0].type.indexOf('image') < 0) {
-      // alert("SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN");
-      this.text_validation = 'SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN';
-      return;
-    }
-    this.text_validation = '';
-    this.FILE_AVATAR = $event.target.files[0];
-    let reader = new FileReader();
-    reader.readAsDataURL(this.FILE_AVATAR);
-    reader.onloadend = () => (this.IMAGEN_PREVIZUALIZA = reader.result);
   }
 
   addHourItem(hours_day: any, day: any, item: any) {

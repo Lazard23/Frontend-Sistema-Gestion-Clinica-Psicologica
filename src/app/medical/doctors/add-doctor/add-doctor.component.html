@@ -280,6 +280,7 @@
                                 </td>
                                 <ng-container *ngFor="let day of days_week">
                                   <td>
+                                    <!--
                                     <div class="checkbox">
                                       <label>
                                         <input
@@ -290,10 +291,10 @@
                                         />
                                         {{ hours_day.format_hour }}
                                       </label>
-                                    </div>
+                                    </div>-->
 
                                     <br />
-                                    <!--
+
                                     <ng-container *ngFor="let item of hours_day.items">
                                       <div class="checkbox">
                                         <label>
@@ -306,7 +307,7 @@
                                           {{ item.format_hour_start }} - {{ item.format_hour_end }}
                                         </label>
                                       </div>
-                                    </ng-container>-->
+                                    </ng-container>
                                   </td>
                                 </ng-container>
                               </tr>
