@@ -145,6 +145,9 @@ export class routes {
   public static get addDoctor(): string {
     return this.baseUrl + '/doctors/register';
   }
+  public static get editAttentionHours(): string {
+    return this.baseUrl + '/doctors/edit/medical-attention-hours';
+  }
   public static get doctorProfile(): string {
     return this.baseUrl + '/doctor/doctor-profile';
   }

@@ -5,6 +5,7 @@ import { AddDoctorComponent } from './add-doctor/add-doctor.component';
 import { ListDoctorComponent } from './list-doctor/list-doctor.component';
 import { EditDoctorComponent } from './edit-doctor/edit-doctor.component';
 import { DoctorMProfileComponent } from './doctor-m-profile/doctor-m-profile.component';
+import { AttentionHoursComponent } from './attention-hours/attention-hours.component';
 
 const routes: Routes = [
   {
@@ -26,6 +27,10 @@ const routes: Routes = [
       {
         path: 'list/profile/:id',
         component: DoctorMProfileComponent
+      },
+      {
+        path: 'edit/medical-attention-hours',
+        component: AttentionHoursComponent
       }
     ]
   }
@@ -35,4 +40,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class DoctorsRoutingModule { }
+export class DoctorsRoutingModule {}

@@ -547,6 +547,17 @@ export class DataService {
           subMenus: []
         },
         {
+          menuValue: 'Horarios',
+          route: routes.editAttentionHours,
+          hasSubRoute: false,
+          showSubRoute: false,
+          img: 'assets/img/icons/menu-icon-16.svg',
+          base: 'settings',
+          permision: 'medical_attention_hours',
+          show_nav: true,
+          subMenus: []
+        },
+        {
           menuValue: 'Salas',
           hasSubRoute: true,
           showSubRoute: false,
