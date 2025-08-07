@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-add-doctor',
@@ -8,6 +9,9 @@ import { NotificationService } from 'src/app/notification/notification.service';
   styleUrls: ['./add-doctor.component.scss']
 })
 export class AddDoctorComponent {
+  //
+  @ViewChild('doctorForm') doctorForm!: NgForm;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -70,8 +74,16 @@ export class AddDoctorComponent {
     });
   }
 
+  markFormTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control.markAsTouched();
+    });
+  }
+
   save() {
-    if (!this.validateFields()) {
+    if (this.doctorForm.invalid || this.hours_selecteds.length === 0) {
+      this.markFormTouched(this.doctorForm);
+      this.scrollToFirstInvalidControl();
       return;
     }
 
@@ -116,21 +128,7 @@ export class AddDoctorComponent {
       } else {
         this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
 
-        this.name = '';
-        this.surname = '';
-        this.email = '';
-        this.mobile = '';
-        this.birth_date = '';
-        this.gender = 1;
-        // this.education = '';
-        // this.designation = '';
-        this.address = '';
-        this.password = '';
-        this.password_confirmation = '';
-        this.selectedValue = '';
-        this.specialitie_id = '';
-        this.FILE_AVATAR = null;
-        this.IMAGEN_PREVIZUALIZA = null;
+        this.doctorForm.resetForm(); // si deseas limpiar el formulario
         this.hours_selecteds = [];
       }
     });
@@ -158,6 +156,25 @@ export class AddDoctorComponent {
     }
 
     console.log(this.hours_selecteds);
+  }
+
+  scrollToFirstInvalidControl() {
+    const invalidElements = Array.from(
+      document.querySelectorAll(
+        'input.ng-invalid, select.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid'
+      )
+    ) as HTMLElement[];
+
+    const firstInvalidElement = invalidElements.find((el) => el.offsetParent !== null); // visible
+
+    if (firstInvalidElement) {
+      firstInvalidElement.focus();
+
+      // Para evitar que mat-select o componentes de Material fallen:
+      setTimeout(() => {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
   }
 
   addHourAll(hours_day: any, day: any) {
@@ -275,106 +292,5 @@ export class AddDoctorComponent {
     } else {
       return false;
     }
-  }
-
-  validateFields(): boolean {
-    // Nombre
-    if (!this.name || this.name.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar un nombre.');
-      return false;
-    }
-
-    // Apellidos
-    if (!this.surname || this.surname.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar los apellidos.');
-      return false;
-    }
-
-    // Teléfono
-    if (!this.mobile || this.mobile.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar un número de teléfono.');
-      return false;
-    }
-    if (!/^[0-9]{8,15}$/.test(this.mobile)) {
-      this.notificationService.showWarning(
-        'El teléfono debe contener solo números (8-15 dígitos).'
-      );
-      return false;
-    }
-
-    // Correo electrónico
-    if (!this.email || this.email.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar un correo electrónico.');
-      return false;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
-      this.notificationService.showWarning('Ingrese un correo electrónico válido.');
-      return false;
-    }
-
-    // Contraseña
-    if (!this.password || this.password.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar una contraseña.');
-      return false;
-    }
-    if (this.password.length < 6) {
-      this.notificationService.showWarning('La contraseña debe tener al menos 6 caracteres.');
-      return false;
-    }
-
-    // Confirmación de contraseña
-    if (this.password !== this.password_confirmation) {
-      this.notificationService.showError('Las contraseñas no coinciden.');
-      return false;
-    }
-
-    // Fecha de nacimiento
-    if (!this.birth_date || this.birth_date.toString().trim() === '') {
-      this.notificationService.showWarning('Debe seleccionar una fecha de nacimiento.');
-      return false;
-    }
-
-    // Género
-    if (!this.gender) {
-      this.notificationService.showWarning('Debe seleccionar un género.');
-      return false;
-    }
-
-    // Rol
-    if (!this.selectedValue) {
-      this.notificationService.showWarning('Debe seleccionar un rol.');
-      return false;
-    }
-
-    // Especialidad
-    if (!this.specialitie_id) {
-      this.notificationService.showWarning('Debe seleccionar una especialidad.');
-      return false;
-    }
-
-    // Dirección
-    if (!this.address || this.address.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar una dirección.');
-      return false;
-    }
-
-    // salas
-
-    if (!this.room_name || this.room_name.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar un nombre a la sala de atención.');
-      return false;
-    }
-    if (!this.room_link || this.room_link.trim() === '') {
-      this.notificationService.showWarning('Debe ingresar un link de la sala de atención.');
-      return false;
-    }
-
-    // Horarios
-    if (this.hours_selecteds.length === 0) {
-      this.notificationService.showWarning('Debe seleccionar al menos un horario.');
-      return false;
-    }
-
-    return true;
   }
 }
