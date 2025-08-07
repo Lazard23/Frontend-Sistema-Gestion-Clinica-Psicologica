@@ -48,6 +48,8 @@ export class LoginComponent implements OnInit {
           this.loading = false;
           if (resp?.needsOtp || resp?.success) {
             if (!resp.user.is_2fa_enabled) {
+              this.auth.saveLocalStorage(resp);
+              this.auth.getLocalStorage();
               this.router.navigate([routes.adminDashboard]);
             }
             this.showOtpField = true;
