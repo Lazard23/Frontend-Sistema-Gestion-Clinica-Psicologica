@@ -21,6 +21,7 @@ import {
 } from 'ng-apexcharts';
 import { Sort } from '@angular/material/sort';
 import { DataService } from 'src/app/shared/data/data.service';
+import { ApexNonAxisChartSeries } from 'ng-apexcharts';
 import { recentPatients, upcomingAppointments } from 'src/app/shared/models/models';
 import { DashboardService } from '../service/dashboard.service';
 export type ChartOptions = {
@@ -66,6 +67,44 @@ interface data {
   value: string ;
 }
 
+// Gráfico de pastel para pacientes por modalidad para psicologos 06.08.2025
+export type ChartOptionsPie = {
+  series: ApexNonAxisChartSeries;
+  chart: ApexChart;
+  labels: any;
+  responsive: ApexResponsive[];
+  colors: string[];
+  title: ApexTitleSubtitle;
+};
+
+// Gráfico de barras para pacientes por facultades para psicologos 06.08.2025
+export type ChartOptionsFacultades = {
+  series: ApexAxisChartSeries;
+  chart: ApexChart;
+  dataLabels: ApexDataLabels;
+  plotOptions: ApexPlotOptions;
+  yaxis: ApexYAxis;
+  xaxis: ApexXAxis;
+  grid: ApexGrid;
+  colors: string[];
+  legend: ApexLegend;
+};
+
+// Gráfico de area para la frecuencia de citas por mes para estudiantes psicologos 06.08.2025
+export type ChartOptionsAreaMeses = {
+  series: ApexAxisChartSeries;
+  chart: ApexChart;
+  xaxis: ApexXAxis;
+  stroke: ApexStroke;
+  dataLabels: ApexDataLabels;
+  yaxis: ApexYAxis;
+  title: ApexTitleSubtitle;
+  labels: string[];
+  legend: ApexLegend;
+  subtitle: ApexTitleSubtitle;
+};
+
+// Propiedades general de los gráficos para todos los roles
 export type ChartOptionsTwo = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   series: ApexAxisChartSeries | any;
@@ -1023,6 +1062,224 @@ export class AdminDashboardComponent {
     title: { text: "Citas por mes (estudiante)" },
     xaxis: { categories: [] }
   };
+
+  //SECCIÓN PARA LAS GRÁFICAS DEL ROL DE PSICOLOGO 06.08.2025
+  //Gráfico de barras agrupadas para citas atendidas y pendientes por mes
+  public chartOptionsBarGrouped: Partial<ChartOptions> = {
+    series: [
+      {
+        name: "Atendidas",
+        data: [44, 55, 57, 56, 61, 58, 63, 60, 66, 98, 10, 55]
+      },
+      {
+        name: "Pendientes",
+        data: [76, 85, 101, 98, 87, 105, 91, 114, 94, 87, 43, 11]
+      },
+      /*{
+        name: "Free Cash Flow",
+        data: [35, 41, 36, 26, 45, 48, 52, 53, 41]
+      }*/
+    ],
+    chart: {
+      type: "bar",
+      height: 350
+    },
+    plotOptions: {
+      bar: {
+        horizontal: false,
+        columnWidth: "55%",
+        endingShape: "rounded"
+      }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    stroke: {
+      show: true,
+      width: 2,
+      colors: ["transparent"]
+    },
+    xaxis: {
+      categories: [
+        "Ene", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dic"
+      ]
+    },
+    yaxis: {
+      title: {
+        text: "Total (citas)"
+      }
+    },
+    fill: {
+      opacity: 1
+    },
+    tooltip: {
+      y: {
+        formatter: function (val: number) {
+          return "$ " + val + " thousands";
+        }
+      }
+    },
+    legend: {
+      show: true,
+      position: "top"
+    }
+  };
+
+  // Gráfico de barras horizontales para pacientes masculinos y femeninos psicologo
+  public chartOptionsPieGender: Partial<{
+    series: ApexNonAxisChartSeries;
+    chart: ApexChart;
+    labels: any;
+    responsive: ApexResponsive[];
+  }> = {
+    series: [55, 45], // Ejemplo: [femenino, masculino]
+    labels: ['Femenino', 'Masculino'],
+    chart: {
+      type: 'pie',
+      width: 380
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: 200
+          },
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    ]
+  };
+
+  // Gráfico de pastel para pacientes por modalidad psicologo 06.08.2025
+  public chartOptionsPieModality: ChartOptionsPie = {
+    series: [70, 30],
+    labels: ['Presencial', 'En línea'],
+    chart: {
+      type: 'pie',
+      width: 380
+    },
+    colors: ['#9362c1ff', '#0022e3ff'],
+    title: {
+      text: 'Modalidad de consultas',
+      align: 'center',
+      style: {
+        fontSize: '16px'
+      }
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: 200
+          },
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    ]
+  };
+
+  // gráfico de barras agrupadas para citas atendidas por facultad psicologo
+  public chartOptionsBarFacultades: Partial<ChartOptionsFacultades> = {
+    series: [
+      {
+        name: "Citas",
+        data: [10, 25, 30, 15, 20, 11, 7] // valores de ejemplo
+      }
+    ],
+    chart: {
+      height: 350,
+      type: "bar",
+      toolbar: {
+        show: false
+      }
+    },
+    colors: ["#008FFB", "#00E396", "#FEB019", "#FF4560", "#775DD0", "#546E7A", "#26a69a"],
+    plotOptions: {
+      bar: {
+        columnWidth: "45%",
+        distributed: true
+      }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    legend: {
+      show: false
+    },
+    grid: {
+      show: false
+    },
+    xaxis: {
+      categories: [
+        "Ingeniería Civil",
+        "Ingeniería Eléctrica",
+        "Ingeniería Industrial",
+        "Arquitectura",
+        "Sistemas Informáticos",
+        "Química y Alimentos",
+        "Ingeniería Mecánica"
+      ],
+      labels: {
+        style: {
+          colors: ["#008FFB", "#00E396", "#FEB019", "#FF4560", "#775DD0", "#546E7A", "#26a69a"],
+          fontSize: "12px"
+        }
+      }
+    },
+    yaxis: {
+      title: {
+        text: "Cantidad de citas"
+      }
+    }
+  };
+
+  //Gráfico de área para la frecuencia de citas por mes para psicologos 06.08.2025
+  public chartOptionsAreaMeses: Partial<ChartOptionsAreaMeses> = {
+    series: [
+      {
+        name: "Citas médicas",
+        data: [10, 15, 12, 54, 25, 20, 30, 12, 14, 74, 15, 47] // valores de ejemplo por mes
+      }
+    ],
+    chart: {
+      type: "area",
+      height: 350,
+      zoom: {
+        enabled: false
+      }
+    },
+    dataLabels: {
+      enabled: false
+    },
+    stroke: {
+      curve: "smooth"
+    },
+    title: {
+      text: "Citas médicas por mes",
+      align: "left"
+    },
+    subtitle: {
+      text: "Estadística mensual",
+      align: "left"
+    },
+    labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+    xaxis: {
+      type: "category"
+    },
+    yaxis: {
+      opposite: false
+    },
+    legend: {
+      horizontalAlign: "left"
+    }
+  };
+
 };
   
 

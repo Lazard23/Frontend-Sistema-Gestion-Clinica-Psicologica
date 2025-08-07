@@ -203,4 +203,116 @@
         </div>
     </div>
     <!--FIN de las gráficas del estudiante-->
+
+    <!-- INICIO de las gráficas del psicólogo 06.08.2025 -->
+    <div class="row" *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
+        <div class="col-12">
+            <div class="row g-3 flex-column">
+                <!-- Filtros avanzados -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Filtros avanzados</h5>
+                            <!-- Aquí irá la gráfica 1 totales de citas atendidas vs citas pendientes por mes-->
+                        </div>
+                    </div>
+                </div>
+                <!-- Citas atendidas vs citas pendientes -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Citas atendidas vs citas pendientes</h5>
+                            <apx-chart
+                                [series]="chartOptionsBarGrouped.series"
+                                [chart]="chartOptionsBarGrouped.chart"
+                                [xaxis]="chartOptionsBarGrouped.xaxis"
+                                [yaxis]="chartOptionsBarGrouped.yaxis"
+                                [plotOptions]="chartOptionsBarGrouped.plotOptions"
+                                [dataLabels]="chartOptionsBarGrouped.dataLabels"
+                                [stroke]="chartOptionsBarGrouped.stroke"
+                                [fill]="chartOptionsBarGrouped.fill"
+                                [tooltip]="chartOptionsBarGrouped.tooltip"
+                                [legend]="chartOptionsBarGrouped.legend"
+                            ></apx-chart>
+                        </div>
+                    </div>
+                </div>
+                <!-- Cantidad de alumnos por facultad -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Cantidad de alumnos por facultad</h5>
+                            <apx-chart
+                                [series]="chartOptionsBarFacultades.series!"
+                                [chart]="chartOptionsBarFacultades.chart!"
+                                [xaxis]="chartOptionsBarFacultades.xaxis!"
+                                [yaxis]="chartOptionsBarFacultades.yaxis!"
+                                [plotOptions]="chartOptionsBarFacultades.plotOptions!"
+                                [dataLabels]="chartOptionsBarFacultades.dataLabels!"
+                                [colors]="chartOptionsBarFacultades.colors!"
+                                [legend]="chartOptionsBarFacultades.legend!"
+                                [grid]="chartOptionsBarFacultades.grid!"
+                            ></apx-chart>
+                        </div>
+                    </div>
+                </div>
+                <!-- Cantidad de alumnos por género y modalidad -->
+                <div class="col-12">
+                    <div class="row g-3">
+                        <!-- Por género -->
+                        <div class="col-12 col-md-6">
+                            <div class="card w-100 h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Cantidad de alumnos por género</h5>
+                                    <apx-chart
+                                        style="display: flex; justify-content: center; align-items: center; height: 100%;"
+                                        [series]="chartOptionsPieGender.series!"
+                                        [chart]="chartOptionsPieGender.chart!"
+                                        [labels]="chartOptionsPieGender.labels"
+                                        [responsive]="chartOptionsPieGender.responsive!"
+                                    ></apx-chart>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Por modalidad -->
+                        <div class="col-12 col-md-6">
+                            <div class="card w-100 h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Cantidad de alumnos por modalidad</h5>
+                                    <apx-chart
+                                        style="display: flex; justify-content: center; align-items: center; height: 100%;"
+                                        [series]="chartOptionsPieModality.series!"
+                                        [chart]="chartOptionsPieModality.chart!"
+                                        [labels]="chartOptionsPieModality.labels!"
+                                        [colors]="chartOptionsPieModality.colors"
+                                        [responsive]="chartOptionsPieModality.responsive!"
+                                    ></apx-chart>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Cantidad de alumnos por meses -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <apx-chart
+                                [series]="chartOptionsAreaMeses.series!"
+                                [chart]="chartOptionsAreaMeses.chart!"
+                                [xaxis]="chartOptionsAreaMeses.xaxis!"
+                                [stroke]="chartOptionsAreaMeses.stroke!"
+                                [dataLabels]="chartOptionsAreaMeses.dataLabels!"
+                                [yaxis]="chartOptionsAreaMeses.yaxis!"
+                                [labels]="chartOptionsAreaMeses.labels!"
+                                [legend]="chartOptionsAreaMeses.legend!"
+                                [title]="chartOptionsAreaMeses.title!"
+                                [subtitle]="chartOptionsAreaMeses.subtitle!"
+                            ></apx-chart>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- FIN de las gráficas del psicólogo -->
 </div>
