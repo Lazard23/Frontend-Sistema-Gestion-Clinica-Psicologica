@@ -30,6 +30,7 @@ export class MedicalRecordComponent {
 
   //citas
   public patient_id: number = 0;
+  public patient_carnet: string = '';
   public totalAppointments: number = 0;
   public appointmentList: any = [];
 
@@ -56,6 +57,7 @@ export class MedicalRecordComponent {
       console.log('EL PACIENTE ES:', resp);
 
       this.patient_id = resp.user.id;
+      this.patient_carnet = resp.user.carnet;
       this.staff_selected = resp.user;
       console.log('CAMBIO PATIENT ID', this.patient_id);
 
@@ -121,9 +123,9 @@ export class MedicalRecordComponent {
     }
   }
 
-  goToAddAppointment(patient_id: number) {
+  goToAddAppointment(patient_carnet: string) {
     this.router.navigate(['/appointment-m/register'], {
-      queryParams: { patient_id }
+      queryParams: { patient_carnet }
     });
   }
 }

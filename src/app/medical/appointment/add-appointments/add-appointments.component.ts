@@ -89,8 +89,8 @@ export class AddAppointmentsComponent {
 
     // Obtener patient_id si existe
     this.route.queryParams.subscribe((params) => {
-      if (params['patient_id']) {
-        this.patient_id_to_seacrh = params['patient_id'];
+      if (params['patient_carnet']) {
+        this.patient_id_to_seacrh = params['patient_carnet'];
         this.setPatientData(this.patient_id_to_seacrh);
       } else if (!this.IS_DOCTOR) {
         this.setPatientData(this.user.id);
