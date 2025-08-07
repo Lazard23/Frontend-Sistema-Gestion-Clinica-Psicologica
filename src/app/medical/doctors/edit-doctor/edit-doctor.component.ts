@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
 import { ActivatedRoute } from '@angular/router';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-edit-doctor',
@@ -9,6 +10,8 @@ import { NotificationService } from 'src/app/notification/notification.service';
   styleUrls: ['./edit-doctor.component.scss']
 })
 export class EditDoctorComponent {
+  @ViewChild('doctorForm') doctorForm!: NgForm;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -27,8 +30,6 @@ export class EditDoctorComponent {
 
   public specialitie_id: any;
   public specialities: any = [];
-
-  public text_validation: string = '';
 
   public days_week = [
     {
@@ -76,7 +77,7 @@ export class EditDoctorComponent {
       this.hours_days = resp.hours_days;
 
       this.doctorsService.showDoctor(this.doctor_id).subscribe((resp: any) => {
-        console.log(resp);
+        console.log('DOCTOR', resp);
         this.doctor_selected = resp.doctor;
 
         this.selectedValue = this.doctor_selected.role.id;
@@ -95,24 +96,36 @@ export class EditDoctorComponent {
     });
   }
 
-  save() {
-    this.text_validation = '';
-    if (!this.name || !this.email || !this.surname) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
-      return;
-    }
-    if (this.password) {
-      if (this.password != this.password_confirmation) {
-        this.text_validation = 'LAS CONTRASEÑA DEBEN SER IGUALES';
-        return;
-      }
-    }
+  markFormTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control.markAsTouched();
+    });
+  }
+  scrollToFirstInvalidControl() {
+    const invalidElements = Array.from(
+      document.querySelectorAll(
+        'input.ng-invalid, select.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid'
+      )
+    ) as HTMLElement[];
 
-    if (this.hours_selecteds.length == 0) {
-      this.text_validation = 'NECESITAS SELECCIONAR UN HORARIO AL MENOS';
+    const firstInvalidElement = invalidElements.find((el) => el.offsetParent !== null); // visible
+
+    if (firstInvalidElement) {
+      firstInvalidElement.focus();
+
+      // Para evitar que mat-select o componentes de Material fallen:
+      setTimeout(() => {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+  }
+
+  save() {
+    if (this.doctorForm.invalid || this.hours_selecteds.length === 0) {
+      this.markFormTouched(this.doctorForm);
+      this.scrollToFirstInvalidControl();
       return;
     }
-    console.log(this.selectedValue);
 
     let formData = new FormData();
     formData.append('name', this.name);
@@ -120,7 +133,7 @@ export class EditDoctorComponent {
     formData.append('email', this.email);
     formData.append('mobile', this.mobile);
     formData.append('birth_date', this.birth_date);
-    formData.append('gender', this.gender + '');
+    formData.append('gender', this.gender.toString());
 
     formData.append('role_id', this.selectedValue);
     formData.append('specialitie_id', this.specialitie_id);
@@ -151,11 +164,12 @@ export class EditDoctorComponent {
     });
 
     formData.append('schedule_hours', JSON.stringify(HOUR_SCHEDULES));
+
     this.doctorsService.updateDoctor(this.doctor_id, formData).subscribe((resp: any) => {
       console.log(resp);
 
       if (resp.message == 403) {
-        this.text_validation = resp.message_text;
+        this.notificationService.showError(resp.message_text);
       } else {
         this.notificationService.showSuccess('El usuario ha sido editado correctamente');
       }
