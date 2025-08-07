@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { StaffService } from '../service/staff.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-edit-staff-n',
@@ -9,6 +10,8 @@ import { NotificationService } from 'src/app/notification/notification.service';
   styleUrls: ['./edit-staff-n.component.scss']
 })
 export class EditStaffNComponent {
+  @ViewChild('patientForm') patientForm!: NgForm;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -60,20 +63,18 @@ export class EditStaffNComponent {
     });
   }
 
+  markFormTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control.markAsTouched();
+    });
+  }
+
   save() {
-    if (!this.name || !this.email || !this.surname) {
-      this.notificationService.showWarning(
-        'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo)'
-      );
+    if (this.patientForm.invalid) {
+      this.markFormTouched(this.patientForm);
+      this.scrollToFirstInvalidControl();
       return;
     }
-    if (this.password) {
-      if (this.password != this.password_confirmation) {
-        this.notificationService.showError('LAS CONTRASEÑA DEBEN SER IGUALES');
-        return;
-      }
-    }
-    console.log(this.selectedValue);
 
     let formData = new FormData();
     formData.append('name', this.name);
@@ -97,8 +98,29 @@ export class EditStaffNComponent {
       if (resp.message == 403) {
         this.notificationService.showError(resp.message_text);
       } else {
+        this.password = '';
+        this.password_confirmation = '';
         this.notificationService.showSuccess('El usuario ha editado correctamente');
       }
     });
+  }
+
+  scrollToFirstInvalidControl() {
+    const invalidElements = Array.from(
+      document.querySelectorAll(
+        'input.ng-invalid, select.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid'
+      )
+    ) as HTMLElement[];
+
+    const firstInvalidElement = invalidElements.find((el) => el.offsetParent !== null); // visible
+
+    if (firstInvalidElement) {
+      firstInvalidElement.focus();
+
+      // Para evitar que mat-select o componentes de Material fallen:
+      setTimeout(() => {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
   }
 }

@@ -155,14 +155,26 @@ export class EditDoctorComponent {
 
     formData.append('schedule_hours', JSON.stringify(HOUR_SCHEDULES));
 
+    this.days_week.forEach((day: any) => {
+      let DAYS_HOURS = this.hours_selecteds.filter(
+        (hour_select: any) => hour_select.day_name == day.day
+      );
+      HOUR_SCHEDULES.push({
+        day_name: day.day,
+        children: DAYS_HOURS
+      });
+    });
+
+    formData.append('schedule_hours', JSON.stringify(HOUR_SCHEDULES));
     this.doctorsService.updateDoctor(this.doctor_id, formData).subscribe((resp: any) => {
       console.log(resp);
 
       if (resp.message == 403) {
         this.notificationService.showError(resp.message_text);
       } else {
+        this.password = '';
+        this.password_confirmation = '';
         this.notificationService.showSuccess('El usuario ha sido editado correctamente');
-        this.doctorForm.resetForm();
       }
     });
   }
