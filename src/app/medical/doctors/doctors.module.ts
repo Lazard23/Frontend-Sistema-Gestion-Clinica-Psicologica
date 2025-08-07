@@ -11,7 +11,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { DoctorMProfileComponent } from './doctor-m-profile/doctor-m-profile.component';
-
+import { AttentionHoursComponent } from './attention-hours/attention-hours.component';
 
 @NgModule({
   declarations: [
@@ -19,17 +19,18 @@ import { DoctorMProfileComponent } from './doctor-m-profile/doctor-m-profile.com
     AddDoctorComponent,
     EditDoctorComponent,
     ListDoctorComponent,
-    DoctorMProfileComponent
+    DoctorMProfileComponent,
+    AttentionHoursComponent
   ],
   imports: [
     CommonModule,
     DoctorsRoutingModule,
     SharedModule,
-    // 
+    //
     FormsModule,
     ReactiveFormsModule,
     HttpClientModule,
     RouterModule
   ]
 })
-export class DoctorsModule { }
+export class DoctorsModule {}

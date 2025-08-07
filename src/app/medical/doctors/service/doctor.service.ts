@@ -7,57 +7,59 @@ import { AuthService } from 'src/app/shared/auth/auth.service';
   providedIn: 'root'
 })
 export class DoctorService {
+  constructor(public http: HttpClient, public authService: AuthService) {}
 
-  constructor(
-    public http: HttpClient,
-    public authService: AuthService,
-  ) { }
-
-  listDoctors(){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors";
-    return this.http.get(URL,{headers: headers});
+  listDoctors() {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors';
+    return this.http.get(URL, { headers: headers });
   }
 
-  listConfig(){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors/config";
-    return this.http.get(URL,{headers: headers});
+  listConfig() {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/config';
+    return this.http.get(URL, { headers: headers });
   }
 
-  registerDoctor(data:any){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors";
-    return this.http.post(URL,data,{headers: headers});
+  registerDoctor(data: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors';
+    return this.http.post(URL, data, { headers: headers });
   }
 
-  showDoctor(doctor_id:string){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors/"+doctor_id;
-    return this.http.get(URL,{headers: headers});
+  showDoctor(doctor_id: string) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/' + doctor_id;
+    return this.http.get(URL, { headers: headers });
   }
 
-  updateDoctor(doctor_id:string,data:any){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors/"+doctor_id;
-    return this.http.post(URL,data,{headers: headers});
+  updateDoctor(doctor_id: string, data: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/' + doctor_id;
+    return this.http.post(URL, data, { headers: headers });
   }
 
-  updateDoctorProfile(doctor_id:string,data:any){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/staffs/"+doctor_id;
-    return this.http.post(URL,data,{headers: headers});
+  updateAttentionHour(doctor_id: string, data: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/attention-hours/' + doctor_id;
+    return this.http.post(URL, data, { headers: headers });
   }
 
-  deleteDoctor(doctor_id:string){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors/"+doctor_id;
-    return this.http.delete(URL,{headers: headers});
+  updateDoctorProfile(doctor_id: string, data: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/staffs/' + doctor_id;
+    return this.http.post(URL, data, { headers: headers });
   }
-  
-  profileDoctor(doctor_id:string){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/doctors/profile/"+doctor_id;
-    return this.http.get(URL,{headers: headers});
+
+  deleteDoctor(doctor_id: string) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/' + doctor_id;
+    return this.http.delete(URL, { headers: headers });
+  }
+
+  profileDoctor(doctor_id: string) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/profile/' + doctor_id;
+    return this.http.get(URL, { headers: headers });
   }
 }

@@ -551,7 +551,7 @@ export class DataService {
           route: routes.editAttentionHours,
           hasSubRoute: false,
           showSubRoute: false,
-          img: 'assets/img/icons/menu-icon-16.svg',
+          img: 'assets/img/icons/clock.svg', // o calendar.svg
           base: 'settings',
           permision: 'medical_attention_hours',
           show_nav: true,

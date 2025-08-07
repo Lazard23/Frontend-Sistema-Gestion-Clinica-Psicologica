@@ -1,1 +1,125 @@
-<p>attention-hours works!</p>
+<div class="page-wrapper">
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Horarios</a></li>
+            <li class="breadcrumb-item"><i class="feather icon-chevron-right"></i></li>
+            <li class="breadcrumb-item active">Edición de horario</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- /Page Header -->
+    <div class="row">
+      <div class="col-sm-12">
+        <div class="card">
+          <div class="card-body">
+            <form>
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-heading">
+                    <h4>Disponibilidad de horarios</h4>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-group row my-4" *ngIf="text_validation">
+                    <div class="col-md-8">
+                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>!</strong>
+                        {{ text_validation }}.
+                        <button
+                          type="button"
+                          class="btn-close"
+                          (click)="text_validation = ''"
+                          aria-label="Close"
+                        ></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="card-box">
+                    <div class="card-block">
+                      <div class="table-responsive">
+                        <table class="table mb-0">
+                          <thead>
+                            <tr>
+                              <th>DIAS/HORAS</th>
+                              <ng-container *ngFor="let day of days_week">
+                                <th [class]="day.class">{{ day.day }}</th>
+                              </ng-container>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <ng-container *ngFor="let hours_day of hours_days">
+                              <tr>
+                                <td>
+                                  <div class="checkbox">
+                                    <label>
+                                      <input
+                                        type="checkbox"
+                                        name="checkbox"
+                                        (change)="addHourAllDay($event, hours_day)"
+                                      />
+                                      {{ hours_day.format_hour }}
+                                    </label>
+                                  </div>
+                                </td>
+                                <ng-container *ngFor="let day of days_week">
+                                  <td>
+                                    <!--
+                                    <div class="checkbox">
+                                      <label>
+                                        <input
+                                          type="checkbox"
+                                          name="checkbox"
+                                          [checked]="isCheckHourAll(hours_day, day)"
+                                          (click)="addHourAll(hours_day, day)"
+                                        />
+                                        {{ hours_day.format_hour }} : TODOS
+                                      </label>
+                                    </div>-->
+
+                                    <br />
+                                    <ng-container *ngFor="let item of hours_day.items">
+                                      <div class="checkbox">
+                                        <label>
+                                          <input
+                                            type="checkbox"
+                                            name="checkbox"
+                                            [checked]="isCheckHour(hours_day, day, item)"
+                                            (click)="addHourItem(hours_day, day, item)"
+                                          />
+                                          {{ item.format_hour_start }} - {{ item.format_hour_end }}
+                                        </label>
+                                      </div>
+                                    </ng-container>
+                                  </td>
+                                </ng-container>
+                              </tr>
+                            </ng-container>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="doctor-submit text-end">
+                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
+                      Guardar cambios
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
