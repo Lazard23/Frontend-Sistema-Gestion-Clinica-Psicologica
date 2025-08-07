@@ -46,17 +46,23 @@ export class LoginComponent implements OnInit {
       this.auth.login(this.form.value.email ?? '', this.form.value.password ?? '').subscribe({
         next: (resp: any) => {
           this.loading = false;
-          if (resp?.needsOtp || resp?.success) {
-            if (!resp.user.is_2fa_enabled) {
-              this.auth.saveLocalStorage(resp);
-              this.auth.getLocalStorage();
-              this.router.navigate([routes.adminDashboard]);
-            }
+          if (resp?.needsOtp) {
+            // Cuando necesita OTP (2FA habilitado)
             this.showOtpField = true;
             this.form
               .get('otp')
               ?.setValidators([Validators.required, Validators.pattern(/^\d{6}$/)]);
             this.form.get('otp')?.updateValueAndValidity();
+          } else if (resp?.success && resp?.user) {
+            // Cuando el login es exitoso sin 2FA
+            if (!resp.user.is_2fa_enabled) {
+              this.auth.saveLocalStorage(resp);
+              this.auth.getLocalStorage();
+              //this.router.navigate([routes.adminDashboard]);
+              setTimeout(() => {
+                document.location.reload();
+              }, 50);
+            }
           } else {
             this.ERROR = true;
             this.errorMessage = resp?.message || 'Credenciales inválidas.';
@@ -69,17 +75,17 @@ export class LoginComponent implements OnInit {
         }
       });
     } else {
-      // Segunda fase: Verificación OTP
+      // Segunda fase: Verificación OTP (se mantiene igual)
       this.auth.verifyOtp(this.form.value.email ?? '', this.form.value.otp ?? '').subscribe({
         next: (resp: any) => {
           this.loading = false;
           if (resp?.success && resp?.token) {
-            localStorage.setItem('authenticated', 'true');
-            localStorage.setItem('token', resp.token);
-            if (resp?.user) {
-              localStorage.setItem('user', JSON.stringify(resp.user));
-            }
-            this.router.navigate([routes.adminDashboard]);
+            this.auth.saveLocalStorage(resp);
+            this.auth.getLocalStorage();
+            setTimeout(() => {
+              document.location.reload();
+            }, 50);
+            //this.router.navigate([routes.adminDashboard]);
           } else {
             this.ERROR = true;
             this.errorMessage = resp?.message || 'Código OTP inválido.';
