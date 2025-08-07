@@ -31,8 +31,6 @@ export class AddDoctorComponent {
   room_name: string = '';
   room_link: string = '';
 
-  public text_validation: string = '';
-
   public days_week = [
     {
       day: 'Lunes',
@@ -73,21 +71,10 @@ export class AddDoctorComponent {
   }
 
   save() {
-    this.text_validation = '';
-    if (!this.name || !this.email || !this.surname || !this.password) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
+    if (!this.validateFields()) {
       return;
     }
 
-    if (this.password != this.password_confirmation) {
-      this.text_validation = 'LAS CONTRASEÑA DEBEN SER IGUALES';
-      return;
-    }
-
-    if (this.hours_selecteds.length == 0) {
-      this.text_validation = 'NECESITAS SELECCIONAR UN HORARIO AL MENOS';
-      return;
-    }
     console.log(this.selectedValue);
 
     let formData = new FormData();
@@ -125,7 +112,7 @@ export class AddDoctorComponent {
       console.log(resp);
 
       if (resp.message == 403) {
-        this.text_validation = resp.message_text;
+        this.notificationService.showError(resp.message_text);
       } else {
         this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
 
@@ -147,19 +134,6 @@ export class AddDoctorComponent {
         this.hours_selecteds = [];
       }
     });
-  }
-
-  loadFile($event: any) {
-    if ($event.target.files[0].type.indexOf('image') < 0) {
-      // alert("SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN");
-      this.text_validation = 'SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN';
-      return;
-    }
-    this.text_validation = '';
-    this.FILE_AVATAR = $event.target.files[0];
-    let reader = new FileReader();
-    reader.readAsDataURL(this.FILE_AVATAR);
-    reader.onloadend = () => (this.IMAGEN_PREVIZUALIZA = reader.result);
   }
 
   addHourItem(hours_day: any, day: any, item: any) {
@@ -301,5 +275,106 @@ export class AddDoctorComponent {
     } else {
       return false;
     }
+  }
+
+  validateFields(): boolean {
+    // Nombre
+    if (!this.name || this.name.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar un nombre.');
+      return false;
+    }
+
+    // Apellidos
+    if (!this.surname || this.surname.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar los apellidos.');
+      return false;
+    }
+
+    // Teléfono
+    if (!this.mobile || this.mobile.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar un número de teléfono.');
+      return false;
+    }
+    if (!/^[0-9]{8,15}$/.test(this.mobile)) {
+      this.notificationService.showWarning(
+        'El teléfono debe contener solo números (8-15 dígitos).'
+      );
+      return false;
+    }
+
+    // Correo electrónico
+    if (!this.email || this.email.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar un correo electrónico.');
+      return false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
+      this.notificationService.showWarning('Ingrese un correo electrónico válido.');
+      return false;
+    }
+
+    // Contraseña
+    if (!this.password || this.password.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar una contraseña.');
+      return false;
+    }
+    if (this.password.length < 6) {
+      this.notificationService.showWarning('La contraseña debe tener al menos 6 caracteres.');
+      return false;
+    }
+
+    // Confirmación de contraseña
+    if (this.password !== this.password_confirmation) {
+      this.notificationService.showError('Las contraseñas no coinciden.');
+      return false;
+    }
+
+    // Fecha de nacimiento
+    if (!this.birth_date || this.birth_date.toString().trim() === '') {
+      this.notificationService.showWarning('Debe seleccionar una fecha de nacimiento.');
+      return false;
+    }
+
+    // Género
+    if (!this.gender) {
+      this.notificationService.showWarning('Debe seleccionar un género.');
+      return false;
+    }
+
+    // Rol
+    if (!this.selectedValue) {
+      this.notificationService.showWarning('Debe seleccionar un rol.');
+      return false;
+    }
+
+    // Especialidad
+    if (!this.specialitie_id) {
+      this.notificationService.showWarning('Debe seleccionar una especialidad.');
+      return false;
+    }
+
+    // Dirección
+    if (!this.address || this.address.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar una dirección.');
+      return false;
+    }
+
+    // salas
+
+    if (!this.room_name || this.room_name.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar un nombre a la sala de atención.');
+      return false;
+    }
+    if (!this.room_link || this.room_link.trim() === '') {
+      this.notificationService.showWarning('Debe ingresar un link de la sala de atención.');
+      return false;
+    }
+
+    // Horarios
+    if (this.hours_selecteds.length === 0) {
+      this.notificationService.showWarning('Debe seleccionar al menos un horario.');
+      return false;
+    }
+
+    return true;
   }
 }

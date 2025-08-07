@@ -204,29 +204,17 @@
                                         </div>
                                     </div>
                                 </div> -->
-                <div class="col-12">
-                  <div class="form-group row my-4" *ngIf="text_validation">
-                    <div class="col-md-8">
-                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <strong>!</strong>
-                        {{ text_validation }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          (click)="text_validation = ''"
-                          aria-label="Close"
-                        ></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
 
                 <div class="card-box">
                   <h4 class="card-title">Datos de sala de atención</h4>
                   <form action="#">
                     <!-- Campos -->
                     <div class="form-group row">
-                      <label class="col-form-label col-md-2">Nombre</label>
+                      <label class="col-form-label col-md-2">
+                        Nombre de sala
+                        <span class="login-danger">*</span>
+                      </label>
+
                       <div class="col-md-10">
                         <input
                           type="text"
@@ -237,7 +225,11 @@
                       </div>
                     </div>
                     <div class="form-group row">
-                      <label class="col-form-label col-md-2">Link de acceso</label>
+                      <label class="col-form-label col-md-2">
+                        Link de acceso
+                        <span class="login-danger">*</span>
+                      </label>
+
                       <div class="col-md-10">
                         <input
                           type="text"
@@ -296,11 +288,12 @@
                                           [checked]="isCheckHourAll(hours_day, day)"
                                           (click)="addHourAll(hours_day, day)"
                                         />
-                                        {{ hours_day.format_hour }} : TODOS
+                                        {{ hours_day.format_hour }}
                                       </label>
                                     </div>
 
                                     <br />
+                                    <!--
                                     <ng-container *ngFor="let item of hours_day.items">
                                       <div class="checkbox">
                                         <label>
@@ -313,7 +306,7 @@
                                           {{ item.format_hour_start }} - {{ item.format_hour_end }}
                                         </label>
                                       </div>
-                                    </ng-container>
+                                    </ng-container>-->
                                   </td>
                                 </ng-container>
                               </tr>
