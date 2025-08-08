@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
+import { NotificationService } from 'src/app/notification/notification.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-add-doctor',
@@ -7,6 +9,9 @@ import { DoctorService } from '../service/doctor.service';
   styleUrls: ['./add-doctor.component.scss']
 })
 export class AddDoctorComponent {
+  //
+  @ViewChild('doctorForm') doctorForm!: NgForm;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -29,9 +34,6 @@ export class AddDoctorComponent {
 
   room_name: string = '';
   room_link: string = '';
-
-  public text_success: string = '';
-  public text_validation: string = '';
 
   public days_week = [
     {
@@ -57,7 +59,10 @@ export class AddDoctorComponent {
   ];
   public hours_days: any = [];
   public hours_selecteds: any = [];
-  constructor(public doctorsService: DoctorService) {}
+  constructor(
+    public doctorsService: DoctorService,
+    public notificationService: NotificationService
+  ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -69,22 +74,19 @@ export class AddDoctorComponent {
     });
   }
 
+  markFormTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control.markAsTouched();
+    });
+  }
+
   save() {
-    this.text_validation = '';
-    if (!this.name || !this.email || !this.surname || !this.password) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
+    if (this.doctorForm.invalid || this.hours_selecteds.length === 0) {
+      this.markFormTouched(this.doctorForm);
+      this.scrollToFirstInvalidControl();
       return;
     }
 
-    if (this.password != this.password_confirmation) {
-      this.text_validation = 'LAS CONTRASEÑA DEBEN SER IGUALES';
-      return;
-    }
-
-    if (this.hours_selecteds.length == 0) {
-      this.text_validation = 'NECESITAS SELECCIONAR UN HORARIO AL MENOS';
-      return;
-    }
     console.log(this.selectedValue);
 
     let formData = new FormData();
@@ -122,41 +124,14 @@ export class AddDoctorComponent {
       console.log(resp);
 
       if (resp.message == 403) {
-        this.text_validation = resp.message_text;
+        this.notificationService.showError(resp.message_text);
       } else {
-        this.text_success = 'El usuario ha sido registrado correctamente';
+        this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
 
-        this.name = '';
-        this.surname = '';
-        this.email = '';
-        this.mobile = '';
-        this.birth_date = '';
-        this.gender = 1;
-        // this.education = '';
-        // this.designation = '';
-        this.address = '';
-        this.password = '';
-        this.password_confirmation = '';
-        this.selectedValue = '';
-        this.specialitie_id = '';
-        this.FILE_AVATAR = null;
-        this.IMAGEN_PREVIZUALIZA = null;
+        this.doctorForm.resetForm();
         this.hours_selecteds = [];
       }
     });
-  }
-
-  loadFile($event: any) {
-    if ($event.target.files[0].type.indexOf('image') < 0) {
-      // alert("SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN");
-      this.text_validation = 'SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN';
-      return;
-    }
-    this.text_validation = '';
-    this.FILE_AVATAR = $event.target.files[0];
-    let reader = new FileReader();
-    reader.readAsDataURL(this.FILE_AVATAR);
-    reader.onloadend = () => (this.IMAGEN_PREVIZUALIZA = reader.result);
   }
 
   addHourItem(hours_day: any, day: any, item: any) {
@@ -181,6 +156,25 @@ export class AddDoctorComponent {
     }
 
     console.log(this.hours_selecteds);
+  }
+
+  scrollToFirstInvalidControl() {
+    const invalidElements = Array.from(
+      document.querySelectorAll(
+        'input.ng-invalid, select.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid'
+      )
+    ) as HTMLElement[];
+
+    const firstInvalidElement = invalidElements.find((el) => el.offsetParent !== null); // visible
+
+    if (firstInvalidElement) {
+      firstInvalidElement.focus();
+
+      // Para evitar que mat-select o componentes de Material fallen:
+      setTimeout(() => {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
   }
 
   addHourAll(hours_day: any, day: any) {

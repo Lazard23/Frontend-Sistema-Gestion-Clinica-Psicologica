@@ -217,10 +217,7 @@
                 </div>
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
-                    <label>
-                      Nombres
-                      <span class="login-danger">*</span>
-                    </label>
+                    <label>Nombres</label>
                     <input
                       class="form-control"
                       [(ngModel)]="name"
@@ -233,10 +230,7 @@
 
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
-                    <label>
-                      Apellidos
-                      <span class="login-danger">*</span>
-                    </label>
+                    <label>Apellidos</label>
                     <input
                       class="form-control"
                       [(ngModel)]="surname"
@@ -249,10 +243,7 @@
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>
-                      Teléfono
-                      <span class="login-danger">*</span>
-                    </label>
+                    <label>Teléfono</label>
                     <input
                       class="form-control"
                       [(ngModel)]="mobile"
@@ -265,16 +256,12 @@
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>
-                      Carnet
-                      <span class="login-danger">*</span>
-                    </label>
+                    <label>Carnet</label>
                     <input
                       class="form-control"
-                      (keyup.enter)="filterPatient()"
-                      [(ngModel)]="student_id"
-                      name="student_id"
-                      type="number"
+                      [(ngModel)]="carnet"
+                      name="carnet"
+                      type="text"
                       readonly
                     />
                   </div>
@@ -282,10 +269,7 @@
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>
-                      Correo institucional
-                      <span class="login-danger">*</span>
-                    </label>
+                    <label>Correo institucional</label>
                     <input
                       class="form-control"
                       [(ngModel)]="email"
@@ -298,10 +282,7 @@
 
                 <div class="col-12">
                   <div class="form-group local-forms">
-                    <label>
-                      Lugar donde reside:
-                      <span class="login-danger">*</span>
-                    </label>
+                    <label>Lugar donde reside:</label>
                     <input
                       class="form-control"
                       [(ngModel)]="direction"

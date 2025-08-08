@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-add-appointments',
@@ -20,6 +21,7 @@ export class AddAppointmentsComponent {
   mobile: string = '';
   student_id: string = '';
   email: string = '';
+  carnet: string = '';
 
   //
   currentDateTime: string = '';
@@ -49,10 +51,15 @@ export class AddAppointmentsComponent {
   subjectsAvailable: any[] = []; // Materias que llegan del backend
 
   public text_validation: string = '';
+
+  //parametros
+  patient_id?: number;
+
   constructor(
     public appointmentService: AppointmentService,
     public authService: AuthService,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
@@ -68,7 +75,7 @@ export class AddAppointmentsComponent {
       this.IS_DOCTOR = true;
     }
 
-    console.log('USUARIO LOGEADO', this.user.id);
+    console.log('USUARIO LOGEADO', this.user);
 
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
@@ -80,9 +87,15 @@ export class AddAppointmentsComponent {
       console.log('Las carreras son: ', this.degreePrograms);
     });
 
-    if (!this.IS_DOCTOR) {
-      this.setPatientData(this.user.id);
-    }
+    // Obtener patient_id si existe
+    this.route.queryParams.subscribe((params) => {
+      if (params['patient_carnet']) {
+        this.patient_id_to_seacrh = params['patient_carnet'];
+        this.setPatientData(this.patient_id_to_seacrh);
+      } else if (!this.IS_DOCTOR) {
+        this.setPatientData(this.user.carnet);
+      }
+    });
   }
 
   setCurrentDateTime(): void {
@@ -98,16 +111,16 @@ export class AddAppointmentsComponent {
     this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
   }
 
-  setPatientData(patient_id: string): void {
-    if (!patient_id) {
+  setPatientData(patient_carnet: string): void {
+    if (!patient_carnet) {
       this.text_validation = 'Ingrese un carnet del estudiante';
       return;
     }
 
-    this.patient_id_to_seacrh = patient_id;
-    console.log('patient_id', patient_id);
+    this.patient_id_to_seacrh = patient_carnet;
+    console.log('patient_carnet', patient_carnet);
 
-    this.appointmentService.listSubjects(patient_id).subscribe(
+    this.appointmentService.listSubjects(patient_carnet).subscribe(
       (resp: any) => {
         // Limpiar datos antes de cargar nuevos
         this.subjects = [];
@@ -127,7 +140,6 @@ export class AddAppointmentsComponent {
 
         if (!resp?.subjects || resp.subjects.length === 0) {
           this.text_validation = 'El usuario no tiene materias registradas';
-          return;
         }
         // Cargar nuevas materias
 
@@ -142,9 +154,15 @@ export class AddAppointmentsComponent {
         this.modality = resp.subjects[0]?.modality_id || null;
 
         // Datos del estudiante
-        this.patient_id_to_insert = patient_id;
+        this.patient_id_to_insert = resp.user.id;
         this.name = resp.user.name;
         this.surname = resp.user.surname;
+        this.carnet = resp.user.carnet;
+        this.mobile = resp.user.mobile;
+        this.email = resp.user.email;
+        this.direction = resp.user.address;
+
+        console.log('a actualizar es: ', this.patient_id_to_insert);
       },
       (error) => {
         this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';

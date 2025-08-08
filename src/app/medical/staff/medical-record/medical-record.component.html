@@ -1,0 +1,265 @@
+<div class="page-wrapper">
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Personal</a></li>
+            <li class="breadcrumb-item"><i class="feather icon-chevron-right"></i></li>
+            <li class="breadcrumb-item active">Expediente médico</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- /Page Header -->
+    <div class="row">
+      <div class="col-sm-12">
+        <div class="card">
+          <div class="card-body" *ngIf="staff_selected">
+            <div class="row">
+              <div class="col-12">
+                <div class="form-heading">
+                  <h4>Expediente médico: #{{ staff_selected.id }}</h4>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-4">
+                <div class="form-group local-forms">
+                  <label>
+                    Nombres
+                    <span class="login-danger">*</span>
+                  </label>
+                  <input class="form-control" [(ngModel)]="name" name="name" type="text" readonly />
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-4">
+                <div class="form-group local-forms">
+                  <label>
+                    Apellidos
+                    <span class="login-danger">*</span>
+                  </label>
+                  <input
+                    class="form-control"
+                    [(ngModel)]="surname"
+                    name="surname"
+                    type="text"
+                    readonly
+                  />
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-4">
+                <div class="form-group local-forms">
+                  <label>
+                    Teléfono
+                    <span class="login-danger">*</span>
+                  </label>
+                  <input
+                    class="form-control"
+                    [(ngModel)]="mobile"
+                    name="mobile"
+                    type="text"
+                    readonly
+                  />
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-6">
+                <div class="form-group local-forms">
+                  <label>
+                    Correo
+                    <span class="login-danger">*</span>
+                  </label>
+                  <input
+                    class="form-control"
+                    [(ngModel)]="email"
+                    name="email"
+                    type="email"
+                    readonly
+                  />
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-6">
+                <div class="form-group local-forms">
+                  <label>
+                    Fecha de nacimiento
+                    <span class="login-danger">*</span>
+                  </label>
+                  <input
+                    class="form-control datetimepicker"
+                    [(ngModel)]="birth_date"
+                    name="birth_date"
+                    type="text"
+                    matInput
+                    [matDatepicker]="picker"
+                    readonly
+                  />
+                  <mat-datepicker #picker></mat-datepicker>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-6">
+                <div class="form-group select-gender">
+                  <label class="gen-label">
+                    Género
+                    <span class="login-danger">*</span>
+                  </label>
+                  <div class="form-check-inline">
+                    <label class="form-check-label">
+                      <input
+                        type="radio"
+                        name="gender"
+                        [value]="1"
+                        [(ngModel)]="gender"
+                        class="form-check-input"
+                      />
+                      Masculino
+                    </label>
+                  </div>
+                  <div class="form-check-inline">
+                    <label class="form-check-label">
+                      <input
+                        type="radio"
+                        name="gender"
+                        [value]="2"
+                        [(ngModel)]="gender"
+                        class="form-check-input"
+                      />
+                      Femenino
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-md-6 col-xl-4">
+                <div class="form-group local-forms">
+                  <label>
+                    Roles
+                    <span class="login-danger">*</span>
+                  </label>
+                  <mat-select
+                    [(ngModel)]="selectedValue"
+                    [ngModelOptions]="{ standalone: true }"
+                    class="form-control select"
+                    placeholder="Seleccionar rol"
+                  >
+                    <mat-option *ngFor="let data of roles" [value]="data.id">
+                      {{ data.name }}
+                    </mat-option>
+                  </mat-select>
+                </div>
+              </div>
+              <div class="col-12 col-sm-12">
+                <div class="form-group local-forms">
+                  <label>
+                    Dirección
+                    <span class="login-danger">*</span>
+                  </label>
+                  <textarea
+                    class="form-control"
+                    [(ngModel)]="address"
+                    name="address"
+                    rows="3"
+                    cols="30"
+                    readonly
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Citas de estudiante-->
+            <div class="form-heading">
+              <h4>Citas</h4>
+
+              <div class="row align-items-center">
+                <div class="col-12">
+                  <div class="doctor-submit text-end">
+                    <button
+                      type="button"
+                      (click)="goToAddAppointment(patient_carnet)"
+                      class="btn btn-primary submit-form me-2"
+                    >
+                      Agregar cita
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <table
+                *ngIf="appointmentList.length > 0; else noAppointments"
+                matSort
+                (matSortChange)="sortData($event)"
+                class="table border-0 custom-table comman-table datatable mb-0"
+              >
+                <thead>
+                  <tr>
+                    <th mat-sort-header="id_number">#</th>
+                    <th mat-sort-header="doctor_name">Profesional encargado</th>
+                    <th mat-sort-header="mobile">Especialidad</th>
+                    <th mat-sort-header="mobile">Fecha de cita</th>
+                    <th mat-sort-header="birth_date">Última modificación</th>
+                    <th mat-sort-header="n_document">Estado</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let appointment of appointmentList; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ appointment.doctor.full_name }}</td>
+                    <td>{{ appointment.specialitie.name }}</td>
+                    <td>{{ appointment.date_appointment }}</td>
+                    <td>{{ appointment.updated_at }}</td>
+                    <td>
+                      <button
+                        [ngClass]="{
+                          'status-pink': appointment.status === 1,
+                          'status-green': appointment.status === 2
+                        }"
+                        class="custom-badge"
+                      >
+                        {{ appointment.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
+                      </button>
+                    </td>
+                    <td class="text-end">
+                      <div class="dropdown dropdown-action" *ngIf="appointment.id > 0">
+                        <a
+                          href="javascript:void(0);"
+                          class="action-icon dropdown-toggle"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false"
+                        >
+                          <i class="fa fa-ellipsis-v"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end">
+                          <a
+                            class="dropdown-item"
+                            *ngIf="isPermision('edit_appointment')"
+                            [routerLink]="['/appointment-m/list/edit/', appointment.id]"
+                          >
+                            <i class="fa-solid fa-pen-to-square m-r-5"></i>
+                            Editar
+                          </a>
+
+                          <a
+                            class="dropdown-item"
+                            *ngIf="isPermision('attention_appointment')"
+                            [routerLink]="['/appointment-m/list/atencion-medica/', appointment.id]"
+                          >
+                            <i class="fa fa-stethoscope m-r-5"></i>
+                            Detalles de atención
+                          </a>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <ng-template #noAppointments>
+                <div class="alert alert-warning mt-3" role="alert">
+                  El paciente no tiene citas registradas.
+                </div>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

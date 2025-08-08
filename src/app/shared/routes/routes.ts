@@ -145,6 +145,9 @@ export class routes {
   public static get addDoctor(): string {
     return this.baseUrl + '/doctors/register';
   }
+  public static get editAttentionHours(): string {
+    return this.baseUrl + '/doctors/edit/medical-attention-hours';
+  }
   public static get doctorProfile(): string {
     return this.baseUrl + '/doctor/doctor-profile';
   }
@@ -339,6 +342,9 @@ export class routes {
   }
   public static get staffAttendance(): string {
     return this.baseUrl + '/staff/staff-attendance';
+  }
+  public static get staffMedicalRecord(): string {
+    return this.baseUrl + '/list-staff/medical-record/:id';
   }
   public static get staffHoliday(): string {
     return this.baseUrl + '/staff/staff-holiday';

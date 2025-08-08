@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
 import { ActivatedRoute } from '@angular/router';
+import { NotificationService } from 'src/app/notification/notification.service';
 
 @Component({
   selector: 'app-doctor-m-profile',
@@ -27,9 +28,12 @@ export class DoctorMProfileComponent {
   doctor_selected: any;
   appointment_pendings: any = [];
   appointments: any = [];
-  public text_success: string = '';
   public text_validation: string = '';
-  constructor(public doctorService: DoctorService, public activedRoute: ActivatedRoute) {}
+  constructor(
+    public doctorService: DoctorService,
+    public activedRoute: ActivatedRoute,
+    public notificationService: NotificationService
+  ) {}
 
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -61,7 +65,6 @@ export class DoctorMProfileComponent {
 
   update() {
     this.text_validation = '';
-    this.text_success = '';
     if (!this.name || !this.email || !this.surname) {
       this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
       return;
@@ -88,7 +91,7 @@ export class DoctorMProfileComponent {
       if (resp.message == 403) {
         this.text_validation = resp.message_text;
       } else {
-        this.text_success = 'El usuario ha sido editado correctamente';
+        this.notificationService.showSuccess('El usuario ha sido editado correctamente');
       }
     });
   }

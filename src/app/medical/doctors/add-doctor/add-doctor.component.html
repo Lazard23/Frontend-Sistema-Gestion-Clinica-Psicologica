@@ -17,49 +17,130 @@
       <div class="col-sm-12">
         <div class="card">
           <div class="card-body">
-            <form>
+            <form #doctorForm="ngForm" (ngSubmit)="save()" novalidate>
               <div class="row">
                 <div class="col-12">
                   <div class="form-heading">
                     <h4>Agregar doctor</h4>
                   </div>
                 </div>
+
+                <!-- Nombres -->
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
                       Nombres
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="name" name="name" type="text" />
+                    <input
+                      class="form-control"
+                      name="name"
+                      [(ngModel)]="name"
+                      required
+                      minlength="2"
+                      #nameModel="ngModel"
+                    />
+                    <div
+                      *ngIf="nameModel.invalid && nameModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="nameModel.errors?.['required']">El nombre es obligatorio.</div>
+                      <div *ngIf="nameModel.errors?.['minlength']">
+                        El nombre debe tener al menos 2 caracteres.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Apellidos -->
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
                       Apellidos
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="surname" name="surname" type="text" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="surname"
+                      name="surname"
+                      type="text"
+                      required
+                      minlength="2"
+                      #surnameModel="ngModel"
+                    />
+                    <div
+                      *ngIf="surnameModel.invalid && surnameModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="surnameModel.errors?.['required']">
+                        Los apellidos son obligatorios.
+                      </div>
+                      <div *ngIf="surnameModel.errors?.['minlength']">
+                        Los apellidos deben tener al menos 2 caracteres.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Teléfono -->
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
                       Teléfono
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="mobile" name="mobile" type="text" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="mobile"
+                      name="mobile"
+                      type="text"
+                      required
+                      pattern="[0-9]{8,15}"
+                      #mobileModel="ngModel"
+                    />
+                    <div
+                      *ngIf="mobileModel.invalid && mobileModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="mobileModel.errors?.['required']">
+                        El teléfono es obligatorio.
+                      </div>
+                      <div *ngIf="mobileModel.errors?.['pattern']">
+                        El teléfono debe contener solo números (8-15 dígitos).
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Correo -->
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
                       Correo
                       <span class="login-danger">*</span>
                     </label>
-                    <input class="form-control" [(ngModel)]="email" name="email" type="email" />
+                    <input
+                      class="form-control"
+                      [(ngModel)]="email"
+                      name="email"
+                      type="email"
+                      required
+                      email
+                      #emailModel="ngModel"
+                    />
+                    <div
+                      *ngIf="emailModel.invalid && emailModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="emailModel.errors?.['required']">El correo es obligatorio.</div>
+                      <div *ngIf="emailModel.errors?.['email']">
+                        Ingrese un correo electrónico válido.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Contraseña -->
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
@@ -71,9 +152,25 @@
                       [(ngModel)]="password"
                       name="password"
                       type="password"
+                      required
+                      minlength="6"
+                      #passwordModel="ngModel"
                     />
+                    <div
+                      *ngIf="passwordModel.invalid && passwordModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="passwordModel.errors?.['required']">
+                        La contraseña es obligatoria.
+                      </div>
+                      <div *ngIf="passwordModel.errors?.['minlength']">
+                        La contraseña debe tener al menos 6 caracteres.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Confirmar contraseña -->
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
@@ -85,9 +182,31 @@
                       [(ngModel)]="password_confirmation"
                       name="password_confirmation"
                       type="password"
+                      required
+                      #passwordConfirmModel="ngModel"
                     />
+                    <div
+                      *ngIf="passwordConfirmModel.invalid && passwordConfirmModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="passwordConfirmModel.errors?.['required']">
+                        La confirmación de contraseña es obligatoria.
+                      </div>
+                    </div>
+                    <div
+                      *ngIf="
+                        passwordConfirmModel.valid &&
+                        passwordConfirmModel.touched &&
+                        password !== password_confirmation
+                      "
+                      class="invalid-feedback d-block"
+                    >
+                      Las contraseñas no coinciden.
+                    </div>
                   </div>
                 </div>
+
+                <!-- Fecha de nacimiento -->
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
@@ -101,11 +220,23 @@
                       type="text"
                       matInput
                       [matDatepicker]="picker"
+                      required
+                      #birthDateModel="ngModel"
                     />
                     <mat-datepicker #picker></mat-datepicker>
                     <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <div
+                      *ngIf="birthDateModel.invalid && birthDateModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="birthDateModel.errors?.['required']">
+                        La fecha de nacimiento es obligatoria.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Género -->
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group select-gender">
                     <label class="gen-label">
@@ -117,9 +248,11 @@
                         <input
                           type="radio"
                           name="gender"
-                          value="1"
+                          [value]="1"
                           [(ngModel)]="gender"
                           class="form-check-input"
+                          required
+                          #genderModel="ngModel"
                         />
                         Masculino
                       </label>
@@ -129,15 +262,26 @@
                         <input
                           type="radio"
                           name="gender"
-                          value="2"
+                          [value]="2"
                           [(ngModel)]="gender"
                           class="form-check-input"
+                          required
                         />
                         Femenino
                       </label>
                     </div>
+                    <div
+                      *ngIf="genderModel.invalid && genderModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="genderModel.errors?.['required']">
+                        Debe seleccionar un género.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Roles -->
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
@@ -146,16 +290,26 @@
                     </label>
                     <mat-select
                       [(ngModel)]="selectedValue"
-                      [ngModelOptions]="{ standalone: true }"
+                      name="selectedValue"
                       class="form-control select"
                       placeholder="Seleccionar rol"
+                      required
+                      #roleModel="ngModel"
                     >
                       <mat-option *ngFor="let data of roles" [value]="data.id">
                         {{ data.name }}
                       </mat-option>
                     </mat-select>
+                    <div
+                      *ngIf="roleModel.invalid && roleModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="roleModel.errors?.['required']">Debe seleccionar un rol.</div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Especialidades -->
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>
@@ -164,16 +318,28 @@
                     </label>
                     <mat-select
                       [(ngModel)]="specialitie_id"
-                      [ngModelOptions]="{ standalone: true }"
+                      name="specialitie_id"
                       class="form-control select"
                       placeholder="Seleccionar especialidad"
+                      required
+                      #specialityModel="ngModel"
                     >
                       <mat-option *ngFor="let data of specialities" [value]="data.id">
                         {{ data.name }}
                       </mat-option>
                     </mat-select>
+                    <div
+                      *ngIf="specialityModel.invalid && specialityModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="specialityModel.errors?.['required']">
+                        Debe seleccionar una especialidad.
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Dirección -->
                 <div class="col-12 col-sm-12">
                   <div class="form-group local-forms">
                     <label>
@@ -186,88 +352,90 @@
                       name="address"
                       rows="3"
                       cols="30"
+                      required
+                      minlength="10"
+                      #addressModel="ngModel"
                     ></textarea>
-                  </div>
-                </div>
-                <!-- <div class="col-12 col-md-6 col-xl-6">
-                                    <div class="form-group select-gender">
-                                        <label class="gen-label">Status <span class="login-danger">*</span></label>
-                                        <div class="form-check-inline">
-                                            <label class="form-check-label">
-                                                <input type="radio" name="gender" class="form-check-input">Active
-                                            </label>
-                                        </div>
-                                        <div class="form-check-inline">
-                                            <label class="form-check-label">
-                                                <input type="radio" name="gender" class="form-check-input">In Active
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div> -->
-                <div class="col-12">
-                  <div class="form-group row my-4" *ngIf="text_success">
-                    <div class="col-md-8">
-                      <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <strong>Exito!</strong>
-                        {{ text_success }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          data-bs-dismiss="alert"
-                          aria-label="Close"
-                        >
-                          <span aria-hidden="true"></span>
-                        </button>
+                    <div
+                      *ngIf="addressModel.invalid && addressModel.touched"
+                      class="invalid-feedback d-block"
+                    >
+                      <div *ngIf="addressModel.errors?.['required']">
+                        La dirección es obligatoria.
                       </div>
-                    </div>
-                  </div>
-
-                  <div class="form-group row my-4" *ngIf="text_validation">
-                    <div class="col-md-8">
-                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <strong>!</strong>
-                        {{ text_validation }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          data-bs-dismiss="alert"
-                          aria-label="Close"
-                        >
-                          <span aria-hidden="true"></span>
-                        </button>
+                      <div *ngIf="addressModel.errors?.['minlength']">
+                        La dirección debe tener al menos 10 caracteres.
                       </div>
                     </div>
                   </div>
                 </div>
 
+                <!-- Datos de sala de atención -->
                 <div class="card-box">
                   <h4 class="card-title">Datos de sala de atención</h4>
-                  <form action="#">
-                    <!-- Campos -->
-                    <div class="form-group row">
-                      <label class="col-form-label col-md-2">Nombre</label>
-                      <div class="col-md-10">
-                        <input
-                          type="text"
-                          name="room_name"
-                          [(ngModel)]="room_name"
-                          class="form-control"
-                        />
+
+                  <!-- Nombre de sala -->
+                  <div class="form-group row">
+                    <label class="col-form-label col-md-2">
+                      Nombre de sala
+                      <span class="login-danger">*</span>
+                    </label>
+                    <div class="col-md-10">
+                      <input
+                        type="text"
+                        name="room_name"
+                        [(ngModel)]="room_name"
+                        class="form-control"
+                        required
+                        minlength="3"
+                        #roomNameModel="ngModel"
+                      />
+                      <div
+                        *ngIf="roomNameModel.invalid && roomNameModel.touched"
+                        class="invalid-feedback d-block"
+                      >
+                        <div *ngIf="roomNameModel.errors?.['required']">
+                          El nombre de la sala es obligatorio.
+                        </div>
+                        <div *ngIf="roomNameModel.errors?.['minlength']">
+                          El nombre de la sala debe tener al menos 3 caracteres.
+                        </div>
                       </div>
                     </div>
-                    <div class="form-group row">
-                      <label class="col-form-label col-md-2">Link de acceso</label>
-                      <div class="col-md-10">
-                        <input
-                          type="text"
-                          name="room_link"
-                          [(ngModel)]="room_link"
-                          class="form-control"
-                        />
+                  </div>
+
+                  <!-- Link de acceso -->
+                  <div class="form-group row">
+                    <label class="col-form-label col-md-2">
+                      Link de acceso
+                      <span class="login-danger">*</span>
+                    </label>
+                    <div class="col-md-10">
+                      <input
+                        type="url"
+                        name="room_link"
+                        [(ngModel)]="room_link"
+                        class="form-control"
+                        required
+                        pattern="https?://.+"
+                        #roomLinkModel="ngModel"
+                      />
+                      <div
+                        *ngIf="roomLinkModel.invalid && roomLinkModel.touched"
+                        class="invalid-feedback d-block"
+                      >
+                        <div *ngIf="roomLinkModel.errors?.['required']">
+                          El link de acceso es obligatorio.
+                        </div>
+                        <div *ngIf="roomLinkModel.errors?.['pattern']">
+                          Ingrese una URL válida (debe comenzar con http:// o https://).
+                        </div>
                       </div>
                     </div>
-                  </form>
+                  </div>
                 </div>
+
+                <!-- Disponibilidad de horario -->
                 <div class="col-12">
                   <div class="card-box">
                     <div class="card-block">
@@ -280,12 +448,6 @@
                               <ng-container *ngFor="let day of days_week">
                                 <th [class]="day.class">
                                   {{ day.day }}
-
-                                  <!-- <div class="checkbox">
-                                                                        <label>
-                                                                            <input type="checkbox" name="checkbox" (change)="addHourDay($event,day)" > {{ day.day }}
-                                                                        </label>
-                                                                    </div> -->
                                 </th>
                               </ng-container>
                             </tr>
@@ -307,18 +469,6 @@
                                 </td>
                                 <ng-container *ngFor="let day of days_week">
                                   <td>
-                                    <div class="checkbox">
-                                      <label>
-                                        <input
-                                          type="checkbox"
-                                          name="checkbox"
-                                          [checked]="isCheckHourAll(hours_day, day)"
-                                          (click)="addHourAll(hours_day, day)"
-                                        />
-                                        {{ hours_day.format_hour }} : TODOS
-                                      </label>
-                                    </div>
-
                                     <br />
                                     <ng-container *ngFor="let item of hours_day.items">
                                       <div class="checkbox">
@@ -340,14 +490,21 @@
                           </tbody>
                         </table>
                       </div>
+                      <!-- Mensaje de error para horarios -->
+                      <div
+                        *ngIf="doctorForm.submitted && hours_selecteds.length === 0"
+                        class="invalid-feedback d-block mt-2"
+                      >
+                        Debe seleccionar al menos un horario.
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                <!-- Botón de guardar -->
                 <div class="col-12">
                   <div class="doctor-submit text-end">
-                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
-                      Guardar
-                    </button>
+                    <button type="submit" class="btn btn-primary submit-form me-2">Guardar</button>
                   </div>
                 </div>
               </div>

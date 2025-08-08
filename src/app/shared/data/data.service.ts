@@ -219,14 +219,14 @@ export class DataService {
               base: routes.doctorDashboard,
               permision: 'doctor_dashboard',
               show_nav: true
-            }
-            // {
-            //   menuValue: 'Patient Dashboard',
-            //   route: routes.patientDashboard,
-            //   base: routes.patientDashboard,
-            //   permision: '',
-            //   show_nav: true,
-            // },
+            },
+            {
+              menuValue: 'Patient Dashboard',
+              route: routes.patientDashboard,
+              base: routes.patientDashboard,
+              permision: 'patient_dashboard',
+              show_nav: true,
+            },
           ]
         },
         {
@@ -268,39 +268,47 @@ export class DataService {
             }
           ]
         },
+
         {
-          menuValue: 'Personal médico',
+          menuValue: 'Pacientes',
           hasSubRoute: true,
           showSubRoute: false,
           base: 'staffs',
           img: 'assets/img/icons/menu-icon-08.svg',
           subMenus: [
             {
-              menuValue: 'Lista de personal',
+              menuValue: 'Lista de pacientes',
               route: routes.staffList,
               base: routes.staffList,
               permision: 'list_staff',
               show_nav: true
             },
             {
-              menuValue: 'Agregar personal',
+              menuValue: 'Agregar paciente',
               route: routes.addStaff,
               base: routes.addStaff,
               permision: 'register_staff',
               show_nav: true
             },
             {
-              menuValue: 'Editar personal',
+              menuValue: 'Editar paciente',
               route: '',
               base: '',
               permision: 'edit_staff',
               show_nav: false
             },
             {
-              menuValue: 'Delete Staff',
+              menuValue: 'Eliminar paciente',
               route: '',
               base: '',
               permision: 'delete_staff',
+              show_nav: false
+            },
+            {
+              menuValue: 'Historial médico',
+              route: routes.staffMedicalRecord,
+              base: routes.staffMedicalRecord,
+              permision: 'medical_record',
               show_nav: false
             }
             // {
@@ -391,6 +399,7 @@ export class DataService {
             }
           ]
         },
+        /*
         {
           menuValue: 'Pacientes',
           hasSubRoute: true,
@@ -434,7 +443,7 @@ export class DataService {
               show_nav: false
             }
           ]
-        },
+        },*/
         {
           menuValue: 'Citas',
           hasSubRoute: true,
@@ -558,6 +567,17 @@ export class DataService {
           img: 'assets/img/icons/menu-icon-16.svg',
           base: 'settings',
           permision: 'settings',
+          show_nav: true,
+          subMenus: []
+        },
+        {
+          menuValue: 'Horarios',
+          route: routes.editAttentionHours,
+          hasSubRoute: false,
+          showSubRoute: false,
+          img: 'assets/img/icons/clock.svg', // o calendar.svg
+          base: 'settings',
+          permision: 'medical_attention_hours',
           show_nav: true,
           subMenus: []
         },

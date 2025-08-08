@@ -8,7 +8,7 @@
                     <ul class="breadcrumb">
                         <li class="breadcrumb-item"><a [routerLink]="routes.adminDashboard">Dashboard </a></li>
                         <li class="breadcrumb-item"><i class="feather icon-chevron-right"></i></li>
-                        <li class="breadcrumb-item active">Psicólogo Dashboard</li>
+                        <li class="breadcrumb-item active">Mi Dashboard</li>
                     </ul>
                 </div>
             </div>
@@ -21,7 +21,7 @@
                     <div class="morning-user">
                         <!--<h2>Bienvenido, <span>{{ user.name + ' ' + user.surname }}</span></h2>-->
                         <h2>Bienvenido, <span>{{user.surname }}</span></h2>
-                        <p>¡Que tengas un buen día en el trabajo!</p>
+                        <p>¡Que tengas un buen día!</p>
                     </div>
                 </div>
             </div>
@@ -31,167 +31,288 @@
 
 
   <!-- Stack the columns on mobile by making one full-width and the other half-width -->
-<!-- INICIO: Totales por escuela en 2 filas mejoradas y responsive -->
-<div class="row g-3 align-items-stretch">
-    <div class="col-12 col-md-8 d-flex">
-        <div class="row g-3 flex-grow-1 w-100">
-            <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-                <ng-container *ngFor="let box of [
-                    { icon: 'ing-civil.svg', label: 'Ingeniería Civil' },
-                    { icon: 'ing-electricity.svg', label: 'Ingeniería Eléctrica' },
-                    { icon: 'ing-industrial.svg', label: 'Ingeniería Industrial' },
-                    { icon: 'arquitectura.svg', label: 'Arquitectura' },
-                    { icon: 'ing-informatica.svg', label: 'Sistemas Informáticos' },
-                    { icon: 'ing-quimica.svg', label: 'Química y Alimentos' },
-                    { icon: 'ing-mecanica.svg', label: 'Ingeniería Mecánica' },
-                    { icon: 'total.svg', label: 'TOTAL' }
-                ]; let i = index">
-                    <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
-                        <div class="dash-widget small-card w-100 h-100">
-                            <div class="d-flex align-items-center mb-2">
-                                <div class="dash-boxs comman-flex-center me-2">
-                                    <img [src]="'assets/img/icons/' + box.icon" alt="">
+    <!-- INICIO: Totales por escuela en 2 filas mejoradas y responsive -->
+    <div class="row g-3 align-items-stretch">
+        <div class="col-12 col-md-8 d-flex">
+            <div class="row g-3 flex-grow-1 w-100">
+                <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
+                    <ng-container *ngFor="let box of [
+                        { icon: 'ing-civil.svg', label: 'Ingeniería Civil' },
+                        { icon: 'ing-electricity.svg', label: 'Ingeniería Eléctrica' },
+                        { icon: 'ing-industrial.svg', label: 'Ingeniería Industrial' },
+                        { icon: 'arquitectura.svg', label: 'Arquitectura' },
+                        { icon: 'ing-informatica.svg', label: 'Sistemas Informáticos' },
+                        { icon: 'ing-quimica.svg', label: 'Química y Alimentos' },
+                        { icon: 'ing-mecanica.svg', label: 'Ingeniería Mecánica' },
+                        { icon: 'total.svg', label: 'TOTAL' }
+                    ]; let i = index">
+                        <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
+                            <div class="dash-widget small-card w-100 h-100">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="dash-boxs comman-flex-center me-2">
+                                        <img [src]="'assets/img/icons/' + box.icon" alt="">
+                                    </div>
+                                    <h4 class="mb-0">{{ box.label }}</h4>
                                 </div>
-                                <h4 class="mb-0">{{ box.label }}</h4>
-                            </div>
-                            <div class="dash-content dash-count text-center">
                                 <div class="dash-content dash-count text-center">
-                                    <h2 *ngIf="box.label === 'TOTAL'">
-                                        <span class="counter-up">{{ num_appointments_current }}</span>
-                                    </h2>
+                                    <div class="dash-content dash-count text-center">
+                                        <h2>
+                                            <span class="counter-up">
+                                            {{ box.label === 'TOTAL' ? num_appointments_current : (facultyCountsMap[box.label] || 0) }}
+                                            </span>
+                                        </h2>
+                                    </div>
                                 </div>
-                                <!--<div class="dash-content dash-count text-center">
-                                    <h2 *ngIf="box.label === 'Ingeniería Mecánica'">
-                                        <span class="counter-up">{{ num_appointments_current }}</span>
-                                    </h2>
-                                </div>-->
+                                <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 60px;"></div>
                             </div>
-                            <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 60px;"></div>
+                        </div>
+                    </ng-container>
+                </ng-container>
+            </div>
+        </div>
+        <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
+            <div class="col-12 col-md-4 d-flex align-items-stretch">
+                <div class="card h-100 w-100">
+                    <div class="card-body d-flex align-items-center justify-content-center h-100">
+                        <div class="chart-title w-100">
+                            <div style="text-align:center">
+                                <apx-chart
+                                    [series]="chartOptionsBarSimple.series"
+                                    [chart]="chartOptionsBarSimple.chart"
+                                    [xaxis]="chartOptionsBarSimple.xaxis"
+                                    [title]="chartOptionsBarSimple.title!">
+                                </apx-chart>
+                            </div>
                         </div>
                     </div>
-                </ng-container>
-            </ng-container>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+    <!-- FIN: Totales por escuela -->
+
+    <!--Inicio de las graficas de total por sexo-->
+    <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
+        <div class="container-fluid py-4">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="card h-100 text-white">
+                        <div class="card-body">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-12 col-sm-4 mb-2 mb-sm-0">
+                                    <!-- contenido adicional o iconos -->
+                                    <div class="d-flex flex-column h-100 justify-content-between">
+                                        <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mb-2">
+                                            <span class="fw-bold text-white">{{ malePatientsCount }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mt-2">
+                                            <span class="fw-bold">{{ femalePatientsCount }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-8">
+                                    <apx-chart
+                                        [series]="chartOptionsBarHorizontal.series"
+                                        [chart]="chartOptionsBarHorizontal.chart"
+                                        [plotOptions]="chartOptionsBarHorizontal.plotOptions"
+                                        [xaxis]="chartOptionsBarHorizontal.xaxis"
+                                        [title]="chartOptionsBarHorizontal.title!"
+                                        [grid]="chartOptionsBarHorizontal.grid">
+                                    </apx-chart>
+                                    <!--[dataLabels]="chartOptionsBarHorizontal.dataLabels"-->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="card h-100 text-white">
+                        <div class="card-body">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-12 col-sm-4 mb-2 mb-sm-0">
+                                    <!-- contenido adicional o iconos -->
+                                    <div class="d-flex flex-column h-100 justify-content-between">
+                                        <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mb-2">
+                                            <span class="fw-bold text-white">{{ presencialCount }}</span>
+                                        </div>
+                                        <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mt-2">
+                                            <span class="fw-bold text-white">{{ onlineCount }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-8">
+                                    <apx-chart
+                                        [series]="chartOptionsBarHorizontalmodalidad.series"
+                                        [chart]="chartOptionsBarHorizontalmodalidad.chart"
+                                        [plotOptions]="chartOptionsBarHorizontalmodalidad.plotOptions"
+                                        [xaxis]="chartOptionsBarHorizontalmodalidad.xaxis"
+                                        [title]="chartOptionsBarHorizontalmodalidad.title!">
+                                    </apx-chart>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <!--FIN de las graficas de total por sexo-->
+    </ng-container>
+
+    <!--Inicia las gráficas por atención por mes-->
+    <div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
+        <div class="col-12">
+            <div class="card h-100 w-100">
+                <div class="card-body">
+                    <div id="patient-chart">  
+                        <apx-chart
+                            [series]="chartOptionsBarArea.series"
+                            [chart]="chartOptionsBarArea.chart"
+                            [xaxis]="chartOptionsBarArea.xaxis"
+                            [title]="chartOptionsBarArea.title!">
+                        </apx-chart>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-        <div class="col-12 col-md-4 d-flex align-items-stretch">
-            <div class="card h-100 w-100">
-                <div class="card-body d-flex align-items-center justify-content-center h-100">
-                    <div class="chart-title w-100">
-                        <div style="text-align:center">
+    <!--FIN de las gráficas por mes-->
+
+    <!--INICIO de las gráficas del estudiante-->
+    <div class="row" *ngIf="user.roles.includes('Estudiante') || user.permissions.includes('patient_dashboard')">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="chart-title patient-visit mb-0">
+                            </div>	
+                            <div id="paciente-chart" class="mt-4">
                             <apx-chart
-                                [series]="chartOptionsBarSimple.series"
-                                [chart]="chartOptionsBarSimple.chart"
-                                [xaxis]="chartOptionsBarSimple.xaxis"
-                                [title]="chartOptionsBarSimple.title!">
+                                [series]="chartOptionsBarAreaEstudiante.series"
+                                [chart]="chartOptionsBarAreaEstudiante.chart"
+                                [xaxis]="chartOptionsBarAreaEstudiante.xaxis"
+                                [title]="chartOptionsBarAreaEstudiante.title!"
+                                [dataLabels]="chartOptionsBarAreaEstudiante.dataLabels"
+                                [stroke]="chartOptionsBarAreaEstudiante.stroke"
+                                [fill]="chartOptionsBarAreaEstudiante.fill"
+                                [legend]="chartOptionsBarAreaEstudiante.legend">
                             </apx-chart>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </ng-container>
-</div>
-<!-- FIN: Totales por escuela -->
+    </div>
+    <!--FIN de las gráficas del estudiante-->
 
-<!--Inicio de las graficas de total por sexo-->
-<ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-    <div class="container-fluid py-4">
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <div class="card h-100 text-white">
-                    <div class="card-body">
-                        <div class="row g-2 align-items-center">
-                            <div class="col-12 col-sm-4 mb-2 mb-sm-0">
-                                <!-- contenido adicional o iconos -->
-                                <div class="d-flex flex-column h-100 justify-content-between">
-                                    <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mb-2">
-                                        <span class="fw-bold text-white">{{ malePatientsCount }}</span>
-                                    </div>
-                                    <div class="d-flex justify-content-center align-items-center bg-success rounded p-3 mt-2">
-                                        <span class="fw-bold">{{ femalePatientsCount }}</span>
-                                    </div>
+    <!-- INICIO de las gráficas del psicólogo 06.08.2025 -->
+    <div class="row" *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
+        <div class="col-12">
+            <div class="row g-3 flex-column">
+                <!-- Filtros avanzados -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Filtros avanzados</h5>
+                            <!-- Aquí irá la gráfica 1 totales de citas atendidas vs citas pendientes por mes-->
+                        </div>
+                    </div>
+                </div>
+                <!-- Citas atendidas vs citas pendientes -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Citas atendidas vs citas pendientes</h5>
+                            <apx-chart
+                                [series]="chartOptionsBarGrouped.series"
+                                [chart]="chartOptionsBarGrouped.chart"
+                                [xaxis]="chartOptionsBarGrouped.xaxis"
+                                [yaxis]="chartOptionsBarGrouped.yaxis"
+                                [plotOptions]="chartOptionsBarGrouped.plotOptions"
+                                [dataLabels]="chartOptionsBarGrouped.dataLabels"
+                                [stroke]="chartOptionsBarGrouped.stroke"
+                                [fill]="chartOptionsBarGrouped.fill"
+                                [tooltip]="chartOptionsBarGrouped.tooltip"
+                                [legend]="chartOptionsBarGrouped.legend"
+                            ></apx-chart>
+                        </div>
+                    </div>
+                </div>
+                <!-- Cantidad de alumnos por facultad -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Cantidad de alumnos por facultad</h5>
+                            <apx-chart
+                                [series]="chartOptionsBarFacultades.series!"
+                                [chart]="chartOptionsBarFacultades.chart!"
+                                [xaxis]="chartOptionsBarFacultades.xaxis!"
+                                [yaxis]="chartOptionsBarFacultades.yaxis!"
+                                [plotOptions]="chartOptionsBarFacultades.plotOptions!"
+                                [dataLabels]="chartOptionsBarFacultades.dataLabels!"
+                                [colors]="chartOptionsBarFacultades.colors!"
+                                [legend]="chartOptionsBarFacultades.legend!"
+                                [grid]="chartOptionsBarFacultades.grid!"
+                            ></apx-chart>
+                        </div>
+                    </div>
+                </div>
+                <!-- Cantidad de alumnos por género y modalidad -->
+                <div class="col-12">
+                    <div class="row g-3">
+                        <!-- Por género -->
+                        <div class="col-12 col-md-6">
+                            <div class="card w-100 h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Cantidad de alumnos por género</h5>
+                                    <apx-chart
+                                        style="display: flex; justify-content: center; align-items: center; height: 100%;"
+                                        [series]="chartOptionsPieGender.series!"
+                                        [chart]="chartOptionsPieGender.chart!"
+                                        [labels]="chartOptionsPieGender.labels"
+                                        [responsive]="chartOptionsPieGender.responsive!"
+                                    ></apx-chart>
                                 </div>
                             </div>
-                            <div class="col-12 col-sm-8">
-                                <apx-chart
-                                    [series]="chartOptionsBarHorizontal.series"
-                                    [chart]="chartOptionsBarHorizontal.chart"
-                                    [plotOptions]="chartOptionsBarHorizontal.plotOptions"
-                                    [xaxis]="chartOptionsBarHorizontal.xaxis"
-                                    [title]="chartOptionsBarHorizontal.title!"
-                                    [grid]="chartOptionsBarHorizontal.grid">
-                                </apx-chart>
-                                <!--[dataLabels]="chartOptionsBarHorizontal.dataLabels"-->
+                        </div>
+                        <!-- Por modalidad -->
+                        <div class="col-12 col-md-6">
+                            <div class="card w-100 h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-3">Cantidad de alumnos por modalidad</h5>
+                                    <apx-chart
+                                        style="display: flex; justify-content: center; align-items: center; height: 100%;"
+                                        [series]="chartOptionsPieModality.series!"
+                                        [chart]="chartOptionsPieModality.chart!"
+                                        [labels]="chartOptionsPieModality.labels!"
+                                        [colors]="chartOptionsPieModality.colors"
+                                        [responsive]="chartOptionsPieModality.responsive!"
+                                    ></apx-chart>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-12 col-md-6">
-                <div class="card h-100 text-white">
-                    <div class="card-body">
-                        <div class="row g-2 align-items-center">
-                            <div class="col-12 col-sm-4 mb-2 mb-sm-0">
-                                <!-- contenido adicional o iconos -->
-                                <div class="d-flex flex-column h-100 justify-content-between">
-                                    <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mb-2">
-                                        <span class="fw-bold">400</span>
-                                    </div>
-                                    <div class="d-flex justify-content-center align-items-center bg-warning rounded p-3 mt-2">
-                                        <span class="fw-bold">430</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12 col-sm-8"><!--FALTA SU GRÁFICA-->  
-                                <apx-chart
-                                    [series]="chartOptionsBarHorizontalmodalidad.series"
-                                    [chart]="chartOptionsBarHorizontalmodalidad.chart"
-                                    [plotOptions]="chartOptionsBarHorizontalmodalidad.plotOptions"
-                                    [xaxis]="chartOptionsBarHorizontalmodalidad.xaxis"
-                                    [title]="chartOptionsBarHorizontalmodalidad.title!">
-                                </apx-chart>
-                            </div>
+                <!-- Cantidad de alumnos por meses -->
+                <div class="col-12">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <apx-chart
+                                [series]="chartOptionsAreaMeses.series!"
+                                [chart]="chartOptionsAreaMeses.chart!"
+                                [xaxis]="chartOptionsAreaMeses.xaxis!"
+                                [stroke]="chartOptionsAreaMeses.stroke!"
+                                [dataLabels]="chartOptionsAreaMeses.dataLabels!"
+                                [yaxis]="chartOptionsAreaMeses.yaxis!"
+                                [labels]="chartOptionsAreaMeses.labels!"
+                                [legend]="chartOptionsAreaMeses.legend!"
+                                [title]="chartOptionsAreaMeses.title!"
+                                [subtitle]="chartOptionsAreaMeses.subtitle!"
+                            ></apx-chart>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-<!--FIN de las graficas de total por sexo-->
-</ng-container>
-
-<!--Inicia las gráficas por atención por mes-->
-<div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-    <div class="col-12">
-        <div class="card h-100 w-100">
-            <div class="card-body">
-                <div class="chart-title patient-visit">
-                    <div>
-                        <ul class="nav chat-user-total">
-                            <h4>Frecuencia de atención por mes</h4>
-                        </ul>
-                    </div>
-                    <div class="form-group mb-0">
-                        <mat-select [(ngModel)]="selectedValue" class="form-control select"  
-                        placeholder="MESES" (selectionChange)="selectedYear()">
-                            <mat-option *ngFor="let data of selecedList" [value]="data.value">
-                                {{data.value}}
-                            </mat-option>
-                        </mat-select>
-                    </div>
-                </div>	
-                <div id="patient-chart">  
-                    <apx-chart
-                        [series]="chartOptionsBarArea.series"
-                        [chart]="chartOptionsBarArea.chart"
-                        [xaxis]="chartOptionsBarArea.xaxis"
-                        [title]="chartOptionsBarArea.title!">
-                    </apx-chart>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-<!--FIN de las gráficas por mes-->
+    <!-- FIN de las gráficas del psicólogo -->
 </div>

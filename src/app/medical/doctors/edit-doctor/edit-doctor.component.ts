@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
 import { ActivatedRoute } from '@angular/router';
+import { NotificationService } from 'src/app/notification/notification.service';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-edit-doctor',
@@ -8,6 +10,8 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./edit-doctor.component.scss']
 })
 export class EditDoctorComponent {
+  @ViewChild('doctorForm') doctorForm!: NgForm;
+
   public selectedValue!: string;
   public name: string = '';
   public surname: string = '';
@@ -24,14 +28,8 @@ export class EditDoctorComponent {
 
   public roles: any = [];
 
-  public FILE_AVATAR: any;
-  public IMAGEN_PREVIZUALIZA: any = 'assets/img/user-06.jpg';
-
   public specialitie_id: any;
   public specialities: any = [];
-
-  public text_success: string = '';
-  public text_validation: string = '';
 
   public days_week = [
     {
@@ -59,7 +57,11 @@ export class EditDoctorComponent {
   public hours_selecteds: any = [];
   public doctor_id: any;
   public doctor_selected: any;
-  constructor(public doctorsService: DoctorService, public activedRoute: ActivatedRoute) {}
+  constructor(
+    public doctorsService: DoctorService,
+    public activedRoute: ActivatedRoute,
+    public notificationService: NotificationService
+  ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -75,7 +77,7 @@ export class EditDoctorComponent {
       this.hours_days = resp.hours_days;
 
       this.doctorsService.showDoctor(this.doctor_id).subscribe((resp: any) => {
-        console.log(resp);
+        console.log('DOCTOR', resp);
         this.doctor_selected = resp.doctor;
 
         this.selectedValue = this.doctor_selected.role.id;
@@ -89,30 +91,50 @@ export class EditDoctorComponent {
         this.education = this.doctor_selected.education;
         this.designation = this.doctor_selected.designation;
         this.address = this.doctor_selected.address;
-        this.IMAGEN_PREVIZUALIZA = this.doctor_selected.avatar;
         this.hours_selecteds = this.doctor_selected.schedule_selecteds;
       });
     });
   }
 
-  save() {
-    this.text_validation = '';
-    if (!this.name || !this.email || !this.surname) {
-      this.text_validation = 'LOS CAMPOS SON NECESARIOS (nombres, apellidos, correo, avatar)';
-      return;
+  markFormTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control.markAsTouched();
+    });
+  }
+  scrollToFirstInvalidControl() {
+    const invalidElements = Array.from(
+      document.querySelectorAll(
+        'input.ng-invalid, select.ng-invalid, textarea.ng-invalid, mat-select.ng-invalid'
+      )
+    ) as HTMLElement[];
+
+    const firstInvalidElement = invalidElements.find((el) => el.offsetParent !== null); // visible
+
+    if (firstInvalidElement) {
+      firstInvalidElement.focus();
+
+      // Para evitar que mat-select o componentes de Material fallen:
+      setTimeout(() => {
+        firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
     }
-    if (this.password) {
-      if (this.password != this.password_confirmation) {
-        this.text_validation = 'LAS CONTRASEÑA DEBEN SER IGUALES';
-        return;
-      }
+  }
+
+  save() {
+    // Verificar si las contraseñas coinciden
+    if (this.password !== this.password_confirmation) {
+      // Marcar ambos campos como touched para mostrar el error
+      this.doctorForm.controls['password'].markAsTouched();
+      this.doctorForm.controls['password_confirmation'].markAsTouched();
+      this.scrollToFirstInvalidControl();
+      return;
     }
 
-    if (this.hours_selecteds.length == 0) {
-      this.text_validation = 'NECESITAS SELECCIONAR UN HORARIO AL MENOS';
+    if (this.doctorForm.invalid || this.hours_selecteds.length === 0) {
+      this.markFormTouched(this.doctorForm);
+      this.scrollToFirstInvalidControl();
       return;
     }
-    console.log(this.selectedValue);
 
     let formData = new FormData();
     formData.append('name', this.name);
@@ -120,7 +142,7 @@ export class EditDoctorComponent {
     formData.append('email', this.email);
     formData.append('mobile', this.mobile);
     formData.append('birth_date', this.birth_date);
-    formData.append('gender', this.gender + '');
+    formData.append('gender', this.gender.toString());
 
     formData.append('role_id', this.selectedValue);
     formData.append('specialitie_id', this.specialitie_id);
@@ -137,11 +159,10 @@ export class EditDoctorComponent {
     if (this.password) {
       formData.append('password', this.password);
     }
-    if (this.FILE_AVATAR) {
-      formData.append('imagen', this.FILE_AVATAR);
-    }
 
     let HOUR_SCHEDULES: any = [];
+
+    formData.append('schedule_hours', JSON.stringify(HOUR_SCHEDULES));
 
     this.days_week.forEach((day: any) => {
       let DAYS_HOURS = this.hours_selecteds.filter(
@@ -158,24 +179,11 @@ export class EditDoctorComponent {
       console.log(resp);
 
       if (resp.message == 403) {
-        this.text_validation = resp.message_text;
+        this.notificationService.showError(resp.message_text);
       } else {
-        this.text_success = 'El usuario ha sido editado correctamente';
+        this.notificationService.showSuccess('El usuario ha sido editado correctamente');
       }
     });
-  }
-
-  loadFile($event: any) {
-    if ($event.target.files[0].type.indexOf('image') < 0) {
-      // alert("SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN");
-      this.text_validation = 'SOLAMENTE PUEDEN SER ARCHIVOS DE TIPO IMAGEN';
-      return;
-    }
-    this.text_validation = '';
-    this.FILE_AVATAR = $event.target.files[0];
-    let reader = new FileReader();
-    reader.readAsDataURL(this.FILE_AVATAR);
-    reader.onloadend = () => (this.IMAGEN_PREVIZUALIZA = reader.result);
   }
 
   addHourItem(hours_day: any, day: any, item: any) {
