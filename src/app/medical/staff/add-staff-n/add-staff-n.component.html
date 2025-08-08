@@ -148,6 +148,7 @@
                       [(ngModel)]="password"
                       name="password"
                       type="password"
+                      required
                       minlength="6"
                       #passwordModel="ngModel"
                     />
@@ -155,6 +156,9 @@
                       *ngIf="passwordModel.invalid && passwordModel.touched"
                       class="invalid-feedback d-block"
                     >
+                      <div *ngIf="passwordModel.errors?.['required']">
+                        La contraseña es obligatoria.
+                      </div>
                       <div *ngIf="passwordModel.errors?.['minlength']">
                         La contraseña debe tener al menos 6 caracteres.
                       </div>
@@ -174,12 +178,17 @@
                       [(ngModel)]="password_confirmation"
                       name="password_confirmation"
                       type="password"
+                      required
                       #passwordConfirmModel="ngModel"
                     />
                     <div
                       *ngIf="passwordConfirmModel.invalid && passwordConfirmModel.touched"
                       class="invalid-feedback d-block"
-                    ></div>
+                    >
+                      <div *ngIf="passwordConfirmModel.errors?.['required']">
+                        La confirmación de contraseña es obligatoria.
+                      </div>
+                    </div>
                     <div
                       *ngIf="
                         passwordConfirmModel.valid &&
