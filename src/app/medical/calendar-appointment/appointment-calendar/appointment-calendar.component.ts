@@ -88,9 +88,36 @@ export class AppointmentCalendarComponent {
       search_doctor: this.search_doctor,
       search_patient: this.search_patient
     };
+
     this.appointmentCalendarService.calendarAppointment(data).subscribe((resp: any) => {
-      console.log(resp);
-      this.options = { ...this.options, ...{ events: resp.appointments } };
+      const coloredEvents = resp.appointments.map((appointment: any) => {
+        let color = '';
+        switch (appointment.status) {
+          case 1: // Pendiente
+            color = '#f9d162'; // amarillo elegante
+            break;
+          case 2: // Atendido
+            color = '#6abf69'; // verde elegante
+            break;
+          case 0: // Cancelada
+            color = '#e74c3c'; // rojo elegante
+            break;
+          default:
+            color = '#bdc3c7'; // gris suave
+        }
+
+        return {
+          ...appointment,
+          backgroundColor: color,
+          borderColor: color,
+          textColor: '#fff' // blanco para que resalte
+        };
+      });
+
+      this.options = {
+        ...this.options,
+        events: coloredEvents
+      };
     });
   }
 

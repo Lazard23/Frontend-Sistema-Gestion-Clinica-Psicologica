@@ -224,7 +224,10 @@
                       </button>
                     </td>
                     <td class="text-end">
-                      <div class="dropdown dropdown-action" *ngIf="appointment.id > 0">
+                      <div
+                        class="dropdown dropdown-action"
+                        *ngIf="appointment.id > 0 && appointment.status !== 0"
+                      >
                         <a
                           href="javascript:void(0);"
                           class="action-icon dropdown-toggle"
@@ -236,7 +239,7 @@
                         <div class="dropdown-menu dropdown-menu-end">
                           <a
                             class="dropdown-item"
-                            *ngIf="isPermision('edit_appointment')"
+                            *ngIf="isPermision('edit_appointment') && appointment.status !== 2"
                             [routerLink]="['/appointment-m/list/edit/', appointment.id]"
                           >
                             <i class="fa-solid fa-pen-to-square m-r-5"></i>

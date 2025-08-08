@@ -170,7 +170,10 @@
 
                     <td>{{ data.created_at }}</td>
                     <td class="text-end">
-                      <div class="dropdown dropdown-action" *ngIf="data.id > 0">
+                      <div
+                        class="dropdown dropdown-action"
+                        *ngIf="data.id > 0 && data.status !== 0"
+                      >
                         <a
                           href="javascript:void(0);"
                           class="action-icon dropdown-toggle"
@@ -183,7 +186,7 @@
                           <!--  -->
                           <a
                             class="dropdown-item"
-                            *ngIf="isPermision('edit_appointment')"
+                            *ngIf="isPermision('edit_appointment') && data.status !== 2"
                             [routerLink]="['/appointment-m/list/edit/', data.id]"
                           >
                             <i class="fa-solid fa-pen-to-square m-r-5"></i>
