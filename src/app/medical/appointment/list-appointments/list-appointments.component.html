@@ -153,13 +153,21 @@
                       <button
                         [ngClass]="{
                           'status-pink': data.status === 1,
-                          'status-green': data.status === 2
+                          'status-green': data.status === 2,
+                          'status-red': data.status === 3
                         }"
                         class="custom-badge"
                       >
-                        {{ data.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
+                        {{
+                          data.status == 1
+                            ? 'PENDIENTE'
+                            : data.status == 2
+                            ? 'ATENDIDO'
+                            : 'CANCELADA'
+                        }}
                       </button>
                     </td>
+
                     <td>{{ data.created_at }}</td>
                     <td class="text-end">
                       <div class="dropdown dropdown-action" *ngIf="data.id > 0">
@@ -183,14 +191,14 @@
                           </a>
                           <a
                             class="dropdown-item"
-                            *ngIf="isPermision('delete_appointment')"
+                            *ngIf="isPermision('delete_appointment') && data.status == 1"
                             href="javascript:void(0);"
                             (click)="selectUser(data)"
                             data-bs-toggle="modal"
                             [attr.data-bs-target]="'#delete_staff-' + data.id"
                           >
                             <i class="fa fa-trash-alt m-r-5"></i>
-                            Eliminar
+                            Cancelar cita
                           </a>
 
                           <a
@@ -206,32 +214,66 @@
                     </td>
 
                     <div
-                      [attr.id]="'delete_staff-' + data.id"
-                      class="modal fade delete-modal"
+                      [attr.id]="'delete_staff-' + appointment_selected?.id"
+                      class="modal fade"
+                      tabindex="-1"
                       role="dialog"
+                      aria-labelledby="deleteModalLabel"
+                      aria-hidden="true"
                     >
                       <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                          <div class="modal-body text-center">
-                            <img src="assets/img/sent.png" alt="" width="50" height="46" />
-                            <h3 *ngIf="appointment_selected">
-                              ¿Seguro de eliminar esta cita?
-                              {{ appointment_selected.id }}?
-                            </h3>
-                            <div class="m-t-20">
-                              <a
-                                href="javascript:void(0);"
-                                class="btn btn-white me-1"
+                        <div class="modal-content border-0 shadow-lg rounded-3">
+                          <div class="modal-body text-center p-4">
+                            <img
+                              src="assets/img/sent.png"
+                              alt="Icono advertencia"
+                              class="mb-3"
+                              width="60"
+                              height="60"
+                            />
+                            <h4 class="fw-bold text-danger mb-3">Cancelar cita</h4>
+
+                            <p
+                              class="mb-3 text-muted"
+                              *ngIf="appointment_selected"
+                              style="word-wrap: break-word; white-space: normal"
+                            >
+                              ¿Estás seguro de que deseas
+                              <strong>cancelar</strong>
+                              la cita del
+                              <br />
+                              <span class="text-primary fw-bold fs-5">
+                                {{ appointment_selected.date_appointment_format }}
+                              </span>
+                              <br />
+                              en el horario
+                              <br />
+                              <span class="text-primary fw-bold fs-5">
+                                {{
+                                  appointment_selected.segment_hour.format_segment
+                                    .format_hour_start +
+                                    ' - ' +
+                                    appointment_selected.segment_hour.format_segment.format_hour_end
+                                }}
+                              </span>
+                              ?
+                            </p>
+
+                            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                              <button
+                                type="button"
+                                class="btn btn-light px-4 mb-2"
                                 data-bs-dismiss="modal"
                               >
-                                Close
-                              </a>
+                                No
+                              </button>
                               <button
-                                type="submit"
-                                class="btn btn-danger"
+                                type="button"
+                                class="btn btn-danger px-4 mb-2"
+                                data-bs-dismiss="modal"
                                 (click)="deleteAppointment()"
                               >
-                                Eliminar
+                                Sí, cancelar
                               </button>
                             </div>
                           </div>

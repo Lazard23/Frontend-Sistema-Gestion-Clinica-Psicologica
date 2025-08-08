@@ -123,22 +123,20 @@ export class ListAppointmentsComponent {
       .deleteAppointment(this.appointment_selected.id)
       .subscribe((resp: any) => {
         console.log(resp);
+
         let INDEX = this.appointmentList.findIndex(
           (item: any) => item.id == this.appointment_selected.id
         );
         if (INDEX != -1) {
-          this.appointmentList.splice(INDEX, 1);
-
-          $('#delete_patient').hide();
-          $('#delete_patient').removeClass('show');
-          $('.modal-backdrop').remove();
-          $('body').removeClass();
-          $('body').removeAttr('style');
-
-          this.appointment_selected = null;
+          // Solo actualizar el status y deleted_at
+          this.appointmentList[INDEX].status = resp.status;
+          this.appointmentList[INDEX].deleted_at = resp.deleted_at;
         }
+
+        this.appointment_selected = null;
       });
   }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public searchData() {
     // this.dataSource.filter = value.trim().toLowerCase();
