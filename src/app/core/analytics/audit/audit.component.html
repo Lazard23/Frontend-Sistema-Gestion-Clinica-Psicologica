@@ -1,0 +1,161 @@
+<div class="page-wrapper">
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Auditoría</a></li>
+            <li class="breadcrumb-item">
+              <i class="feather icon-chevron-right"></i>
+            </li>
+            <li class="breadcrumb-item active">Registros de eventos</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- /Page Header -->
+
+    <div class="row">
+      <div class="col-sm-12">
+        <div class="card card-table show-entire">
+          <div class="card-body">
+            <!-- Encabezado de tabla y buscador -->
+            <div class="page-table-header mb-2">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="doctor-table-blk">
+                    <h3>Auditoría</h3>
+                    <div class="doctor-search-blk">
+                      <div class="top-nav-search table-search-blk">
+                        <input
+                          class="form-control"
+                          placeholder="Search here"
+                          [(ngModel)]="searchDataValue"
+                          (ngModelChange)="searchData()"
+                        />
+                        <a class="btn"><img src="assets/img/icons/search-normal.svg" alt="" /></a>
+                      </div>
+
+                      <!-- Filtros de fecha: Desde - Hasta -->
+                      <!-- Fecha Desde -->
+                      <div class="form-group local-forms mb-0 ms-2 me-2">
+                        <label>
+                          Fecha Desde
+                          <span class="login-danger">*</span>
+                        </label>
+                        <input
+                          type="date"
+                          class="form-control datetimepicker"
+                          [(ngModel)]="startDate"
+                          (change)="filterByDate()"
+                          placeholder="Desde"
+                        />
+                      </div>
+
+                      <!-- Fecha Hasta -->
+                      <div class="form-group local-forms mb-0">
+                        <label>
+                          Fecha Hasta
+                          <span class="login-danger">*</span>
+                        </label>
+                        <input
+                          type="date"
+                          class="form-control datetimepicker"
+                          [(ngModel)]="endDate"
+                          (change)="filterByDate()"
+                          placeholder="Hasta"
+                        />
+                      </div>
+                      <div class="add-group">
+                        <!-- Botón de refrescar -->
+                        <a
+                          href="javascript:;"
+                          (click)="PageSize()"
+                          class="btn btn-primary audit-refresh ms-2 me-2"
+                        >
+                          <img src="assets/img/icons/re-fresh.svg" alt="Refrescar" />
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Botones de descarga -->
+                <div class="col-auto text-end ms-auto download-grp">
+                  <a href="javascript:;" class="me-2">
+                    <img src="assets/img/icons/pdf-icon-01.svg" alt="Exportar PDF 1" />
+                  </a>
+                  <a href="javascript:;" class="me-2">
+                    <img src="assets/img/icons/pdf-icon-02.svg" alt="Exportar PDF 2" />
+                  </a>
+                  <a href="javascript:;" class="me-2">
+                    <img src="assets/img/icons/pdf-icon-03.svg" alt="Exportar PDF 3" />
+                  </a>
+                  <a href="javascript:;">
+                    <img src="assets/img/icons/pdf-icon-04.svg" alt="Exportar PDF 4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table border-0 custom-table comman-table datatable mb-0">
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Evento</th>
+                    <th>Fecha</th>
+                    <th>Detalle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let log of auditLogs">
+                    <td>{{ log.user }}</td>
+                    <td>{{ log.event }}</td>
+                    <td>{{ log.date | date : 'short' }}</td>
+                    <td>{{ log.detail }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="table_footer">
+                <div class="col-sm-12 col-md-5">
+                  <div class="dataTables_info">
+                    Mostrando {{ skip + 1 }} de {{ skip + auditLogs.length }} de {{ totalData }}
+                    registros
+                  </div>
+                </div>
+
+                <div class="col-sm-12 col-md-7">
+                  <div class="pagination_section">
+                    <ul class="pagination">
+                      <li class="page-item" [ngClass]="{ disabled: currentPage === 1 }">
+                        <a (click)="getMoreData('previous')" class="page-link">Anterior</a>
+                      </li>
+                      <li
+                        class="page-item"
+                        *ngFor="let page of pageNumberArray"
+                        [ngClass]="{ active: page === currentPage }"
+                      >
+                        <a class="page-link" (click)="moveToPage(page)">{{ page }}</a>
+                      </li>
+                      <li
+                        class="page-item"
+                        [ngClass]="{
+                          disabled: currentPage === pageNumberArray[pageNumberArray.length - 1]
+                        }"
+                      >
+                        <a (click)="getMoreData('next')" class="page-link">Siguiente</a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <!-- Fin paginación -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -527,6 +527,30 @@ export class DataService {
         //   ],
         // },
         {
+          menuValue: 'Análisis',
+          hasSubRoute: true,
+          showSubRoute: false,
+          base: 'analytics',
+          img: 'assets/img/icons/menu-icon-14.svg',
+          subMenus: [
+            {
+              menuValue: 'Reportes',
+              route: routes.analyticsReports,
+              base: routes.analyticsReports,
+              permision: 'view_reports',
+              show_nav: true
+            },
+            {
+              menuValue: 'Auditoría',
+              route: routes.analyticsAudit,
+              base: routes.analyticsAudit,
+              permision: 'view_audit',
+              show_nav: true
+            }
+          ]
+        },
+
+        {
           menuValue: 'Settings',
           route: routes.settings,
           hasSubRoute: false,
