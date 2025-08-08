@@ -43,6 +43,14 @@ export class AddStaffNComponent {
   }
 
   save() {
+    if (this.password !== this.password_confirmation) {
+      // Marcar ambos campos como touched para mostrar el error
+      this.patientForm.controls['password'].markAsTouched();
+      this.patientForm.controls['password_confirmation'].markAsTouched();
+      this.scrollToFirstInvalidControl();
+      return;
+    }
+
     if (this.patientForm.invalid) {
       this.markFormTouched(this.patientForm);
       this.scrollToFirstInvalidControl();
