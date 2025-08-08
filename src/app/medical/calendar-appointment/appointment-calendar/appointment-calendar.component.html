@@ -121,11 +121,18 @@
             <span
               [ngClass]="{
                 'status-pink': selectedAppointment?.status === 1,
-                'status-green': selectedAppointment?.status === 2
+                'status-green': selectedAppointment?.status === 2,
+                'status-red': selectedAppointment?.status === 0
               }"
               class="custom-badge"
             >
-              {{ selectedAppointment?.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
+              {{
+                selectedAppointment?.status == 1
+                  ? 'PENDIENTE'
+                  : selectedAppointment?.status == 2
+                  ? 'ATENDIDO'
+                  : 'CANCELADA'
+              }}
             </span>
           </p>
           <p>

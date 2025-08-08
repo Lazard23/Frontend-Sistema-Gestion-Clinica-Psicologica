@@ -209,11 +209,18 @@
                       <button
                         [ngClass]="{
                           'status-pink': appointment.status === 1,
-                          'status-green': appointment.status === 2
+                          'status-green': appointment.status === 2,
+                          'status-red': appointment.status === 0
                         }"
                         class="custom-badge"
                       >
-                        {{ appointment.status == 1 ? 'PENDIENTE' : 'ATENDIDO' }}
+                        {{
+                          appointment.status == 1
+                            ? 'PENDIENTE'
+                            : appointment.status == 2
+                            ? 'ATENDIDO'
+                            : 'CANCELADA'
+                        }}
                       </button>
                     </td>
                     <td class="text-end">
