@@ -218,7 +218,7 @@
                     </label>
                     <input
                       class="form-control"
-                      disabled
+                      readonly
                       [(ngModel)]="name"
                       name="name"
                       type="text"
@@ -234,7 +234,7 @@
                     </label>
                     <input
                       class="form-control"
-                      disabled
+                      readonly
                       [(ngModel)]="surname"
                       name="surname"
                       type="text"
@@ -250,7 +250,7 @@
                     </label>
                     <input
                       class="form-control"
-                      disabled
+                      readonly
                       [(ngModel)]="mobile"
                       name="mobile"
                       type="text"
@@ -266,11 +266,10 @@
                     </label>
                     <input
                       class="form-control"
-                      (keyup.enter)="filterPatient()"
-                      disabled
-                      [(ngModel)]="student_id"
-                      name="n_document"
-                      type="number"
+                      readonly
+                      [(ngModel)]="carnet"
+                      name="carnet"
+                      type="text"
                     />
                   </div>
                 </div>
@@ -283,7 +282,7 @@
                     </label>
                     <input
                       class="form-control"
-                      disabled
+                      readonly
                       [(ngModel)]="email"
                       type="email"
                       name="email"

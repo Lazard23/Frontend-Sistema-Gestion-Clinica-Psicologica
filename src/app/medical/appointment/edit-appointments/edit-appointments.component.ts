@@ -20,6 +20,7 @@ export class EditAppointmentsComponent {
   mobile: string = '';
   student_id: string = '';
   email: string = '';
+  carnet: string = '';
 
   appointment_modality: number = 1;
 
@@ -49,11 +50,14 @@ export class EditAppointmentsComponent {
       this.specialities = resp.specialities;
 
       this.appointmentService.showAppointment(this.appointment_id).subscribe((resp: any) => {
+        console.log('La cita ecogida, es:', resp);
         this.appointment_selected = resp.appointment;
         // Datos del paciente
         this.name = this.appointment_selected.patient.name;
         this.surname = this.appointment_selected.patient.surname;
         this.mobile = this.appointment_selected.patient.mobile;
+        this.email = this.appointment_selected.patient.email;
+        this.carnet = this.appointment_selected.patient.carnet;
 
         this.date_appointment = new Date(this.appointment_selected.date_appointment).toISOString();
 
