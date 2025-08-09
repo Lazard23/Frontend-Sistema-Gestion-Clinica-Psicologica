@@ -1,0 +1,33 @@
+.personal-info-box {
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  background: #fdfdfd;
+}
+
+.personal-info-box .section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #eaeaea;
+  padding-bottom: 5px;
+  color: #444;
+}
+.appointments-box {
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.appointments-box .section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.fc-event {
+  transition: background-color 0.3s ease;
+}
+
+.fc-event:hover {
+  background-color: #444; /* Color de hover */
+}
