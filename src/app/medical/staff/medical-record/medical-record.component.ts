@@ -35,6 +35,8 @@ export class MedicalRecordComponent {
   public totalAppointments: number = 0;
   public appointmentList: any = [];
 
+  showPersonal: boolean = true;
+
   constructor(
     public staffService: StaffService,
     public activedRoute: ActivatedRoute,
