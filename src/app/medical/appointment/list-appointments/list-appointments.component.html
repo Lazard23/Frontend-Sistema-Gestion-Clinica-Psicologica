@@ -135,8 +135,12 @@
                 <tbody>
                   <tr *ngFor="let data of appointmentList; let i = index">
                     <td>{{ i + 1 }}</td>
-                    <td *ngIf="IS_DOCTOR || IS_SUPERADMIN">{{ data.patient.full_name }}</td>
-                    <td *ngIf="!IS_DOCTOR || IS_SUPERADMIN">{{ data.doctor.full_name }}</td>
+                    <td *ngIf="IS_DOCTOR || IS_SUPERADMIN">
+                      {{ data.patient?.full_name || 'Paciente eliminado' }}
+                    </td>
+                    <td *ngIf="!IS_DOCTOR || IS_SUPERADMIN">
+                      {{ data.doctor?.full_name || 'Doctor eliminado' }}
+                    </td>
 
                     <td>{{ data.date_appointment_format }}</td>
                     <td>
