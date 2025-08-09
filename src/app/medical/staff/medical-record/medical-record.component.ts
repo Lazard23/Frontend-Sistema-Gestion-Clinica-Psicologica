@@ -12,9 +12,10 @@ import { NotificationService } from 'src/app/notification/notification.service';
 export class MedicalRecordComponent {
   public user: any;
 
-  public selectedValue!: string;
+  public rolName!: string;
   public name: string = '';
   public surname: string = '';
+  public carnet: string = '';
   public mobile: string = '';
   public email: string = '';
 
@@ -61,8 +62,9 @@ export class MedicalRecordComponent {
       this.staff_selected = resp.user;
       console.log('CAMBIO PATIENT ID', this.patient_id);
 
-      this.selectedValue = this.staff_selected.role.id;
+      this.rolName = this.staff_selected.role.name;
       this.name = this.staff_selected.name;
+      this.carnet = this.staff_selected.carnet;
       this.surname = this.staff_selected.surname;
       this.mobile = this.staff_selected.mobile;
       this.email = this.staff_selected.email;

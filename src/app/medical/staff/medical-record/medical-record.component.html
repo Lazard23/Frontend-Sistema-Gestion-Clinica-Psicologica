@@ -51,18 +51,20 @@
                       />
                     </div>
                   </div>
+
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
-                      <label>Teléfono</label>
+                      <label>Carnet</label>
                       <input
                         class="form-control"
-                        [(ngModel)]="mobile"
-                        name="mobile"
+                        [(ngModel)]="carnet"
+                        name="carnet"
                         type="text"
                         readonly
                       />
                     </div>
                   </div>
+
                   <div class="col-12 col-md-6 col-xl-6">
                     <div class="form-group local-forms">
                       <label>Correo</label>
@@ -77,10 +79,7 @@
                   </div>
                   <div class="col-12 col-md-6 col-xl-6">
                     <div class="form-group local-forms">
-                      <label>
-                        Fecha de nacimiento
-                        <span class="login-danger">*</span>
-                      </label>
+                      <label>Fecha de nacimiento</label>
                       <input
                         class="form-control datetimepicker"
                         [(ngModel)]="birth_date"
@@ -93,36 +92,45 @@
                       <mat-datepicker #picker></mat-datepicker>
                     </div>
                   </div>
-                  <div class="col-12 col-md-6 col-xl-6">
-                    <div class="form-group select-gender">
-                      <label class="gen-label">Género</label>
 
-                      <div class="form-check-inline" *ngIf="gender == 1">
-                        <label class="form-check-label">Masculino</label>
-                      </div>
-
-                      <div class="form-check-inline" *ngIf="gender == 2">
-                        <label class="form-check-label">Femenino</label>
-                      </div>
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Género</label>
+                      <input
+                        class="form-control"
+                        [value]="gender == 1 ? 'Masculino' : 'Femenino'"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
 
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Rol</label>
-                      <mat-select
-                        [(ngModel)]="selectedValue"
-                        [ngModelOptions]="{ standalone: true }"
-                        class="form-control select"
-                        placeholder="Seleccionar rol"
-                        [disabled]="true"
-                      >
-                        <mat-option *ngFor="let data of roles" [value]="data.id">
-                          {{ data.name }}
-                        </mat-option>
-                      </mat-select>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="rolName"
+                        name="text"
+                        type="rol"
+                        readonly
+                      />
                     </div>
                   </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Teléfono</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="mobile"
+                        name="mobile"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
+
                   <div class="col-12 col-sm-12">
                     <div class="form-group local-forms">
                       <label>Dirección</label>
