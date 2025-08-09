@@ -11,10 +11,14 @@ import { NotificationService } from 'src/app/notification/notification.service';
 export class AtencionMedicalComponent {
   name: string = '';
   surname: string = '';
+  carnet: string = '';
+  email: string = '';
+  birth_date: string = '';
+  gender: number = 1;
+  rolName: string = '';
+  address: string = '';
+
   mobile: string = '';
-  n_document: number = 0;
-  name_companion: string = '';
-  surname_companion: string = '';
 
   public text_validation: string = '';
 
@@ -27,6 +31,9 @@ export class AtencionMedicalComponent {
 
   public medical: any = [];
   public appointment_attention_selected: any;
+
+  showPersonal: boolean = true;
+
   constructor(
     public appointmentService: AppointmentService,
     public activedRoute: ActivatedRoute,
@@ -48,9 +55,14 @@ export class AtencionMedicalComponent {
       this.name = this.appointment_selected.patient.name;
       this.surname = this.appointment_selected.patient.surname;
       this.mobile = this.appointment_selected.patient.mobile;
-      this.n_document = this.appointment_selected.patient.n_document;
-      this.name_companion = this.appointment_selected.patient.name_companion;
-      this.surname_companion = this.appointment_selected.patient.surname_companion;
+      this.carnet = this.appointment_selected.patient.carnet;
+      this.email = this.appointment_selected.patient.email;
+      this.birth_date = new Date(this.appointment_selected.patient.birth_date).toISOString();
+      this.gender = this.appointment_selected.patient.gender;
+      this.rolName = this.appointment_selected.patient.role_name;
+      this.address = this.appointment_selected.patient.address;
+
+      console.log('NACI', this.birth_date);
     });
 
     this.appointmentService.showAppointmentAttention(this.appointment_id).subscribe((resp: any) => {

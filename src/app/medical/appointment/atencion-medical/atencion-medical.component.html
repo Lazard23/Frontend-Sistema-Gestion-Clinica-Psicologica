@@ -20,103 +20,144 @@
         <div class="card">
           <div class="card-body">
             <form>
-              <div class="row align-items-center py-4">
-                <div class="col-12 py-4">
-                  <h4>Datos del paciente:</h4>
-                </div>
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Nombres
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      disabled
-                      [(ngModel)]="name"
-                      name="name"
-                      type="text"
-                    />
-                  </div>
+              <!-- Título principal -->
+              <div class="form-heading mb-4">
+                <h4>Atención médica</h4>
+              </div>
+
+              <!-- Bloque de datos personales -->
+              <div class="personal-info-box p-3 mb-4 me-2">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="section-title mb-0">Datos Personales</h5>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary toggle-btn"
+                    (click)="showPersonal = !showPersonal"
+                  >
+                    <i
+                      class="feather"
+                      [ngClass]="showPersonal ? 'icon-chevron-up' : 'icon-chevron-down'"
+                    ></i>
+                  </button>
                 </div>
 
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Apellidos
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      disabled
-                      [(ngModel)]="surname"
-                      name="surname"
-                      type="text"
-                    />
+                <div class="row" *ngIf="showPersonal">
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Nombres</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="name"
+                        name="name"
+                        type="text"
+                        readonly
+                      />
+                    </div>
                   </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Número de teléfono
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      disabled
-                      [(ngModel)]="mobile"
-                      name="mobile"
-                      type="text"
-                    />
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Apellidos</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="surname"
+                        name="surname"
+                        type="text"
+                        readonly
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      N° Documento
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      disabled
-                      [(ngModel)]="n_document"
-                      name="n_document"
-                      type="number"
-                    />
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Carnet</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="carnet"
+                        name="carnet"
+                        type="text"
+                        readonly
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div class="col-12 col-sm-3">
-                  <div class="form-group local-forms">
-                    <label>
-                      Nombre del Acompañante
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      disabled
-                      [(ngModel)]="name_companion"
-                      type="text"
-                      name="name_companion"
-                    />
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label>Correo</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="email"
+                        name="email"
+                        type="email"
+                        readonly
+                      />
+                    </div>
                   </div>
-                </div>
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label>Fecha de nacimiento</label>
+                      <input
+                        class="form-control datetimepicker"
+                        [(ngModel)]="birth_date"
+                        name="birth_date"
+                        type="text"
+                        matInput
+                        [matDatepicker]="picker"
+                        readonly
+                      />
+                      <mat-datepicker #picker></mat-datepicker>
+                    </div>
+                  </div>
 
-                <div class="col-12 col-sm-3">
-                  <div class="form-group local-forms">
-                    <label>
-                      Apellido del Acompañante
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      class="form-control"
-                      disabled
-                      [(ngModel)]="surname_companion"
-                      name="surname_companion"
-                    />
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Género</label>
+                      <input
+                        class="form-control"
+                        [value]="gender == 1 ? 'Masculino' : 'Femenino'"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Rol</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="rolName"
+                        name="text"
+                        type="rol"
+                        readonly
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Teléfono</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="mobile"
+                        name="mobile"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-sm-12">
+                    <div class="form-group local-forms">
+                      <label>Dirección</label>
+                      <textarea
+                        class="form-control"
+                        [(ngModel)]="address"
+                        name="address"
+                        rows="3"
+                        cols="30"
+                        readonly
+                      ></textarea>
+                    </div>
                   </div>
                 </div>
               </div>
