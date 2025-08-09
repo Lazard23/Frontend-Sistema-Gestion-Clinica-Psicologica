@@ -46,7 +46,9 @@
             <!-- Opciones -->
             <div class="form-group row">
               <div class="col-md-12 text-end">
-                <button class="btn btn-primary" (click)="update()">GUARDAR CAMBIOS</button>
+                <button class="btn btn-primary" (click)="update()" [disabled]="IS_NOT_ENABLE">
+                  GUARDAR CAMBIOS
+                </button>
               </div>
             </div>
 

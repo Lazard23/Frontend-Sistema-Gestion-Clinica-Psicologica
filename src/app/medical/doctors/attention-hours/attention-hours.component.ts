@@ -39,6 +39,9 @@ export class AttentionHoursComponent {
   public hours_selecteds: any = [];
   public doctor_id: any;
   public doctor_selected: any;
+
+  IS_SUPERADMIN: boolean = false;
+
   constructor(
     public doctorsService: DoctorService,
     public activedRoute: ActivatedRoute,
@@ -48,12 +51,20 @@ export class AttentionHoursComponent {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
     const user = this.doctorsService.authService.user;
+
+    this.IS_SUPERADMIN = user.roles.includes('Super-Admin');
+
     console.log('DOCTOR ID:', user);
     this.doctor_id = user.id;
 
     this.doctorsService.listConfig().subscribe((resp: any) => {
       console.log(resp);
       this.hours_days = resp.hours_days;
+
+      if (this.IS_SUPERADMIN) {
+        this.notificationService.showWarning('Esta vista es funcional solo para doctores');
+        return;
+      }
 
       this.doctorsService.showDoctor(this.doctor_id).subscribe((resp: any) => {
         console.log(resp);

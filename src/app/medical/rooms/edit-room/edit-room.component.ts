@@ -19,6 +19,7 @@ export class EditRoomComponent {
   valid_form: boolean = false;
 
   psychologistsList: any[] = [];
+  IS_NOT_ENABLE: boolean = false;
 
   constructor(
     public activedRoute: ActivatedRoute,
@@ -28,6 +29,8 @@ export class EditRoomComponent {
   ) {}
 
   ngOnInit(): void {
+    this.IS_NOT_ENABLE = this.auth.user.roles.includes('Super-Admin');
+
     this.activedRoute.params.subscribe((params: any) => {
       const routeId = params.id ?? null;
 
@@ -37,10 +40,15 @@ export class EditRoomComponent {
 
         if (routeId) {
           // Caso: URL trae ID de room
+          this.IS_NOT_ENABLE = false;
           this.roomId = routeId;
         } else {
           // Caso: buscar room_id del usuario logueado
           this.userId = this.auth.user.id;
+          if (this.IS_NOT_ENABLE) {
+            this.notificationService.showWarning('Esta vista es funcional solo para doctores');
+            return;
+          }
           const loggedUser = this.psychologistsList.find((u) => u.id === this.userId);
           this.roomId = loggedUser ? loggedUser.room_id : null;
         }
@@ -53,6 +61,8 @@ export class EditRoomComponent {
             this.link = desp.room.link;
             this.userId = desp.room.user.id;
           });
+        } else {
+          this.notificationService.showWarning('No hay una sala asignada.');
         }
       });
     });

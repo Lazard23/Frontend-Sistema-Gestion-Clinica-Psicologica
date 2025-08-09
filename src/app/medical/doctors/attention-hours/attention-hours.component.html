@@ -110,7 +110,12 @@
                 </div>
                 <div class="col-12">
                   <div class="doctor-submit text-end">
-                    <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
+                    <button
+                      type="button"
+                      (click)="save()"
+                      [disabled]="IS_SUPERADMIN"
+                      class="btn btn-primary submit-form me-2"
+                    >
                       Guardar cambios
                     </button>
                   </div>
