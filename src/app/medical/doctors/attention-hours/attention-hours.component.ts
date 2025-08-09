@@ -33,6 +33,10 @@ export class AttentionHoursComponent {
     {
       day: 'Viernes',
       class: 'table-info'
+    },
+    {
+      day: 'Sábado',
+      class: 'table-info'
     }
   ];
   public hours_days: any = [];
