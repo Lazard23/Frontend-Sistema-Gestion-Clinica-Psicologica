@@ -19,6 +19,10 @@ const routes: Routes = [
         component: AddRoomsComponent
       },
       {
+        path: 'edit',
+        component: EditRoomComponent
+      },
+      {
         path: 'edit/:id',
         component: EditRoomComponent
       }

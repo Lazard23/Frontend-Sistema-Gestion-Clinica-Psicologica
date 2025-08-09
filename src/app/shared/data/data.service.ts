@@ -225,8 +225,8 @@ export class DataService {
               route: routes.patientDashboard,
               base: routes.patientDashboard,
               permision: 'patient_dashboard',
-              show_nav: true,
-            },
+              show_nav: true
+            }
           ]
         },
         {
@@ -593,6 +593,18 @@ export class DataService {
               show_nav: false
             }
           ]
+        },
+        // },
+        {
+          menuValue: 'Mi sala',
+          route: routes.editOwnRoom,
+          hasSubRoute: false,
+          showSubRoute: false,
+          img: 'assets/img/icons/chat-icon-01.svg',
+          base: routes.editOwnRoom,
+          permision: 'edit-own-room',
+          show_nav: true,
+          subMenus: []
         }
       ]
     }

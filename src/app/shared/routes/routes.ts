@@ -379,4 +379,7 @@ export class routes {
   public static get editRoom(): string {
     return this.baseUrl + '/rooms/edit/:id';
   }
+  public static get editOwnRoom(): string {
+    return this.baseUrl + '/rooms/edit';
+  }
 }
