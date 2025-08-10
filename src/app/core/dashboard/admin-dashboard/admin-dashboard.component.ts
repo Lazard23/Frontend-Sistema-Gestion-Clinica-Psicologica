@@ -80,7 +80,7 @@ export type ChartOptionsPie = {
 // Gráfico de barras para pacientes por facultades para psicologos 06.08.2025
 export type ChartOptionsFacultades = {
   series: ApexAxisChartSeries;
-  chart: ApexChart;
+  chart?: ApexChart;
   dataLabels: ApexDataLabels;
   plotOptions: ApexPlotOptions;
   yaxis: ApexYAxis;
@@ -384,6 +384,16 @@ export class AdminDashboardComponent {
             this.updatePatientAppointmentsChart(resp.appointments_stats);
           });
       }
+
+        // DOCTOR (psicología)
+        if (this.user.roles.includes('Doctor psicologia') || this.user.permissions.includes('doctor_dashboard')) {
+          this.dashboardService.dashboardDoctor({ year: this.selectedValue }).subscribe((resp: any) => {
+            this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);
+            this.updateAppointmentsBySchoolChart(resp?.appointments_by_school_month ?? []);
+          });
+        }
+
+
 
     // Mejorar la gráfica chartOptionsOne: por mes y tipo área, con datos de ejemplo
     this.chartOptionsOne = {
@@ -798,98 +808,91 @@ export class AdminDashboardComponent {
   //MODADALITY 05.08.2025
   private updateModalityChart(stats: { online: number, presencial: number }): void {
 
-    this.presencialCount = stats.presencial;
-    this.onlineCount = stats.online;
+      this.presencialCount = stats.presencial;
+      this.onlineCount = stats.online;
 
-    this.chartOptionsBarHorizontalmodalidad = {
-      series: [
-        {
-          name: "Consultas",
-          data: [stats.presencial, stats.online]
-        }
-      ],
-      chart: {
-        height: 150,
-        type: "bar",
-        toolbar: {
-          show: false
-        }
-      },
-      plotOptions: {
-        bar: {
-          horizontal: true
-        }
-      },
-      title: {
-        text: "Estadísticas por modalidad"
-      },
-      xaxis: {
-        categories: [
-          "Presencial",
-          "En línea"
-        ]
-      },
-      colors: ['#008FFB', '#00E396'],
-      dataLabels: {
-        enabled: true
-      },
-      grid: {
-        show: true,
-        xaxis: {
-          lines: {
-            show: true
+      this.chartOptionsBarHorizontalmodalidad = {
+        series: [
+          {
+            name: "Consultas",
+            data: [stats.presencial, stats.online]
+          }
+        ],
+        chart: {
+          height: 150,
+          type: "bar",
+          toolbar: {
+            show: false
           }
         },
-        yaxis: {
-          lines: {
-            show: true
+        plotOptions: {
+          bar: {
+            horizontal: true
+          }
+        },
+        title: {
+          text: "Estadísticas por modalidad"
+        },
+        xaxis: {
+          categories: [
+            "Presencial",
+            "En línea"
+          ]
+        },
+        colors: ['#008FFB', '#00E396'],
+        dataLabels: {
+          enabled: true
+        },
+        grid: {
+          show: true,
+          xaxis: {
+            lines: {
+              show: true
+            }
+          },
+          yaxis: {
+            lines: {
+              show: true
+            }
           }
         }
-      }
+      };
+    }
+
+    //Para el psicologo: Función para actualizar el gráfico de citas atendidas por mes para psicologo canceladas vs atendidas
+    private updateDoctorAppointmentsChart(data: any[]): void {
+    const canceladas = Array(12).fill(0);
+    const atendidas = Array(12).fill(0);
+
+    data.forEach(item => {
+      const index = item.mes_num - 1;
+      canceladas[index] = item.citas_canceladas || 0;
+      atendidas[index] = item.citas_atendidas || 0;
+    });
+
+    this.chartOptionsBarGrouped = {
+      ...this.chartOptionsBarGrouped,
+      series: [
+        { name: "Citas canceladas", data: canceladas, color: "#FF4560" },
+        { name: "Citas atendidas", data: atendidas, color: "#00E396" }
+      ]
+    };
+  }
+
+  //función para actualizar el gráfico de citas atendidas por escuela en el mes actual
+  private updateAppointmentsBySchoolChart(rows: Array<{ escuela: string; total_citas_atendidas: number }>): void {
+    const categories = rows.map(r => r.escuela);
+    const values     = rows.map(r => Number(r.total_citas_atendidas) || 0);
+
+    // reconfigura SOLO lo que cambia, manteniendo estilos
+    this.chartOptionsBarFacultades = {
+      ...this.chartOptionsBarFacultades,
+      series: [{ name: "Citas atendidas", data: values }],
+      xaxis: { ...(this.chartOptionsBarFacultades.xaxis || {}), categories },
     };
   }
 
   // Función para actualizar el gráfico de citas por facultad
-  /*private updateAppointmentsByFacultyChart(data: any[]): void {
-    if (data && data.length > 0) {
-      const facultyNames = data.map((f: any) => f.facultad);
-      const facultyCounts = data.map((f: any) => f.total_citas);
-
-      // Llenar el mapa para las cajas
-      this.facultyCountsMap = {};
-      data.forEach((item: any) => {
-        this.facultyCountsMap[item.facultad] = item.total_citas;
-      });
-
-      this.chartOptionsBarSimple = {
-        series: [
-          {
-            name: "Consultas",
-            data: facultyCounts
-          }
-        ],
-        chart: {
-          height: 400,
-          type: "bar"
-        },
-        title: {
-          text: "Citas por Facultad (Mes actual)"
-        },
-        xaxis: {
-          categories: facultyNames
-        }
-      };
-    } else {
-      this.facultyCountsMap = {};
-      this.chartOptionsBarSimple = {
-        series: [{ name: "Consultas", data: [] }],
-        chart: { height: 400, type: "bar" },
-        title: { text: "Citas por Facultad (Mes actual)" },
-        xaxis: { categories: [] }
-      };
-    }
-  }*/
-
     private updateAppointmentsByFacultyChart(data: any[]): void {
       this.facultyCountsMap = {};
       this.civilCount = this.electricaCount = this.industrialCount =
@@ -1047,6 +1050,10 @@ export class AdminDashboardComponent {
     };
   }
 
+  // Función para actualizar el gráfico de citas atendidas por mes para psicologo canceladas vs atendidas
+    
+
+
   // Gráfico 4: Gráfico de areas para frecuencia de pacientes atendidos por mes
   public chartOptionsBarArea: Partial<ChartOptions> = {
     series: [{ name: "Mes de atención", data: [] }],
@@ -1066,20 +1073,7 @@ export class AdminDashboardComponent {
   //SECCIÓN PARA LAS GRÁFICAS DEL ROL DE PSICOLOGO 06.08.2025
   //Gráfico de barras agrupadas para citas atendidas y pendientes por mes
   public chartOptionsBarGrouped: Partial<ChartOptions> = {
-    series: [
-      {
-        name: "Atendidas",
-        data: [44, 55, 57, 56, 61, 58, 63, 60, 66, 98, 10, 55]
-      },
-      {
-        name: "Pendientes",
-        data: [76, 85, 101, 98, 87, 105, 91, 114, 94, 87, 43, 11]
-      },
-      /*{
-        name: "Free Cash Flow",
-        data: [35, 41, 36, 26, 45, 48, 52, 53, 41]
-      }*/
-    ],
+    series: [],
     chart: {
       type: "bar",
       height: 350
@@ -1100,23 +1094,18 @@ export class AdminDashboardComponent {
       colors: ["transparent"]
     },
     xaxis: {
-      categories: [
-        "Ene", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dic"
-      ]
+      categories: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", 
+                  "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
     },
     yaxis: {
-      title: {
-        text: "Total (citas)"
-      }
+      title: { text: "Total (citas)" }
     },
     fill: {
       opacity: 1
     },
     tooltip: {
       y: {
-        formatter: function (val: number) {
-          return "$ " + val + " thousands";
-        }
+        formatter: (val: number) => val.toString()
       }
     },
     legend: {
@@ -1124,6 +1113,7 @@ export class AdminDashboardComponent {
       position: "top"
     }
   };
+
 
   // Gráfico de barras horizontales para pacientes masculinos y femeninos psicologo
   public chartOptionsPieGender: Partial<{
@@ -1186,58 +1176,17 @@ export class AdminDashboardComponent {
 
   // gráfico de barras agrupadas para citas atendidas por facultad psicologo
   public chartOptionsBarFacultades: Partial<ChartOptionsFacultades> = {
-    series: [
-      {
-        name: "Citas",
-        data: [10, 25, 30, 15, 20, 11, 7] // valores de ejemplo
-      }
-    ],
-    chart: {
-      height: 350,
-      type: "bar",
-      toolbar: {
-        show: false
-      }
-    },
+    series: [{ name: "Citas atendidas", data: [] }],
+    chart: { height: 350, type: "bar", toolbar: { show: false } },
     colors: ["#008FFB", "#00E396", "#FEB019", "#FF4560", "#775DD0", "#546E7A", "#26a69a"],
-    plotOptions: {
-      bar: {
-        columnWidth: "45%",
-        distributed: true
-      }
-    },
-    dataLabels: {
-      enabled: false
-    },
-    legend: {
-      show: false
-    },
-    grid: {
-      show: false
-    },
-    xaxis: {
-      categories: [
-        "Ingeniería Civil",
-        "Ingeniería Eléctrica",
-        "Ingeniería Industrial",
-        "Arquitectura",
-        "Sistemas Informáticos",
-        "Química y Alimentos",
-        "Ingeniería Mecánica"
-      ],
-      labels: {
-        style: {
-          colors: ["#008FFB", "#00E396", "#FEB019", "#FF4560", "#775DD0", "#546E7A", "#26a69a"],
-          fontSize: "12px"
-        }
-      }
-    },
-    yaxis: {
-      title: {
-        text: "Cantidad de citas"
-      }
-    }
+    plotOptions: { bar: { columnWidth: "45%", distributed: true } },
+    dataLabels: { enabled: false },
+    legend: { show: false },
+    grid: { show: false },
+    xaxis: { categories: [] },
+    yaxis: { title: { text: "Cantidad de citas atendidas" } },
   };
+
 
   //Gráfico de área para la frecuencia de citas por mes para psicologos 06.08.2025
   public chartOptionsAreaMeses: Partial<ChartOptionsAreaMeses> = {
