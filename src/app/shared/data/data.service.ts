@@ -535,6 +535,7 @@ export class DataService {
         //     },
         //   ],
         // },
+        /*
         {
           menuValue: 'Settings',
           route: routes.settings,
@@ -545,7 +546,7 @@ export class DataService {
           permision: 'settings',
           show_nav: true,
           subMenus: []
-        },
+        },*/
         {
           menuValue: 'Horarios',
           route: routes.editAttentionHours,
