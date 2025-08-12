@@ -30,34 +30,21 @@
         </div>
         <div class="drop-scroll">
           <ul class="notification-list">
-            <li class="notification-message">
+            <li class="notification-message" *ngFor="let n of notificaciones">
               <a [routerLink]="routes.activities">
                 <div class="media">
-                  <span class="avatar">
-                    <img alt="John Doe" src="assets/img/user.jpg" class="img-fluid" />
+                  <span class="avatar bg-info text-white">
+                    {{ n.data?.mensaje ? n.data.mensaje.charAt(0) : '?' }}
                   </span>
                   <div class="media-body">
                     <p class="noti-details">
-                      <span class="noti-title">John Doe</span>
-                      added new task
-                      <span class="noti-title">Patient appointment booking</span>
+                      {{ n.data?.mensaje }}
                     </p>
-                    <p class="noti-time"><span class="notification-time">4 mins ago</span></p>
-                  </div>
-                </div>
-              </a>
-            </li>
-            <li class="notification-message">
-              <a [routerLink]="routes.activities">
-                <div class="media">
-                  <span class="avatar">V</span>
-                  <div class="media-body">
-                    <p class="noti-details">
-                      <span class="noti-title">Tarah Shropshire</span>
-                      changed the task name
-                      <span class="noti-title">Appointment booking with payment gateway</span>
+                    <p class="noti-time">
+                      <span class="notification-time">
+                        {{ n.created_at | date : 'short' }}
+                      </span>
                     </p>
-                    <p class="noti-time"><span class="notification-time">6 mins ago</span></p>
                   </div>
                 </div>
               </a>
