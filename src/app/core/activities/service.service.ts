@@ -24,10 +24,10 @@ export class ServiceService {
     return this.http.get(URL, { headers: headers });
   }
 
-  marcarLeida(id: string): Observable<any> {
+  updateNotification(notification_id: string): Observable<any> {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
 
-    let URL = URL_SERVICIOS + `/notificaciones/${id}/marcar-leida`;
-    return this.http.post(URL, { headers: headers });
+    let URL = URL_SERVICIOS + '/notification/' + notification_id;
+    return this.http.put(URL, {}, { headers: headers });
   }
 }

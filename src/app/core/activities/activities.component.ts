@@ -25,7 +25,8 @@ export class ActivitiesComponent {
   }
 
   marcarLeida(id: string) {
-    this.notificationService.marcarLeida(id).subscribe(() => {
+    console.log('El id es: ', id);
+    this.notificationService.updateNotification(id).subscribe(() => {
       this.cargarNotificaciones();
     });
   }
