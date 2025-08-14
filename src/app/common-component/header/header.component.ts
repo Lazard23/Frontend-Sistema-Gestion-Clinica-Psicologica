@@ -4,6 +4,7 @@ import { ServiceService } from 'src/app/core/activities/service.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { routes } from 'src/app/shared/routes/routes';
 import { SideBarService } from 'src/app/shared/side-bar/side-bar.service';
+import { WebSocketService } from 'src/app/websocket/web-socket.service';
 
 @Component({
   selector: 'app-header',
@@ -17,12 +18,14 @@ export class HeaderComponent implements OnInit {
   public addClass = false;
   public user: any;
   public notificaciones: any[] = [];
+  public channel: any;
 
   constructor(
     public router: Router,
     private sideBar: SideBarService,
     public auth: AuthService,
-    private notificationService: ServiceService // Asegúrate que este servicio llame a la API
+    private notificationService: ServiceService,
+    private webSocket: WebSocketService // Asegúrate que este servicio llame a la API
   ) {
     this.sideBar.toggleSideBar.subscribe((res: string) => {
       this.miniSidebar = res == 'true';
@@ -34,6 +37,18 @@ export class HeaderComponent implements OnInit {
 
   ngOnInit() {
     this.cargarNotificaciones();
+    this.channel = this.webSocket.initializeConnection();
+
+    // Escuchar evento
+    this.channel.listen('.appointment.created', (data: any) => {
+      console.log('Evento recibido en el canal privado (HEADER):', data);
+      console.log('A agregar, es: ', data.response);
+      this.cargarNotificacion(data.response);
+    });
+  }
+
+  cargarNotificacion(notification: any) {
+    this.notificaciones.unshift(notification);
   }
 
   cargarNotificaciones() {

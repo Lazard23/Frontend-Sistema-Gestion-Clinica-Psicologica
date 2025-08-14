@@ -44,7 +44,17 @@ export class WebSocketService {
     const channelName = `App.Models.User.${this.authService.user.id}`;
     console.log(`Intentando suscribirse al canal: ${channelName}`);
 
-    this.channel = this.echo.private(channelName);
+    // Manejar errores de conexión
+    this.echo.connector.pusher.connection.bind('error', (error: any) => {
+      console.error('Error en la conexión WebSocket:', error);
+    });
+
+    // Verificar estado de conexión
+    this.echo.connector.pusher.connection.bind('state_change', (states: any) => {
+      console.log('Cambio de estado WebSocket:', states);
+    });
+
+    return this.echo.private(channelName);
 
     // Escuchar evento
     this.channel.listen('.appointment.created', (data: any) => {
