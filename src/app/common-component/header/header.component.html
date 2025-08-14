@@ -22,24 +22,29 @@
     <li class="nav-item dropdown d-none d-sm-block">
       <a href="javascript:void(0);" class="dropdown-toggle nav-link" data-bs-toggle="dropdown">
         <img src="assets/img/icons/note-icon-01.svg" alt="" />
-        <span class="pulse"></span>
+        <span class="badge bg-danger" *ngIf="unreadCountText !== '0'">
+          {{ unreadCountText }}
+        </span>
       </a>
+
       <div class="dropdown-menu notifications">
         <div class="topnav-dropdown-header">
           <span>Notificaciones</span>
         </div>
         <div class="drop-scroll">
           <ul class="notification-list">
-            <li class="notification-message" *ngFor="let n of notificaciones">
+            <li
+              class="notification-message"
+              *ngFor="let n of notificaciones"
+              [ngClass]="{ unread: !n.read_at }"
+            >
               <a [routerLink]="routes.activities">
                 <div class="media">
                   <span class="avatar bg-info text-white">
                     {{ n.data?.mensaje ? n.data.mensaje.charAt(0) : '?' }}
                   </span>
                   <div class="media-body">
-                    <p class="noti-details">
-                      {{ n.data?.mensaje }}
-                    </p>
+                    <p class="noti-details">{{ n.data?.mensaje }}</p>
                     <p class="noti-time">
                       <span class="notification-time">
                         {{ n.created_at | date : 'short' }}

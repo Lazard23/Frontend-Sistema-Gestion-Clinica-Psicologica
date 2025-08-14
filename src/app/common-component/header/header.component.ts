@@ -96,4 +96,9 @@ export class HeaderComponent implements OnInit {
       sidebar.classList.remove('opened');
     }
   }
+
+  get unreadCountText(): string {
+    const count = this.notificaciones.filter((n) => !n.read_at).length;
+    return count > 99 ? '99+' : count.toString();
+  }
 }
