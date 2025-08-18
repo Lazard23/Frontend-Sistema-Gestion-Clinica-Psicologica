@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ServiceService } from 'src/app/core/activities/service.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
@@ -25,7 +25,8 @@ export class HeaderComponent implements OnInit {
     private sideBar: SideBarService,
     public auth: AuthService,
     private notificationService: ServiceService,
-    private webSocket: WebSocketService // Asegúrate que este servicio llame a la API
+    private webSocket: WebSocketService,
+    private cdr: ChangeDetectorRef
   ) {
     this.sideBar.toggleSideBar.subscribe((res: string) => {
       this.miniSidebar = res == 'true';
@@ -43,11 +44,15 @@ export class HeaderComponent implements OnInit {
     this.channel.listen('.appointment.created', (data: any) => {
       console.log('Evento recibido en el canal privado (HEADER):', data);
       console.log('A agregar, es: ', data.response);
-      this.cargarNotificacion(data.response);
+
+      //
+      if (data.type == 'add') {
+        this.addNotification(data.response);
+      }
     });
   }
 
-  cargarNotificacion(notification: any) {
+  addNotification(notification: any) {
     this.notificaciones.unshift(notification);
   }
 
@@ -55,6 +60,10 @@ export class HeaderComponent implements OnInit {
     this.notificationService.getNotificaciones().subscribe((res: any) => {
       this.notificaciones = res;
     });
+  }
+
+  cargarNotificacion(notification: any) {
+    this.notificaciones.unshift(notification);
   }
 
   getRole() {
@@ -100,5 +109,23 @@ export class HeaderComponent implements OnInit {
   get unreadCountText(): string {
     const count = this.notificaciones.filter((n) => !n.read_at).length;
     return count > 99 ? '99+' : count.toString();
+  }
+
+  notificationReaded(index: number) {
+    const notification = this.notificaciones[index];
+    notification.read_at = 123; // un valor cualquiera
+
+    this.notificaciones[index] = {
+      ...this.notificaciones[index],
+      ...notification
+    };
+  }
+
+  marcarLeida(id: string, index: number) {
+    console.log('El id del notificacion: ', id);
+    console.log('El index del array: ', index);
+    this.notificationReaded(index);
+
+    this.notificationService.updateNotification(id).subscribe(() => {});
   }
 }

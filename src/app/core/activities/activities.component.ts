@@ -23,7 +23,7 @@ export class ActivitiesComponent {
     this.channel.listen('.appointment.created', (data: any) => {
       console.log('Evento recibido en el canal privado 2:', data);
       console.log('A agregar, es: ', data.response);
-      this.cargarNotificacion(data.response);
+      this.actualizarNotificacion(data.response);
     });
   }
 
@@ -31,8 +31,19 @@ export class ActivitiesComponent {
     this.webSocket.disconnect();
   }
 
-  cargarNotificacion(notification: any) {
-    this.notificaciones.unshift(notification);
+  actualizarNotificacion(notification: any) {
+    const index = this.notificaciones.findIndex((n: any) => n.id === notification.id);
+
+    if (index !== -1) {
+      // Si existe, reemplazamos por la notificación nueva
+      this.notificaciones[index] = {
+        ...this.notificaciones[index],
+        ...notification
+      };
+    } else {
+      // Si no existe, la agregamos
+      this.notificaciones.unshift(notification);
+    }
   }
 
   cargarNotificaciones() {

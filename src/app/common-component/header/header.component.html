@@ -35,10 +35,10 @@
           <ul class="notification-list">
             <li
               class="notification-message"
-              *ngFor="let n of notificaciones"
+              *ngFor="let n of notificaciones; let i = index"
               [ngClass]="{ unread: !n.read_at }"
             >
-              <a [routerLink]="routes.activities">
+              <a [routerLink]="routes.activities" (click)="marcarLeida(n?.id, i)">
                 <div class="media">
                   <span class="avatar bg-info text-white">
                     {{ n.data?.mensaje ? n.data.mensaje.charAt(0) : '?' }}
