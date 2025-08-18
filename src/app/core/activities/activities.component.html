@@ -20,7 +20,7 @@
             <div class="activity">
               <div class="activity-box">
                 <ul class="activity-list">
-                  <li *ngFor="let n of notificaciones">
+                  <li *ngFor="let n of notificaciones; let i = index">
                     <div class="activity-user">
                       <span class="avatar bg-info text-white">{{ n.data.mensaje[0] }}</span>
                     </div>
@@ -31,7 +31,11 @@
                       </div>
                       <div class="comman-activitys flex-grow-1">
                         <h3>{{ n.data.mensaje }}</h3>
-                        <button class="btn btn-sm btn-primary" (click)="marcarLeida(n.id)">
+                        <button
+                          class="btn btn-sm btn-primary"
+                          *ngIf="!n.read_at"
+                          (click)="marcarLeida(n.id, i)"
+                        >
                           Marcar como leída
                         </button>
                       </div>

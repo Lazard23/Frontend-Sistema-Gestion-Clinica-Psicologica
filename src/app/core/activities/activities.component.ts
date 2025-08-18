@@ -23,7 +23,13 @@ export class ActivitiesComponent {
     this.channel.listen('.appointment.created', (data: any) => {
       console.log('Evento recibido en el canal privado 2:', data);
       console.log('A agregar, es: ', data.response);
-      this.actualizarNotificacion(data.response);
+
+      if (data.type == 'add') {
+        this.addNotification(data.response);
+      }
+      if (data.type == 'update') {
+        this.notificationReaded(0, data.response); //
+      }
     });
   }
 
@@ -31,19 +37,8 @@ export class ActivitiesComponent {
     this.webSocket.disconnect();
   }
 
-  actualizarNotificacion(notification: any) {
-    const index = this.notificaciones.findIndex((n: any) => n.id === notification.id);
-
-    if (index !== -1) {
-      // Si existe, reemplazamos por la notificación nueva
-      this.notificaciones[index] = {
-        ...this.notificaciones[index],
-        ...notification
-      };
-    } else {
-      // Si no existe, la agregamos
-      this.notificaciones.unshift(notification);
-    }
+  addNotification(notification: any) {
+    this.notificaciones.unshift(notification);
   }
 
   cargarNotificaciones() {
@@ -53,10 +48,25 @@ export class ActivitiesComponent {
     });
   }
 
-  marcarLeida(id: string) {
-    console.log('El id es: ', id);
-    this.notificationService.updateNotification(id).subscribe(() => {
-      this.cargarNotificaciones();
-    });
+  notificationReaded(index: number, notification?: any) {
+    if (notification) {
+      index = this.notificaciones.findIndex((n) => n.id === notification.id);
+    } else {
+      notification = this.notificaciones[index];
+      notification.read_at = 123; // un valor cualquiera
+    }
+
+    this.notificaciones[index] = {
+      ...this.notificaciones[index],
+      ...notification
+    };
+  }
+
+  marcarLeida(id: string, index: number) {
+    console.log('El id del notificacion: ', id);
+    console.log('El index del array: ', index);
+    this.notificationReaded(index);
+
+    this.notificationService.updateNotification(id).subscribe(() => {});
   }
 }

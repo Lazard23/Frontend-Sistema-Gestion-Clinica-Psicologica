@@ -49,6 +49,9 @@ export class HeaderComponent implements OnInit {
       if (data.type == 'add') {
         this.addNotification(data.response);
       }
+      if (data.type == 'update') {
+        this.notificationReaded(0, data.response); //Cargar todas las notificaciones cada que se actualice
+      }
     });
   }
 
@@ -111,9 +114,13 @@ export class HeaderComponent implements OnInit {
     return count > 99 ? '99+' : count.toString();
   }
 
-  notificationReaded(index: number) {
-    const notification = this.notificaciones[index];
-    notification.read_at = 123; // un valor cualquiera
+  notificationReaded(index: number, notification?: any) {
+    if (notification) {
+      index = this.notificaciones.findIndex((n) => n.id === notification.id);
+    } else {
+      notification = this.notificaciones[index];
+      notification.read_at = 123; // un valor cualquiera
+    }
 
     this.notificaciones[index] = {
       ...this.notificaciones[index],
