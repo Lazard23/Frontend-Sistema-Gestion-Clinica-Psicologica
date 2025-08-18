@@ -383,7 +383,8 @@ export class AdminDashboardComponent {
         this.num_appointments_current = resp.num_appointments_current;
         this.updateModalityChart(resp.modality_stats);
         this.updateAppointmentsByMonthChart(resp.appointments_by_month_real);
-        this.updateAppointmentsByFacultyChart(resp.appointments_by_faculty);
+        //this.updateAppointmentsByFacultyChart(resp.appointments_by_faculty);
+        this.updateAppointmentsBySchoolTotals(resp.appointments_by_school);
 
         if (resp.gender_stats) {
           this.updateGenderChart(resp.gender_stats);
@@ -667,7 +668,7 @@ export class AdminDashboardComponent {
       type: "bar"
     },
     title: {
-      text: "Citas por Facultad (Mes actual)"
+      text: "Citas por escuela (Mes actual)"
     },
     xaxis: {
       categories: []
@@ -690,6 +691,29 @@ export class AdminDashboardComponent {
       }
     }
   };
+  // Normalizar la función para actualizar el gráfico de citas por escuela
+  // Normaliza nombres a las claves que usas en las cards
+  private normalizeSchoolName(raw: string): string {
+    if (!raw) return '';
+    const clean = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+
+    const map: Record<string, string> = {
+      'INGENIERIA CIVIL': 'Ingeniería Civil',
+      'INGENIERIA ELECTRICA': 'Ingeniería Eléctrica',
+      'INGENIERIA INDUSTRIAL': 'Ingeniería Industrial',
+      'ARQUITECTURA': 'Arquitectura',
+
+      // Variantes para Sistemas Informáticos
+      'SISTEMAS INFORMATICOS': 'Sistemas Informáticos',
+      'INGENIERIA DE SISTEMAS INFORMATICOS': 'Sistemas Informáticos',
+      'INGENIERIA EN SISTEMAS INFORMATICOS': 'Sistemas Informáticos',
+
+      'QUIMICA Y ALIMENTOS': 'Química y Alimentos',
+      'INGENIERIA MECANICA': 'Ingeniería Mecánica',
+    };
+
+    return map[clean] ?? raw; // si no está en el mapa, deja el original
+  }
 
   //función para actualizar el gráfico de pacientes por género
   private updateGenderChart(stats: { male: number, female: number }): void {
@@ -942,7 +966,7 @@ export class AdminDashboardComponent {
       stroke: { curve: 'smooth' },
       xaxis: { categories: meses },
       yaxis: { title: { text: 'Citas' } },
-      labels: meses, // opcional si ya tienes xaxis.categories
+      labels: meses,
       title: { text: `Citas por mes (${this.selectedValue})`, align: 'left' },
       subtitle: { text: 'Total / Atendidas / Pendientes', align: 'left' },
       legend: { horizontalAlign: 'left' },
@@ -955,7 +979,6 @@ export class AdminDashboardComponent {
     const categories = rows.map(r => r.escuela);
     const values     = rows.map(r => Number(r.total_citas_atendidas) || 0);
 
-    // reconfigura SOLO lo que cambia, manteniendo estilos
     this.chartOptionsBarFacultades = {
       ...this.chartOptionsBarFacultades,
       series: [{ name: "Citas atendidas", data: values }],
@@ -964,62 +987,44 @@ export class AdminDashboardComponent {
   }
 
   // Función para actualizar el gráfico de citas por facultad
-    private updateAppointmentsByFacultyChart(data: any[]): void {
+    private updateAppointmentsBySchoolTotals(
+      rows: Array<{ escuela: string; total_citas_atendidas: number }> = []
+    ): void {
       this.facultyCountsMap = {};
-      this.civilCount = this.electricaCount = this.industrialCount =
-        this.arquitecturaCount = this.sistemasCount =
-        this.quimicaCount = this.mecanicaCount = 0;
 
-      if (data && data.length > 0) {
-        const facultyNames = data.map((f: any) => f.facultad);
-        const facultyCounts = data.map((f: any) => f.total_citas);
+    // Normaliza y acumula
+    rows.forEach(r => {
+      const key = this.normalizeSchoolName(r.escuela || '');
+      const val = Number(r.total_citas_atendidas) || 0;
+      this.facultyCountsMap[key] = (this.facultyCountsMap[key] || 0) + val;
+    });
 
-        data.forEach((item: any) => {
-          console.log("FACULTAD RECIBIDA:", item.facultad);
-          const facultad = item.facultad;
-          const total = item.total_citas;
-          this.facultyCountsMap[facultad] = total;
+    // Orden visual igual a tus cards
+    const preferredOrder = [
+      'Ingeniería Civil',
+      'Ingeniería Eléctrica',
+      'Ingeniería Industrial',
+      'Arquitectura',
+      'Sistemas Informáticos',
+      'Química y Alimentos',
+      'Ingeniería Mecánica'
+    ];
 
-          switch (facultad) {
-            case 'Ingeniería Civil':
-              this.civilCount = total;
-              break;
-            case 'Ingeniería Eléctrica':
-              this.electricaCount = total;
-              break;
-            case 'Ingeniería Industrial':
-              this.industrialCount = total;
-              break;
-            case 'Arquitectura':
-              this.arquitecturaCount = total;
-              break;
-            case 'Sistemas Informáticos':
-              this.sistemasCount = total;
-              break;
-            case 'Química y Alimentos':
-              this.quimicaCount = total;
-              break;
-            case 'Ingeniería Mecánica':
-              this.mecanicaCount = total;
-              break;
-          }
-        });
+    const categories: string[] = [];
+    const data: number[] = [];
 
-        this.chartOptionsBarSimple = {
-          series: [{ name: "Consultas", data: facultyCounts }],
-          chart: { height: 400, type: "bar" },
-          title: { text: "Citas por Facultad (Mes actual)" },
-          xaxis: { categories: facultyNames }
-        };
-      } else {
-        this.chartOptionsBarSimple = {
-          series: [{ name: "Consultas", data: [] }],
-          chart: { height: 400, type: "bar" },
-          title: { text: "Citas por Facultad (Mes actual)" },
-          xaxis: { categories: [] }
-        };
-      }
-    }
+    preferredOrder.forEach(nombre => {
+      categories.push(nombre);
+      data.push(this.facultyCountsMap[nombre] || 0);
+    });
+
+    this.chartOptionsBarSimple = {
+      ...this.chartOptionsBarSimple,
+      series: [{ name: 'Consultas', data }],
+      xaxis: { ...(this.chartOptionsBarSimple.xaxis || {}), categories },
+      title: { text: 'Citas por escuela (Mes actual)' }
+    };
+  }
 
   // Función para estudiante de citas pendientes vs atendidas por mes en el año actual
     private updatePatientAppointmentsChart(data: any[]): void {
