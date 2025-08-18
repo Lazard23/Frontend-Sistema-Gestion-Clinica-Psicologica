@@ -1,73 +1,138 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ServiceService } from 'src/app/core/activities/service.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { routes } from 'src/app/shared/routes/routes';
 import { SideBarService } from 'src/app/shared/side-bar/side-bar.service';
+import { WebSocketService } from 'src/app/websocket/web-socket.service';
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
+  styleUrls: ['./header.component.scss']
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   public routes = routes;
   public openBox = false;
-  public miniSidebar  = false;
+  public miniSidebar = false;
   public addClass = false;
-  public user:any;
+  public user: any;
+  public notificaciones: any[] = [];
+  public channel: any;
 
-  constructor(public router: Router,private sideBar: SideBarService,public auth: AuthService) {
+  constructor(
+    public router: Router,
+    private sideBar: SideBarService,
+    public auth: AuthService,
+    private notificationService: ServiceService,
+    private webSocket: WebSocketService,
+    private cdr: ChangeDetectorRef
+  ) {
     this.sideBar.toggleSideBar.subscribe((res: string) => {
-      if (res == 'true') {
-        this.miniSidebar = true;
-      } else {
-        this.miniSidebar = false;
+      this.miniSidebar = res == 'true';
+    });
+
+    let USER = localStorage.getItem('user');
+    this.user = JSON.parse(USER ? USER : '{}');
+  }
+
+  ngOnInit() {
+    this.cargarNotificaciones();
+    this.channel = this.webSocket.initializeConnection();
+
+    // Escuchar evento
+    this.channel.listen('.appointment.created', (data: any) => {
+      console.log('Evento recibido en el canal privado (HEADER):', data);
+      console.log('A agregar, es: ', data.response);
+
+      //
+      if (data.type == 'add') {
+        this.addNotification(data.response);
+      }
+      if (data.type == 'update') {
+        this.notificationReaded(0, data.response); //Cargar todas las notificaciones cada que se actualice
       }
     });
-    let USER = localStorage.getItem("user");
-    this.user = JSON.parse(USER ? USER : '');
-    console.log(this.user);
   }
-  getRole(){
-    let RoleName = "";
-    this.user.roles.forEach((rol:any) => {
+
+  addNotification(notification: any) {
+    this.notificaciones.unshift(notification);
+  }
+
+  cargarNotificaciones() {
+    this.notificationService.getNotificaciones().subscribe((res: any) => {
+      this.notificaciones = res;
+    });
+  }
+
+  cargarNotificacion(notification: any) {
+    this.notificaciones.unshift(notification);
+  }
+
+  getRole() {
+    let RoleName = '';
+    this.user.roles?.forEach((rol: any) => {
       RoleName = rol;
     });
     return RoleName;
   }
+
   openBoxFunc() {
     this.openBox = !this.openBox;
-    /* eslint no-var: off */
-    var mainWrapper = document.getElementsByClassName('main-wrapper')[0];
+    const mainWrapper = document.getElementsByClassName('main-wrapper')[0];
     if (this.openBox) {
       mainWrapper.classList.add('open-msg-box');
     } else {
       mainWrapper.classList.remove('open-msg-box');
     }
   }
-  logout(){
+
+  logout() {
     this.auth.logout();
   }
+
   public toggleSideBar(): void {
     this.sideBar.switchSideMenuPosition();
   }
+
   public toggleMobileSideBar(): void {
     this.sideBar.switchMobileSideBarPosition();
-    
-      this.addClass = !this.addClass;
-      /* eslint no-var: off */
-      var root = document.getElementsByTagName( 'html' )[0];
-      /* eslint no-var: off */
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      var sidebar:any = document.getElementById('sidebar')
-  
-      if (this.addClass) {
-        root.classList.add('menu-opened');
-        sidebar.classList.add('opened');
-      }
-      else {
-        root.classList.remove('menu-opened');
-        sidebar.classList.remove('opened');
-      }
+    this.addClass = !this.addClass;
+    const root = document.getElementsByTagName('html')[0];
+    const sidebar: any = document.getElementById('sidebar');
+    if (this.addClass) {
+      root.classList.add('menu-opened');
+      sidebar.classList.add('opened');
+    } else {
+      root.classList.remove('menu-opened');
+      sidebar.classList.remove('opened');
     }
   }
+
+  get unreadCountText(): string {
+    const count = this.notificaciones.filter((n) => !n.read_at).length;
+    return count > 99 ? '99+' : count.toString();
+  }
+
+  notificationReaded(index: number, notification?: any) {
+    if (notification) {
+      index = this.notificaciones.findIndex((n) => n.id === notification.id);
+    } else {
+      notification = this.notificaciones[index];
+      notification.read_at = 123; // un valor cualquiera
+    }
+
+    this.notificaciones[index] = {
+      ...this.notificaciones[index],
+      ...notification
+    };
+  }
+
+  marcarLeida(id: string, index: number) {
+    console.log('El id del notificacion: ', id);
+    console.log('El index del array: ', index);
+    this.notificationReaded(index);
+
+    this.notificationService.updateNotification(id).subscribe(() => {});
+  }
+}
