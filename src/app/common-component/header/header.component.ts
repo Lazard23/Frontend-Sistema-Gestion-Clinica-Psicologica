@@ -46,7 +46,7 @@ export class HeaderComponent implements OnInit {
       console.log('A agregar, es: ', data.response);
 
       //
-      if (data.type == 'add') {
+      if (data.type == 'new') {
         this.addNotification(data.response);
       }
       if (data.type == 'update') {

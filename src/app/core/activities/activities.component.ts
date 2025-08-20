@@ -24,7 +24,7 @@ export class ActivitiesComponent {
       console.log('Evento recibido en el canal privado 2:', data);
       console.log('A agregar, es: ', data.response);
 
-      if (data.type == 'add') {
+      if (data.type == 'new') {
         this.addNotification(data.response);
       }
       if (data.type == 'update') {
