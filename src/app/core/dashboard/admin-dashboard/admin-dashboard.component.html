@@ -33,6 +33,13 @@
   <!-- Stack the columns on mobile by making one full-width and the other half-width -->
     <!-- INICIO: Totales por escuela en 2 filas mejoradas y responsive -->
     <div class="row g-3 align-items-stretch">
+        <div class="col-12">
+            <div class="card w-100 h-100">
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <h5 class="mb-0 text-center w-100">Estas visualizando las citas y su total por mes actual</h5>
+                </div>
+            </div>
+        </div>
         <div class="col-12 col-md-8 d-flex">
             <div class="row g-3 flex-grow-1 w-100">
                 <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
@@ -95,6 +102,15 @@
     <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
         <div class="container-fluid py-4">
             <div class="row g-3">
+                <div class="col-12">
+                    <div class="card w-100 h-100 mb-3">
+                        <div class="card-body d-flex align-items-center justify-content-center">
+                            <h5 class="mb-0 text-center w-100">
+                                Estas visualizando los totales por mes actual de los pacientes que agendaron citas tanto por sexo y modalidad
+                            </h5>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-12 col-md-6">
                     <div class="card h-100 text-white">
                         <div class="card-body">
@@ -119,7 +135,7 @@
                                         [title]="chartOptionsBarHorizontal.title!"
                                         [grid]="chartOptionsBarHorizontal.grid">
                                     </apx-chart>
-                                    <!--[dataLabels]="chartOptionsBarHorizontal.dataLabels"-->
+                                    <!--[dataLabels]="chartOptionsBarHorizontal.dataLabels]-->
                                 </div>
                             </div>
                         </div>
@@ -161,7 +177,14 @@
     <!--Inicia las gráficas por atención por mes-->
     <div class="row" *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
         <div class="col-12">
-            <div class="card h-100 w-100">
+            <div class="card w-100 mb-3">
+                <div class="card-body d-flex align-items-center justify-content-center flex-wrap">
+                    <h5 class="mb-0 text-center w-100" style="word-break:break-word;">
+                        Estas visualizando la frecuencia de citas realizadas en los meses del presente año
+                    </h5>
+                </div>
+            </div>
+            <div class="card w-100">
                 <div class="card-body">
                     <div id="patient-chart">  
                         <apx-chart
@@ -221,8 +244,8 @@
                 <div class="col-12">
                     <div class="card w-100">
                         <div class="card-body">
-                            <h5 class="card-title mb-3">Citas atendidas vs citas pendientes</h5>
-                            <apx-chart
+                            <h5 class="card-title mb-3">Citas canceladas vs citas pendientes</h5>
+                                <apx-chart
                                 [series]="chartOptionsBarGrouped.series"
                                 [chart]="chartOptionsBarGrouped.chart"
                                 [xaxis]="chartOptionsBarGrouped.xaxis"
@@ -241,7 +264,7 @@
                 <div class="col-12">
                     <div class="card w-100">
                         <div class="card-body">
-                            <h5 class="card-title mb-3">Cantidad de alumnos por facultad</h5>
+                            <h5 class="card-title mb-3">Cantidad de alumnos por escuela</h5>
                             <apx-chart
                                 [series]="chartOptionsBarFacultades.series!"
                                 [chart]="chartOptionsBarFacultades.chart!"
