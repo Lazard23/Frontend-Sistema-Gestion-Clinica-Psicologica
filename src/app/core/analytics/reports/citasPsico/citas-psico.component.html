@@ -1,8 +1,84 @@
-<div class="page-wrapper">
-  <div class="content">
-    <div class="page-header">
-      <h2>Subcategoría: Citas X PSICLOGO</h2>
-      <p>Este contenido se está mostrando correctamente desde el componente `Citas X PSICLOGO`.</p>
+<div class="card card-table show-entire">
+  <div class="card-body">
+    <div class="page-table-header mb-2">
+      <div class="row align-items-center">
+        <div class="col">
+          <div class="doctor-table-blk">
+            <h3>Citas atendidas por psicólogo</h3>
+            <div class="text-muted small">
+              Rango:
+              <span *ngIf="fromDate">{{ fromDate | date:'dd/MM/yyyy' }}</span>
+              -
+              <span *ngIf="toDate">{{ toDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-auto text-end ms-auto download-grp">
+          <button class="btn btn-outline-primary me-2" (click)="exportXLS()">Excel</button>
+          <button class="btn btn-outline-success" (click)="exportPDF()">PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms">
+          <label>Desde</label>
+          <input
+            class="form-control datetimepicker"
+            type="text"
+            matInput
+            [matDatepicker]="picker1"
+            [(ngModel)]="fromDate"
+            (dateChange)="refresh()"
+            [ngModelOptions]="{ standalone: true }"
+          />
+          <mat-datepicker #picker1></mat-datepicker>
+          <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms">
+          <label>Hasta</label>
+          <input
+            class="form-control datetimepicker"
+            type="text"
+            matInput
+            [matDatepicker]="picker2"
+            [(ngModel)]="toDate"
+            (dateChange)="refresh()"
+            [ngModelOptions]="{ standalone: true }"
+          />
+          <mat-datepicker #picker2></mat-datepicker>
+          <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms">
+          <label>Top</label>
+          <input type="number" class="form-control" [(ngModel)]="top" (change)="refresh()" [ngModelOptions]="{ standalone: true }" min="1" />
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-12">
+        <div class="card">
+          <div class="card-body">
+            <h6 class="mb-2">Ranking</h6>
+            <apx-chart
+              [series]="series"
+              [chart]="chart"
+              [xaxis]="xaxis"
+              [yaxis]="yaxis"
+              [dataLabels]="dataLabels"
+              [stroke]="stroke"
+              [grid]="grid"
+              [legend]="legend"
+            ></apx-chart>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+  </div>

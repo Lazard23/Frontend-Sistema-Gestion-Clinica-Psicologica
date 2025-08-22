@@ -1,0 +1,12 @@
+{
+  "data": [
+    {"id":"A-1001","patient":"Andrea Lalema","doctor":"Dr. Jenny Smith","speciality":"Dermatology","date":"04.10.2022","status":"Attended"},
+    {"id":"A-1002","patient":"Cristina Groves","doctor":"Dr. Angelica Ramos","speciality":"Cardiology","date":"05.10.2022","status":"Pending"},
+    {"id":"A-1003","patient":"Bernardo James","doctor":"Dr. Martin Doe","speciality":"Neurology","date":"05.10.2022","status":"Cancelled"},
+    {"id":"A-1004","patient":"Mark Hay","doctor":"Dr. Jenny Smith","speciality":"Dermatology","date":"06.10.2022","status":"Attended"},
+    {"id":"A-1005","patient":"Galaviz Lalema","doctor":"Dr. Martin Doe","speciality":"Neurology","date":"06.10.2022","status":"Pending"},
+    {"id":"A-1006","patient":"Laura Williams","doctor":"Dr. Angelica Ramos","speciality":"Cardiology","date":"07.10.2022","status":"Attended"}
+  ],
+  "totalData": 6
+}
+

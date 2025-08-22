@@ -9,12 +9,13 @@
             <li class="breadcrumb-item">
               <i class="feather icon-chevron-right"></i>
             </li>
-            <li class="breadcrumb-item active">Categorias</li>
+            <li class="breadcrumb-item active">Categorías</li>
           </ul>
         </div>
       </div>
     </div>
     <!-- /Page Header -->
+
     <!-- Barra de categorías con submenús -->
     <nav class="nav nav-tabs mb-3">
       <div
@@ -47,21 +48,26 @@
       </div>
     </nav>
 
-    <!-- Contenedor para mostrar el reporte seleccionado -->
+    <!-- Contenedor para mostrar el reporte seleccionado 
     <div class="card p-4" *ngIf="selectedReport">
       <h4>{{ reportTitle }}</h4>
       <hr />
       <div>
         <p>{{ reportDescription }}</p>
-      </div>
+      </div>-->
 
-      <!-- Renderizado dinámico del componente según reporte -->
-      <ng-container [ngSwitch]="selectedReport">
-        <app-usuarios-registrados *ngSwitchCase="'usuarios-registrados'"></app-usuarios-registrados>
-        <app-citas-convscan *ngSwitchCase="'citas-confirmadas-canceladas'"></app-citas-convscan>
-        <app-citas-psico *ngSwitchCase="'citas-atendidas-psicologo'"></app-citas-psico>
-        <p *ngSwitchDefault>Seleccione un reporte válido.</p>
-      </ng-container>
-    </div>
+    <!-- Renderizado dinámico del componente según reporte -->
+    <ng-container [ngSwitch]="selectedReport">
+      <app-usuarios-regis *ngSwitchCase="'usuarios-registrados'"></app-usuarios-regis>
+      <app-citas-convscan *ngSwitchCase="'citas-confirmadas-canceladas'"></app-citas-convscan>
+      <app-citas-psico *ngSwitchCase="'citas-atendidas-psicologo'"></app-citas-psico>
+      <app-citas-especialidad *ngSwitchCase="'citas-por-especialidad'"></app-citas-especialidad>
+      <app-citas-modalidad *ngSwitchCase="'citas-por-modalidad'"></app-citas-modalidad>
+      <!-- <app-pacientes-nuevos *ngSwitchCase="'pacientes-nuevos-recurrentes'"></app-pacientes-nuevos> -->
+      <app-citas-franja *ngSwitchCase="'citas-por-franja-horaria'"></app-citas-franja>
+      <!-- <app-lead-time *ngSwitchCase="'lead-time'"></app-lead-time> -->
+      <p *ngSwitchDefault>Seleccione un reporte válido.</p>
+    </ng-container>
+    <!--</div>-->
   </div>
 </div>

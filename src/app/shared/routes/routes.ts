@@ -283,6 +283,9 @@ export class routes {
   public static get invoiceReports(): string {
     return this.baseUrl + '/reports/invoice-reports';
   }
+  public static get appointmentReports(): string {
+    return this.baseUrl + '/reports/appointment-reports';
+  }
   //agrego routes para reportes y audit
   public static get analyticsReports(): string {
     return this.baseUrl + '/analytics/reports';
