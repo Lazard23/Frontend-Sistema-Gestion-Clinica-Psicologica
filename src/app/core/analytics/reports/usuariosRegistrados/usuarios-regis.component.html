@@ -74,7 +74,7 @@
           </span>
         </td>
         <td class="text-end">
-          <div class="dropdown dropdown-action">
+          <div class="dropdown dropdown-action" *ngIf="usuario.id !== auth.user?.id">
             <a
               href="javascript:void(0);"
               class="action-icon dropdown-toggle"

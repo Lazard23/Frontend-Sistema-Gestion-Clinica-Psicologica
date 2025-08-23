@@ -5,6 +5,7 @@ import { Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { pageSelection, apiResultFormat, usuarioRegistrado } from 'src/app/shared/models/models';
 import { ExportUtil } from 'src/app/shared/utils/export.util';
+import { AuthService } from 'src/app/shared/auth/auth.service';
 
 @Component({
   selector: 'app-usuarios-regis',
@@ -30,7 +31,7 @@ export class UsuariosRegisComponent implements OnInit {
   public pageSelection: Array<pageSelection> = [];
   public totalPages = 0;
 
-  constructor(public data: DataService) {}
+  constructor(public data: DataService, public auth: AuthService) {}
 
   ngOnInit() {
     this.getTableData();
