@@ -130,34 +130,28 @@ export class UsuariosRegisComponent implements OnInit {
   }
 
   public exportXLS(): void {
-    const cols = [
-      { key: 'id', header: '#' },
-      { key: 'name', header: 'Nombre' },
-      { key: 'surname', header: 'Apellidos' },
-      { key: 'email', header: 'Email' },
-      { key: 'roles', header: 'Roles' },
-      { key: 'created_at', header: 'Fecha de Registro' },
-    ];
-    const rows = this.usuariosList.map(u => ({
-      ...u,
-      roles: (u.roles || []).join(', '),
-    }));
-    ExportUtil.toXLS(rows, cols, 'usuarios_registrados');
+    // Exporta primeros 1000 usuarios (servidor) respetando filtros/orden
+    const params: any = {};
+    if (this.searchDataValue) params.search = this.searchDataValue;
+    this.data.exportUsuariosRegistrados('xlsx', params).subscribe((blob) => {
+      this.downloadBlob(blob, `usuarios_registrados_${new Date().toISOString().slice(0,19)}.xlsx`);
+    });
   }
 
   public exportCSV(): void {
-    const cols = [
-      { key: 'id', header: '#' },
-      { key: 'name', header: 'Nombre' },
-      { key: 'surname', header: 'Apellidos' },
-      { key: 'email', header: 'Email' },
-      { key: 'roles', header: 'Roles' },
-      { key: 'created_at', header: 'Fecha de Registro' },
-    ];
-    const rows = this.usuariosList.map(u => ({
-      ...u,
-      roles: (u.roles || []).join(', '),
-    }));
-    ExportUtil.toCSV(rows, cols, 'usuarios_registrados');
+    const params: any = {};
+    if (this.searchDataValue) params.search = this.searchDataValue;
+    this.data.exportUsuariosRegistrados('csv', params).subscribe((blob) => {
+      this.downloadBlob(blob, `usuarios_registrados_${new Date().toISOString().slice(0,19)}.csv`);
+    });
+  }
+
+  private downloadBlob(blob: Blob, filename: string) {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.URL.revokeObjectURL(url);
   }
 }

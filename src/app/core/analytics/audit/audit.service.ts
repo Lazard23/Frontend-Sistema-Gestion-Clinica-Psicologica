@@ -42,9 +42,9 @@ export class AuditService {
   }
 
   /**
-   * Descarga exportaciones en CSV o XLS (texto tabulado) respetando los filtros.
+   * Descarga exportaciones en CSV o XLSX respetando los filtros.
    */
-  export(format: 'csv' | 'xls', params: {
+  export(format: 'csv' | 'xlsx', params: {
     from?: string;
     to?: string;
     actor_id?: number;

@@ -140,9 +140,9 @@ export class AuditComponent implements OnInit {
     });
   }
 
-  exportXls(): void {
-    // Excel-compatible (texto tabulado); útil para abrir sin advertencias
-    this.auditService.export('xls', {
+  exportXlsx(): void {
+    // Descarga XLSX real generado en backend
+    this.auditService.export('xlsx', {
       from: this.startDate,
       to: this.endDate,
       q: undefined,
@@ -150,7 +150,7 @@ export class AuditComponent implements OnInit {
       method: this.methodFilter,
       status: this.showTechDetails ? this.statusFilter : undefined,
     }).subscribe((blob) => {
-      this.downloadBlob(blob, `audit_logs_${new Date().toISOString().slice(0,19)}.xls`);
+      this.downloadBlob(blob, `audit_logs_${new Date().toISOString().slice(0,19)}.xlsx`);
     });
   }
 

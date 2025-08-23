@@ -60,7 +60,7 @@
                         />
                       </div>
                       <!-- Toggle detalles técnicos -->
-                      <div class="form-group local-forms mb-0 ms-2 me-2" *ngIf="hasData">
+                      <div class="form-group local-forms mb-0 ms-2 me-2">
                         <label>Detalles técnicos</label>
                         <div>
                           <input type="checkbox" [(ngModel)]="showTechDetails" />
@@ -69,7 +69,7 @@
                       </div>
 
                       <!-- Filtro Método -->
-                      <div class="form-group local-forms mb-0 ms-2 me-2" *ngIf="hasData">
+                      <div class="form-group local-forms mb-0 ms-2 me-2">
                         <label>Método</label>
                         <select class="form-control" [(ngModel)]="methodFilter" (change)="applyFilters()">
                           <option value="">Todos</option>
@@ -82,7 +82,7 @@
                       </div>
 
                       <!-- Filtro Status (solo detalles técnicos) -->
-                      <div class="form-group local-forms mb-0 ms-2 me-2" *ngIf="hasData && showTechDetails">
+                      <div class="form-group local-forms mb-0 ms-2 me-2" *ngIf="showTechDetails">
                         <label>Status</label>
                         <select class="form-control" [(ngModel)]="statusFilter" (change)="applyFilters()">
                           <option value="">Todos</option>
@@ -113,7 +113,7 @@
                 <!-- Botones de descarga -->
                 <div class="col-auto text-end ms-auto download-grp" *ngIf="hasData">
                   <button class="btn btn-outline-primary me-2" (click)="exportCsv()">CSV</button>
-                  <button class="btn btn-outline-success" (click)="exportXls()">Excel</button>
+                  <button class="btn btn-outline-success" (click)="exportXlsx()">Excel</button>
                 </div>
               </div>
             </div>

@@ -25,6 +25,14 @@ export class DataService {
     return this.http.get<{ data: usuarioRegistrado[]; total: number; current_page: number; per_page: number; last_page: number; }>(`${environment.URL_SERVICIOS}/usuarios-registrados`, { params });
   }
 
+  // Exportar primeros 1000 usuarios en CSV/XLSX
+  public exportUsuariosRegistrados(format: 'csv' | 'xlsx', params?: Record<string, any>) {
+    return this.http.get(`${environment.URL_SERVICIOS}/usuarios-registrados/export/${format}` as string, {
+      params,
+      responseType: 'blob'
+    });
+  }
+
   public inactivateUser(id: number) {
     return this.http.delete(`${environment.URL_SERVICIOS}/users/${id}`);
   }
