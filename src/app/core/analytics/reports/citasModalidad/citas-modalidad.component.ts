@@ -20,7 +20,7 @@ export class CitasModalidadComponent implements OnInit {
   public chart: ApexChart = { id: 'by-modality', type: 'pie', height: 320, toolbar: { show: false } } as ApexChart;
   public labels: string[] = [];
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   ngOnInit(): void {
     const now = new Date();
@@ -48,28 +48,45 @@ export class CitasModalidadComponent implements OnInit {
       });
   }
 
-  exportXLS(): void {
-    const params: any = {};
-    if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
-    if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
-    this.http.get('appointment/exportXlsx', { params, responseType: 'blob' }).subscribe(blob => {
-      const link = document.createElement('a');
-      const objectUrl = URL.createObjectURL(blob);
-      link.href = objectUrl;
-      link.setAttribute('download', `citas_por_modalidad_${new Date().toISOString().slice(0, 19)}.xlsx`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(objectUrl);
-    });
-  }
+exportModality() {
+    const fromDate = this.fromDate ? this.fromDate.toISOString().slice(0, 10) : '';
+    const toDate = this.toDate ? this.toDate.toISOString().slice(0, 10) : '';
+    const url = environment.URL_SERVICIOS + `/appointment/modality?from=${fromDate}&to=${toDate}`;
+
+    const token = localStorage.getItem('token'); // o donde lo guardes
+
+    fetch(url, {
+        headers: {
+            'Authorization': `Bearer ${token}`
+        }
+    })
+        .then(response => {
+            if (!response.ok) {
+                console.error('Respuesta del servidor:', response);
+                throw new Error('Error al exportar');
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'citas_por_modalidad.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        })
+        .catch(error => {
+            console.error('Error en la exportación:', error);
+        });
+}
 
   async exportPDF(): Promise<void> {
     let chartImg = '';
     try {
       const res = await (window as any).ApexCharts.exec('by-modality', 'dataURI');
       if (res?.imgURI) chartImg = `<img style=\\\"max-width:100%\\\" src=\\\"${res.imgURI}\\\"/>`;
-    } catch {}
+    } catch { }
     const rows = this.rows.map((r) => `<tr><td>${r.modality || ''}</td><td>${r.total}</td></tr>`).join('');
     const html = `
       <div style=\"font-family:Arial, Helvetica, sans-serif;\">\n        <h2 style=\"margin:0 0 8px;\">Citas por Modalidad</h2>\n        <div style=\"font-size:12px;color:#444;margin-bottom:12px;\">\n          ${this.fromDate ? `Desde: <b>${this.fromDate.toLocaleDateString()}</b> · ` : ''}
