@@ -38,23 +38,15 @@ export class ReportsComponent {
     }
   ];
 
-  // Estados de los dropdowns por categoría (todos cerrados por defecto)
-  dropdownStates: boolean[] = [];
+  dropdownStates: boolean[] = [];// Estados de los dropdowns por categoría.
 
   constructor() {
-    // Inicializar estados de dropdowns según cantidad de categorías
-    this.dropdownStates = this.categories.map(() => false);
-    // Establecer título y descripción inicial del reporte seleccionado
-    this.setReportInfo(this.selectedReport);
+    this.dropdownStates = this.categories.map(() => false);// Inicializar estados de dropdowns según cantidad de categorías.
+    this.setReportInfo(this.selectedReport);// Establecer título y descripción inicial del reporte seleccionado.
   }
 
-  openDropdown(index: number): void {
-    this.dropdownStates[index] = true;
-  }
-
-  closeDropdown(index: number): void {
-    this.dropdownStates[index] = false;
-  }
+  openDropdown(index: number): void {this.dropdownStates[index] = true;}
+  closeDropdown(index: number): void {this.dropdownStates[index] = false;}
 
   toggleDropdown(index: number, event: Event): void {
     event.preventDefault();
@@ -69,10 +61,6 @@ export class ReportsComponent {
 
   private setReportInfo(reportKey: string | null): void {
     switch (reportKey) {
-      /*case 'usuarios-registrados':
-        this.reportTitle = 'Usuarios Registrados';
-        this.reportDescription = 'Reporte con la cantidad de usuarios registrados.';
-        break;*/
       case 'usuarios-registrados':
         this.reportTitle = 'Usuarios Registrados';
         this.reportDescription = 'Listado y exportación de usuarios con estado y roles.';
@@ -95,18 +83,10 @@ export class ReportsComponent {
         this.reportTitle = 'Citas por Modalidad';
         this.reportDescription = 'Distribución de citas por modalidad (presencial, virtual, etc.).';
         break;
-      case 'pacientes-nuevos-recurrentes':
-        this.reportTitle = '';
-        this.reportDescription = '';
-        break; // deshabilitado
       case 'citas-por-franja-horaria':
         this.reportTitle = 'Citas por Franja Horaria';
         this.reportDescription = 'Distribución de citas por hora del día para identificar picos.';
         break;
-      case 'lead-time':
-        this.reportTitle = '';
-        this.reportDescription = '';
-        break; // deshabilitado
       default:
         this.reportTitle = '';
         this.reportDescription = '';

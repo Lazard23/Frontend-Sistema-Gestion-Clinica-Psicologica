@@ -5,7 +5,7 @@ import { environment } from 'src/environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class CitasEspecialidadService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   summary(params?: Record<string, any>): Observable<any> {
     let httpParams = new HttpParams();
@@ -18,4 +18,3 @@ export class CitasEspecialidadService {
     return this.http.get(url, { params: httpParams });
   }
 }
-

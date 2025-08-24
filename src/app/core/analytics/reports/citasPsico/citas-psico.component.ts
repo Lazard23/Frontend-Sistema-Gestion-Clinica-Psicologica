@@ -25,7 +25,7 @@ export class CitasPsicoComponent implements OnInit {
   public grid: ApexGrid = { strokeDashArray: 4 };
   public legend: ApexLegend = { position: 'bottom' };
 
-  constructor(private svc: CitasPsicoService) {}
+  constructor(private svc: CitasPsicoService) { }
 
   ngOnInit(): void {
     const now = new Date();
@@ -51,12 +51,24 @@ export class CitasPsicoComponent implements OnInit {
     });
   }
 
-  exportCSV(): void {
-    const cols = [ { key: 'doctor', header: 'Doctor' }, { key: 'total_attended', header: 'Atendidas' } ];
-    ExportUtil.toXLS(this.rows, cols, 'citas_atendidas_por_doctor');
+  private downloadBlob(blob: Blob, filename: string) {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.URL.revokeObjectURL(url);
   }
 
-  exportXLS(): void { this.exportCSV(); }
+  exportXLS(): void {
+  const params: any = { top: this.top };
+  if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
+  if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
+
+  this.svc.exportProductivityXlsx(params).subscribe((blob) => {
+    this.downloadBlob(blob, `citas_atendidas_por_doctor_${new Date().toISOString().slice(0, 19)}.xlsx`);
+  });
+}
 
   async exportPDF(): Promise<void> {
     let chartImg = '';
@@ -64,7 +76,7 @@ export class CitasPsicoComponent implements OnInit {
       // @ts-ignore
       const res = await (window as any).ApexCharts.exec('prod-by-doctor', 'dataURI');
       if (res?.imgURI) chartImg = `<img style=\\\"max-width:100%\\\" src=\\\"${res.imgURI}\\\"/>`;
-    } catch {}
+    } catch { }
     const rows = this.rows.map((r) => `<tr><td>${r.doctor}</td><td>${r.total_attended}</td></tr>`).join('');
     const html = `
       <div style=\"font-family:Arial, Helvetica, sans-serif;\">\n        <h2 style=\"margin:0 0 8px;\">Citas atendidas por psicólogo</h2>\n        <div style=\"font-size:12px;color:#444;margin-bottom:12px;\">\n          ${this.fromDate ? `Desde: <b>${this.fromDate.toLocaleDateString()}</b> · ` : ''}

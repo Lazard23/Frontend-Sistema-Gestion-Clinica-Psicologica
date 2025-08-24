@@ -49,14 +49,24 @@ export class CitasModalidadComponent implements OnInit {
   }
 
   exportXLS(): void {
-    const cols = [ { key: 'modality', header: 'Modalidad' }, { key: 'total', header: 'Total' } ];
-    ExportUtil.toXLS(this.rows, cols, 'citas_por_modalidad');
+    const params: any = {};
+    if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
+    if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
+    this.http.get('appointment/exportXlsx', { params, responseType: 'blob' }).subscribe(blob => {
+      const link = document.createElement('a');
+      const objectUrl = URL.createObjectURL(blob);
+      link.href = objectUrl;
+      link.setAttribute('download', `citas_por_modalidad_${new Date().toISOString().slice(0, 19)}.xlsx`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(objectUrl);
+    });
   }
 
   async exportPDF(): Promise<void> {
     let chartImg = '';
     try {
-      // @ts-ignore
       const res = await (window as any).ApexCharts.exec('by-modality', 'dataURI');
       if (res?.imgURI) chartImg = `<img style=\\\"max-width:100%\\\" src=\\\"${res.imgURI}\\\"/>`;
     } catch {}

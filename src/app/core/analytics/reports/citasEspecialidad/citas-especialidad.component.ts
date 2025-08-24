@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CitasEspecialidadService } from './citas-especialidad.service';
 import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexGrid, ApexLegend, ApexNonAxisChartSeries, ApexStroke, ApexXAxis, ApexYAxis } from 'ng-apexcharts';
 import { ExportUtil } from 'src/app/shared/utils/export.util';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environments/environment.development';
 
 @Component({
   selector: 'app-citas-especialidad',
@@ -34,7 +36,8 @@ export class CitasEspecialidadComponent implements OnInit {
   public pieChart: ApexChart = { id: 'spec-pie', type: 'pie', height: 320, toolbar: { show: false } } as ApexChart;
   public pieLabels: string[] = [];
 
-  constructor(private svc: CitasEspecialidadService) {}
+  constructor(private svc: CitasEspecialidadService, private http: HttpClient) {} // Inyección del servicio HttpClient
+
 
   ngOnInit(): void {
     const now = new Date();
@@ -74,10 +77,26 @@ export class CitasEspecialidadComponent implements OnInit {
   }
 
   exportXLS(): void {
-    const cols = [ { key: 'speciality', header: 'Especialidad' }, { key: 'total', header: 'Total' } ];
-    ExportUtil.toXLS(this.bySpeciality, cols, 'citas_por_especialidad');
-  }
+    const params: { from?: string; to?: string } = {};
+    if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
+    if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
 
+    console.log("Método exportXLS llamado con parámetros:", params); // Para depuración
+
+    this.http.get(environment.URL_SERVICIOS+'/appointment/exportSpecialityXlsx', { params, responseType: 'blob' }).subscribe((blob: Blob) => {
+        const link = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        link.href = objectUrl;
+        link.setAttribute('download', `citas_por_especialidad_${new Date().toISOString()}.xlsx`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(objectUrl);
+    }, error => {
+        console.error("Error al exportar a XLSX:", error); // Para depuración
+    });
+  }
+  
   async exportPDF(): Promise<void> {
     let lineImg = '';
     let pieImg = '';

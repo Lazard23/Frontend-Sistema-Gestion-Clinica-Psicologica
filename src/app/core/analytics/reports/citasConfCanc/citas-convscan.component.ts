@@ -106,7 +106,6 @@ export class CitasConvscanComponent implements OnInit {
       { key: 'Confirmadas', header: 'Confirmadas' },
       { key: 'Canceladas', header: 'Canceladas' },
     ];
-    ExportUtil.toXLS(rows, cols, 'citas_confirmadas_vs_canceladas');
   }
 
   exportXLS(): void { this.exportCSV(); }

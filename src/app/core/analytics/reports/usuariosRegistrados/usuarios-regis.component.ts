@@ -3,8 +3,7 @@ import { DataService } from 'src/app/shared/data/data.service';
 import { routes } from 'src/app/shared/routes/routes';
 import { Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { pageSelection, apiResultFormat, usuarioRegistrado } from 'src/app/shared/models/models';
-import { ExportUtil } from 'src/app/shared/utils/export.util';
+import { pageSelection, usuarioRegistrado } from 'src/app/shared/models/models';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 
 @Component({
