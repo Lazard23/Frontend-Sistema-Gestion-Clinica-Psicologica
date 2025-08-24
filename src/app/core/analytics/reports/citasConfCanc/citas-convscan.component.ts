@@ -14,6 +14,8 @@ import { AppointmentService } from 'src/app/medical/appointment/service/appointm
 import { DoctorService } from 'src/app/medical/doctors/service/doctor.service';
 import { PatientMService } from 'src/app/medical/patient-m/service/patient-m.service';
 import { ExportUtil } from 'src/app/shared/utils/export.util';
+import { environment } from 'src/environments/environment.development';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-citas-convscan',
@@ -51,8 +53,9 @@ export class CitasConvscanComponent implements OnInit {
     private svc: CitasConvscanService,
     private apptSvc: AppointmentService,
     private doctorSvc: DoctorService,
-    private patientSvc: PatientMService
-  ) {}
+    private patientSvc: PatientMService,
+    private http: HttpClient
+  ) { }
 
   ngOnInit(): void {
     const now = new Date();
@@ -99,16 +102,26 @@ export class CitasConvscanComponent implements OnInit {
     });
   }
 
-  exportCSV(): void {
-    const rows = this.byMonth.map((r) => ({ Mes: r.month, Confirmadas: r.confirmed, Canceladas: r.cancelled }));
-    const cols = [
-      { key: 'Mes', header: 'Mes' },
-      { key: 'Confirmadas', header: 'Confirmadas' },
-      { key: 'Canceladas', header: 'Canceladas' },
-    ];
-  }
+  exportConfirmedVsCancelled() {
+    const params: { from?: string; to?: string } = {};
+    if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
+    if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
 
-  exportXLS(): void { this.exportCSV(); }
+    const url = `${environment.URL_SERVICIOS}/appointment/confirmed-cancelled/export-xlsx`;
+
+    this.http.get(url, { params, responseType: 'blob' })
+      .subscribe((response: Blob) => {
+        const blob = new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = 'confirmadas_vs_canceladas.xlsx';
+        link.click();
+        window.URL.revokeObjectURL(link.href);
+      }, error => {
+        console.error('Error durante la exportación: ', error);
+      });
+
+  }
 
   async exportPDF(): Promise<void> {
     let chartImg = '';
@@ -116,7 +129,7 @@ export class CitasConvscanComponent implements OnInit {
       // @ts-ignore
       const res = await (window as any).ApexCharts.exec('convscan-monthly', 'dataURI');
       if (res?.imgURI) chartImg = `<img style=\"max-width:100%\" src=\"${res.imgURI}\"/>`;
-    } catch {}
+    } catch { }
 
     const rows = this.byMonth
       .map((r) => `<tr><td>${r.month}</td><td>${r.confirmed}</td><td>${r.cancelled}</td></tr>`)

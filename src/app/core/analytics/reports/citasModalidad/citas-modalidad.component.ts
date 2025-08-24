@@ -53,7 +53,7 @@ exportModality() {
     const toDate = this.toDate ? this.toDate.toISOString().slice(0, 10) : '';
     const url = environment.URL_SERVICIOS + `/appointment/modality?from=${fromDate}&to=${toDate}`;
 
-    const token = localStorage.getItem('token'); // o donde lo guardes
+    const token = localStorage.getItem('token');
 
     fetch(url, {
         headers: {
@@ -95,4 +95,3 @@ exportModality() {
     ExportUtil.printHTML(html, 'Citas por Modalidad');
   }
 }
-
