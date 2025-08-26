@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CitasEspecialidadService } from './citas-especialidad.service';
 import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexGrid, ApexLegend, ApexNonAxisChartSeries, ApexStroke, ApexXAxis, ApexYAxis } from 'ng-apexcharts';
-import { ExportUtil } from 'src/app/shared/utils/export.util';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment.development';
 import { jsPDF } from 'jspdf';
@@ -100,22 +99,43 @@ export class CitasEspecialidadComponent implements OnInit {
   }
   
 async exportPDF(): Promise<void> {
-    const pdf = new jsPDF();
+  const pdf = new jsPDF();
+  const content = document.getElementById('pdf-content');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 10;
+  const title = 'Informe de Citas por Especialidad';
 
-    const content = document.getElementById('pdf-content');
+  // Título centrado
+  pdf.setFontSize(18);
+  const titleY = 18;
+  pdf.text(title, pageWidth / 2, titleY, { align: 'center' });
 
-    if (content) {
-        const canvas = await html2canvas(content, {
-            scale: 2 // Aumenta la escala para mejor calidad
-        });
-        const imgData = canvas.toDataURL('image/png');
-        const imgWidth = pdf.internal.pageSize.getWidth();
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  if (content) {
+    const canvas = await html2canvas(content, { scale: 2 });
+    const imgData = canvas.toDataURL('image/png');
 
-        pdf.addImage(imgData, 'PNG', 2.4, 10, imgWidth, imgHeight);
-        pdf.save('citas_por_especialidad.pdf');
-    } else {
-        console.error("No se encontró el elemento con ID 'pdf-content'.");
+    // Ajustar la imagen al ancho disponible con márgenes
+    const availableWidth = pageWidth - margin * 2;
+    const imgWidth = availableWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    // Colocar la imagen debajo del título
+    const imgStartY = titleY + 8;
+    const maxImgHeight = pageHeight - imgStartY - margin;
+
+    // Si la imagen es demasiada alta, escalar para que quepa en la página
+    let finalImgWidth = imgWidth;
+    let finalImgHeight = imgHeight;
+    if (imgHeight > maxImgHeight) {
+      finalImgHeight = maxImgHeight;
+      finalImgWidth = (canvas.width * finalImgHeight) / canvas.height;
     }
+
+    pdf.addImage(imgData, 'PNG', margin, imgStartY, finalImgWidth, finalImgHeight);
+    pdf.save('citas_por_especialidad.pdf');
+  } else {
+    console.error("No se encontró el elemento con ID 'pdf-content'.");
+  }
 }
 }
