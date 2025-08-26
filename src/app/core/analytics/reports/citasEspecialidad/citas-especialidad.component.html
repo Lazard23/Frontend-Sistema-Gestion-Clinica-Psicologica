@@ -54,63 +54,62 @@
       </div>
     </div>
 
-    <div class="row g-3">
-      <div class="col-12 col-lg-7">
-        <div class="card">
-          <div class="card-body">
-            <h6 class="mb-2">Evolución diaria</h6>
-            <apx-chart
-              [series]="lineSeries"
-              [chart]="lineChart"
-              [xaxis]="lineXAxis"
-              [yaxis]="lineYAxis"
-              [dataLabels]="lineDataLabels"
-              [stroke]="lineStroke"
-              [grid]="lineGrid"
-              [legend]="lineLegend"
-            ></apx-chart>
-            <div class="text-muted small mt-2" *ngIf="!byDate?.length">No hay datos para el rango seleccionado.</div>
+    <div id="pdf-content">
+      <div class="row g-3">
+        <div class="col-12 col-lg-7">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="mb-2">Evolución diaria</h6>
+              <apx-chart
+                [series]="lineSeries"
+                [chart]="lineChart"
+                [xaxis]="lineXAxis"
+                [yaxis]="lineYAxis"
+                [dataLabels]="lineDataLabels"
+                [stroke]="lineStroke"
+                [grid]="lineGrid"
+                [legend]="lineLegend"
+              ></apx-chart>
+              <div class="text-muted small mt-2" *ngIf="!byDate?.length">
+                No hay datos para el rango seleccionado.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-5">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="mb-2">Distribución por especialidad</h6>
+              <apx-chart [series]="pieSeries" [chart]="pieChart" [labels]="pieLabels"></apx-chart>
+            </div>
           </div>
         </div>
       </div>
-      <div class="col-12 col-lg-5">
-        <div class="card">
-          <div class="card-body">
-            <h6 class="mb-2">Distribución por especialidad</h6>
-            <apx-chart
-              [series]="pieSeries"
-              [chart]="pieChart"
-              [labels]="pieLabels"
-            ></apx-chart>
-          </div>
-        </div>
-      </div>
-    </div>
 
-    <div class="card mt-3">
-      <div class="card-body">
-        <h6 class="mb-2">Detalle por especialidad</h6>
-        <div class="table-responsive">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Especialidad</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let r of bySpeciality">
-                <td>{{ r.speciality || 'Sin especialidad' }}</td>
-                <td>{{ r.total }}</td>
-              </tr>
-              <tr *ngIf="!bySpeciality?.length">
-                <td colspan="2" class="text-muted">No hay datos para el rango seleccionado.</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6 class="mb-2">Detalle por especialidad</h6>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Especialidad</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let r of bySpeciality">
+                  <td>{{ r.speciality || 'Sin especialidad' }}</td>
+                  <td>{{ r.total }}</td>
+                </tr>
+                <tr *ngIf="!bySpeciality?.length">
+                  <td colspan="2" class="text-muted">No hay datos para el rango seleccionado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-

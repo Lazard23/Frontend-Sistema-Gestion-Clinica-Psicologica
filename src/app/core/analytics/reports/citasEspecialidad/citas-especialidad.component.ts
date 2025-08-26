@@ -4,6 +4,8 @@ import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexGrid, ApexLegend, A
 import { ExportUtil } from 'src/app/shared/utils/export.util';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment.development';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 
 @Component({
   selector: 'app-citas-especialidad',
@@ -97,25 +99,23 @@ export class CitasEspecialidadComponent implements OnInit {
     });
   }
   
-  async exportPDF(): Promise<void> {
-    let lineImg = '';
-    let pieImg = '';
-    try {
-      // @ts-ignore
-      const l = await (window as any).ApexCharts.exec('spec-by-date', 'dataURI');
-      if (l?.imgURI) lineImg = `<img style=\\\"max-width:100%\\\" src=\\\"${l.imgURI}\\\"/>`;
-    } catch {}
-    try {
-      // @ts-ignore
-      const p = await (window as any).ApexCharts.exec('spec-pie', 'dataURI');
-      if (p?.imgURI) pieImg = `<img style=\\\"max-width:100%\\\" src=\\\"${p.imgURI}\\\"/>`;
-    } catch {}
+async exportPDF(): Promise<void> {
+    const pdf = new jsPDF();
 
-    const rows = this.bySpeciality.map((r) => `<tr><td>${r.speciality || ''}</td><td>${r.total}</td></tr>`).join('');
-    const html = `
-      <div style=\"font-family:Arial, Helvetica, sans-serif;\">\n        <h2 style=\"margin:0 0 8px;\">Citas por Especialidad</h2>\n        <div style=\"font-size:12px;color:#444;margin-bottom:12px;\">\n          ${this.fromDate ? `Desde: <b>${this.fromDate.toLocaleDateString()}</b> · ` : ''}
-          ${this.toDate ? `Hasta: <b>${this.toDate.toLocaleDateString()}</b>` : ''}
-        </div>\n        ${lineImg ? `<div style=\\\"margin:10px 0\\\">${lineImg}</div>` : ''}\n        ${pieImg ? `<div style=\\\"margin:10px 0\\\">${pieImg}</div>` : ''}\n        <h3 style=\"margin:16px 0 6px;\">Detalle</h3>\n        <table style=\"width:100%;border-collapse:collapse;font-size:12px;\"> \n          <thead>\n            <tr>\n              <th style=\"text-align:left;border-bottom:1px solid #ccc;padding:6px;\">Especialidad</th>\n              <th style=\"text-align:left;border-bottom:1px solid #ccc;padding:6px;\">Total</th>\n            </tr>\n          </thead>\n          <tbody>${rows}</tbody>\n        </table>\n      </div>`;
-    ExportUtil.printHTML(html, 'Citas por Especialidad');
-  }
+    const content = document.getElementById('pdf-content');
+
+    if (content) {
+        const canvas = await html2canvas(content, {
+            scale: 2 // Aumenta la escala para mejor calidad
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = pdf.internal.pageSize.getWidth();
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        pdf.addImage(imgData, 'PNG', 2.4, 10, imgWidth, imgHeight);
+        pdf.save('citas_por_especialidad.pdf');
+    } else {
+        console.error("No se encontró el elemento con ID 'pdf-content'.");
+    }
+}
 }
