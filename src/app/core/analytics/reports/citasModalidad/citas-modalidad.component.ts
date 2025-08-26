@@ -97,18 +97,29 @@ export class CitasModalidadComponent implements OnInit {
 
     const title = 'Informe de Citas por Modalidad';
     const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
     const textWidth = pdf.getTextWidth(title);
     const titleX = (pageWidth - textWidth) / 2;
     pdf.text(title, titleX, 20);
 
     if (content) {
+      const margin = 10;
       const canvas = await html2canvas(content, { scale: 2 });
       const imgData = canvas.toDataURL('image/png');
-      const imgWidth = pdf.internal.pageSize.getWidth();
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
       const contentY = 30;
-      pdf.addImage(imgData, 'PNG', 2.4, contentY, imgWidth, imgHeight);
+      const maxHeight = pageHeight - contentY - margin;
+
+      // Ajustar el ancho de la imagen respetando los márgenes
+      const imgWidth = pageWidth - margin * 2;
+      let imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      // Si la imagen es más alta que el espacio disponible, escalar para que quepa en una página
+      if (imgHeight > maxHeight)imgHeight = maxHeight;
+
+      pdf.addImage(imgData, 'PNG', margin, contentY, imgWidth, imgHeight);
       pdf.save('citas_por_modalidad.pdf');
-    } else console.error("No se encontró el elemento con ID 'pdf-content'.");
+    } else {
+      console.error("No se encontró el elemento con ID 'pdf-content'.");
+    }
   }
 }
