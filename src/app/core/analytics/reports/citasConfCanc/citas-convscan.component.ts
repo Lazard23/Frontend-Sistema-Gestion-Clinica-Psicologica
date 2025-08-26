@@ -13,7 +13,8 @@ import { CitasConvscanService } from './citas-convscan.service';
 import { AppointmentService } from 'src/app/medical/appointment/service/appointment.service';
 import { DoctorService } from 'src/app/medical/doctors/service/doctor.service';
 import { PatientMService } from 'src/app/medical/patient-m/service/patient-m.service';
-import { ExportUtil } from 'src/app/shared/utils/export.util';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 import { environment } from 'src/environments/environment.development';
 import { HttpClient } from '@angular/common/http';
 
@@ -120,24 +121,27 @@ export class CitasConvscanComponent implements OnInit {
       }, error => {
         console.error('Error durante la exportación: ', error);
       });
-
   }
 
   async exportPDF(): Promise<void> {
-    let chartImg = '';
-    try {
-      // @ts-ignore
-      const res = await (window as any).ApexCharts.exec('convscan-monthly', 'dataURI');
-      if (res?.imgURI) chartImg = `<img style=\"max-width:100%\" src=\"${res.imgURI}\"/>`;
-    } catch { }
+    const pdf = new jsPDF();
+    const content = document.getElementById('pdf-content');
+    pdf.setFontSize(20);
 
-    const rows = this.byMonth
-      .map((r) => `<tr><td>${r.month}</td><td>${r.confirmed}</td><td>${r.cancelled}</td></tr>`)
-      .join('');
-    const html = `
-      <div style=\"font-family:Arial, Helvetica, sans-serif;\">\n        <h2 style=\"margin:0 0 8px;\">Citas Confirmadas vs Canceladas</h2>\n        <div style=\"font-size:12px;color:#444;margin-bottom:12px;\">\n          ${this.fromDate ? `Desde: <b>${this.fromDate.toLocaleDateString()}</b> · ` : ''}
-          ${this.toDate ? `Hasta: <b>${this.toDate.toLocaleDateString()}</b>` : ''}
-          · Confirmadas: <b>${this.totals.confirmed}</b>\n          · Canceladas: <b>${this.totals.cancelled}</b>\n        </div>\n        ${chartImg ? `<div style=\\\"margin:10px 0\\\">${chartImg}</div>` : ''}\n        <h3 style=\"margin:16px 0 6px;\">Detalle mensual</h3>\n        <table style=\"width:100%;border-collapse:collapse;font-size:12px;\"> \n          <thead>\n            <tr>\n              <th style=\"text-align:left;border-bottom:1px solid #ccc;padding:6px;\">Mes</th>\n              <th style=\"text-align:left;border-bottom:1px solid #ccc;padding:6px;\">Confirmadas</th>\n              <th style=\"text-align:left;border-bottom:1px solid #ccc;padding:6px;\">Canceladas</th>\n            </tr>\n          </thead>\n          <tbody>${rows}</tbody>\n        </table>\n      </div>`;
-    ExportUtil.printHTML(html, 'Citas Confirmadas vs Canceladas');
-  }
+    const title = 'Informe de Citas Confirmadas vs Canceladas';
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const textWidth = pdf.getTextWidth(title);
+    const titleX = (pageWidth - textWidth) / 2;
+    pdf.text(title, titleX, 20);
+
+    if (content) {
+        const canvas = await html2canvas(content, { scale: 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = pdf.internal.pageSize.getWidth();
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        const contentY = 30;
+        pdf.addImage(imgData, 'PNG', 2.4, contentY, imgWidth, imgHeight);
+        pdf.save('citas_confirmadas_vs_canceladas.pdf');
+    } else console.error("No se encontró el elemento con ID 'pdf-content'.");
+}
 }

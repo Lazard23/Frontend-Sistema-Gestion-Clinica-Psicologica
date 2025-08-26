@@ -1,6 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CitasEspecialidadService } from './citas-especialidad.service';
-import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexGrid, ApexLegend, ApexNonAxisChartSeries, ApexStroke, ApexXAxis, ApexYAxis } from 'ng-apexcharts';
+import {
+  ApexAxisChartSeries,
+  ApexChart,
+  ApexDataLabels,
+  ApexGrid,
+  ApexLegend,
+  ApexNonAxisChartSeries,
+  ApexStroke,
+  ApexXAxis,
+  ApexYAxis
+} from 'ng-apexcharts';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment.development';
 import { jsPDF } from 'jspdf';
@@ -24,7 +34,12 @@ export class CitasEspecialidadComponent implements OnInit {
 
   // Chart: evolución diaria
   public lineSeries: ApexAxisChartSeries = [];
-  public lineChart: ApexChart = { id: 'spec-by-date', type: 'line', height: 300, toolbar: { show: false } } as ApexChart;
+  public lineChart: ApexChart = {
+    id: 'spec-by-date',
+    type: 'line',
+    height: 300,
+    toolbar: { show: false }
+  } as ApexChart;
   public lineXAxis: ApexXAxis = { categories: [] };
   public lineYAxis: ApexYAxis = { labels: { formatter: (v) => v.toFixed(0) } };
   public lineDataLabels: ApexDataLabels = { enabled: false };
@@ -34,11 +49,15 @@ export class CitasEspecialidadComponent implements OnInit {
 
   // Chart: distribución por especialidad
   public pieSeries: ApexNonAxisChartSeries = [];
-  public pieChart: ApexChart = { id: 'spec-pie', type: 'pie', height: 320, toolbar: { show: false } } as ApexChart;
+  public pieChart: ApexChart = {
+    id: 'spec-pie',
+    type: 'pie',
+    height: 320,
+    toolbar: { show: false }
+  } as ApexChart;
   public pieLabels: string[] = [];
 
   constructor(private svc: CitasEspecialidadService, private http: HttpClient) {} // Inyección del servicio HttpClient
-
 
   ngOnInit(): void {
     const now = new Date();
@@ -60,7 +79,9 @@ export class CitasEspecialidadComponent implements OnInit {
       .pipe()
       .subscribe({
         next: (res) => {
-          try { console.log('[CitasEspecialidad] params:', dbgParams, 'response:', res); } catch {}
+          try {
+            console.log('[CitasEspecialidad] params:', dbgParams, 'response:', res);
+          } catch {}
           this.byDate = res?.by_date ?? [];
           this.bySpeciality = res?.by_speciality ?? [];
           this.byStatus = res?.by_status ?? [];
@@ -71,10 +92,12 @@ export class CitasEspecialidadComponent implements OnInit {
           this.pieLabels = this.bySpeciality.map((r) => r.speciality || 'Sin especialidad');
           this.pieSeries = this.bySpeciality.map((r) => r.total);
           this.isLoading = false;
-      },
-      error: () => { this.isLoading = false; },
-      complete: () => (this.isLoading = false),
-    });
+        },
+        error: () => {
+          this.isLoading = false;
+        },
+        complete: () => (this.isLoading = false)
+      });
   }
 
   exportXLS(): void {
@@ -82,60 +105,66 @@ export class CitasEspecialidadComponent implements OnInit {
     if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
     if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
 
-    console.log("Método exportXLS llamado con parámetros:", params); // Para depuración
+    console.log('Método exportXLS llamado con parámetros:', params); // Para depuración
 
-    this.http.get(environment.URL_SERVICIOS+'/appointment/exportSpecialityXlsx', { params, responseType: 'blob' }).subscribe((blob: Blob) => {
-        const link = document.createElement('a');
-        const objectUrl = URL.createObjectURL(blob);
-        link.href = objectUrl;
-        link.setAttribute('download', `citas_por_especialidad_${new Date().toISOString()}.xlsx`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(objectUrl);
-    }, error => {
-        console.error("Error al exportar a XLSX:", error); // Para depuración
-    });
+    this.http
+      .get(environment.URL_SERVICIOS + '/appointment/exportSpecialityXlsx', {
+        params,
+        responseType: 'blob'
+      })
+      .subscribe(
+        (blob: Blob) => {
+          const link = document.createElement('a');
+          const objectUrl = URL.createObjectURL(blob);
+          link.href = objectUrl;
+          link.setAttribute('download', `citas_por_especialidad_${new Date().toISOString()}.xlsx`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(objectUrl);
+        },
+        (error) => {
+          console.error('Error al exportar a XLSX:', error); // Para depuración
+        }
+      );
   }
-  
-async exportPDF(): Promise<void> {
-  const pdf = new jsPDF();
-  const content = document.getElementById('pdf-content');
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
-  const margin = 10;
-  const title = 'Informe de Citas por Especialidad';
 
-  // Título centrado
-  pdf.setFontSize(18);
-  const titleY = 18;
-  pdf.text(title, pageWidth / 2, titleY, { align: 'center' });
+  async exportPDF(): Promise<void> {
+    const pdf = new jsPDF();
+    const content = document.getElementById('pdf-content');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const title = 'Informe de Citas por Especialidad';
 
-  if (content) {
-    const canvas = await html2canvas(content, { scale: 2 });
-    const imgData = canvas.toDataURL('image/png');
+    // Título centrado
+    pdf.setFontSize(18);
+    const titleY = 18;
+    pdf.text(title, pageWidth / 2, titleY, { align: 'center' });
 
-    // Ajustar la imagen al ancho disponible con márgenes
-    const availableWidth = pageWidth - margin * 2;
-    const imgWidth = availableWidth;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    if (content) {
+      const canvas = await html2canvas(content, { scale: 2 });
+      const imgData = canvas.toDataURL('image/png');
 
-    // Colocar la imagen debajo del título
-    const imgStartY = titleY + 8;
-    const maxImgHeight = pageHeight - imgStartY - margin;
+      // Ajustar la imagen al ancho disponible con márgenes
+      const availableWidth = pageWidth - margin * 2;
+      const imgWidth = availableWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-    // Si la imagen es demasiada alta, escalar para que quepa en la página
-    let finalImgWidth = imgWidth;
-    let finalImgHeight = imgHeight;
-    if (imgHeight > maxImgHeight) {
-      finalImgHeight = maxImgHeight;
-      finalImgWidth = (canvas.width * finalImgHeight) / canvas.height;
-    }
+      // Colocar la imagen debajo del título
+      const imgStartY = titleY + 8;
+      const maxImgHeight = pageHeight - imgStartY - margin;
 
-    pdf.addImage(imgData, 'PNG', margin, imgStartY, finalImgWidth, finalImgHeight);
-    pdf.save('citas_por_especialidad.pdf');
-  } else {
-    console.error("No se encontró el elemento con ID 'pdf-content'.");
+      // Si la imagen es demasiada alta, escalar para que quepa en la página
+      let finalImgWidth = imgWidth;
+      let finalImgHeight = imgHeight;
+      if (imgHeight > maxImgHeight) {
+        finalImgHeight = maxImgHeight;
+        finalImgWidth = (canvas.width * finalImgHeight) / canvas.height;
+      }
+
+      pdf.addImage(imgData, 'PNG', margin, imgStartY, finalImgWidth, finalImgHeight);
+      pdf.save('citas_por_especialidad.pdf');
+    } else console.error("No se encontró el elemento con ID 'pdf-content'.");
   }
-}
 }
