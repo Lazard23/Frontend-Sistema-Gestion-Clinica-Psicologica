@@ -1,0 +1,174 @@
+<!-- Table Header -->
+<div class="page-table-header mb-2">
+  <div class="row align-items-center">
+    <div class="col">
+      <div class="doctor-table-blk">
+        <h3>Usuarios Registrados</h3>
+        <div class="doctor-search-blk">
+          <div class="top-nav-search table-search-blk">
+            <input
+              class="form-control"
+              placeholder="Buscar"
+              [(ngModel)]="searchDataValue"
+              (ngModelChange)="searchData(searchDataValue)"
+            />
+            <a class="btn">
+              <img src="assets/img/icons/search-normal.svg" alt="" />
+            </a>
+          </div>
+          <div class="add-group">
+            <a class="btn btn-primary doctor-refresh ms-2" href="javascript:;" (click)="refresh()">
+              <img src="assets/img/icons/re-fresh.svg" alt="" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-auto text-end ms-auto download-grp">
+      <button class="btn btn-outline-primary me-2" (click)="exportXLS()">Excel</button>
+      <button class="btn btn-outline-success" (click)="exportCSV()">CSV</button>
+    </div>
+  </div>
+</div>
+<!-- /Table Header -->
+
+<div class="table-responsive">
+  <table
+    matSort
+    (matSortChange)="sortData($event)"
+    class="table border-0 custom-table comman-table datatable mb-0"
+  >
+    <thead>
+      <tr>
+        <!-- <th mat-sort-header="checkbox">
+          <div class="form-check check-tables">
+            <input class="form-check-input" type="checkbox" />
+          </div>
+        </th>-->
+        <th mat-sort-header="id">#</th>
+        <th mat-sort-header="name">Nombre</th>
+        <th mat-sort-header="surname">Apellidos</th>
+        <th mat-sort-header="email">Email</th>
+        <th>Roles</th>
+        <th mat-sort-header="created_at">Fecha de Registro</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let usuario of usuariosList">
+        <!-- <td>
+          <div class="form-check check-tables">
+            <input class="form-check-input" type="checkbox" />
+          </div>
+        </td>-->
+        <td>{{ usuario.id }}</td>
+        <td>{{ usuario.name }}</td>
+        <td>{{ usuario.surname }}</td>
+        <td>{{ usuario.email }}</td>
+        <td>{{ (usuario.roles || [])?.join(', ') }}</td>
+        <td>{{ usuario.created_at | date : 'short' }}</td>
+        <td>
+          <span class="badge" [ngClass]="usuario.deleted_at ? 'bg-danger' : 'bg-success'">
+            {{ usuario.deleted_at ? 'Inactivo' : 'Activo' }}
+          </span>
+        </td>
+        <td class="text-end">
+          <div class="dropdown dropdown-action" *ngIf="usuario.id !== auth.user?.id">
+            <a
+              href="javascript:void(0);"
+              class="action-icon dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="fa fa-ellipsis-v"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" href="javascript:void(0);" *ngIf="!usuario.deleted_at" (click)="inactivate(usuario)">
+                <i class="fa fa-ban m-r-5"></i> Inactivar
+              </a>
+              <a class="dropdown-item" href="javascript:void(0);" *ngIf="usuario.deleted_at" (click)="restore(usuario)">
+                <i class="fa fa-undo m-r-5"></i> Restaurar
+              </a>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Table Footer -->
+  <div class="table_footer">
+    <div class="col-sm-12 col-md-5">
+      <div class="dataTables_info">
+        Mostrando {{ serialNumberArray[0] }} a
+        {{ serialNumberArray[serialNumberArray.length - 1] }} de {{ totalData }} registros
+      </div>
+    </div>
+    <div class="col-sm-12 col-md-7">
+      <div class="pagination_section">
+        <ul class="pagination">
+          <li class="page-item" [ngClass]="{ disabled: currentPage === 1 }">
+            <a class="page-link" href="javascript:void(0);" (click)="getMoreData('previous')">
+              Anterior
+            </a>
+          </li>
+
+          <ng-container *ngFor="let item of pageNumberArray; let i = index">
+            <li
+              class="page-item"
+              [class.active]="item === currentPage"
+              [ngClass]="
+                (pageNumberArray[currentPage - 2] > item &&
+                  item !== 1 &&
+                  pageNumberArray.length > 6) ||
+                (pageNumberArray[currentPage] < item &&
+                  item !== 1 &&
+                  pageNumberArray.length > 6 &&
+                  pageNumberArray.length !== item)
+                  ? 'hide-page-no'
+                  : 'show-page-no'
+              "
+            >
+              <a class="page-link" href="javascript:void(0);" (click)="moveToPage(item)">
+                {{ item }}
+              </a>
+            </li>
+            <li
+              class="page-item"
+              *ngIf="i === 0 && pageNumberArray.length > 6 && currentPage > 2"
+              (click)="moveToPage(currentPage - 2)"
+            >
+              <a class="page-link" href="javascript:void(0);">...</a>
+            </li>
+            <li
+              *ngIf="i === pageNumberArray.length - 2 && pageNumberArray.length > 6"
+              [hidden]="
+                currentPage >= pageNumberArray[pageNumberArray.length - 2] ||
+                totalData < serialNumberArray[serialNumberArray.length - 1]
+              "
+              class="page-item"
+              (click)="moveToPage(currentPage + 2)"
+            >
+              <a class="page-link" href="javascript:void(0);">...</a>
+            </li>
+          </ng-container>
+
+          <li
+            class="page-item"
+            [ngClass]="{
+              disabled:
+                currentPage === pageNumberArray[pageNumberArray.length - 1] ||
+                usuariosList.length === 0
+            }"
+          >
+            <a class="page-link" href="javascript:void(0);" (click)="getMoreData('next')">
+              Siguiente
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <!-- /Table Footer -->
+</div>

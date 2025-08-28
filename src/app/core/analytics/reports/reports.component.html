@@ -1,0 +1,73 @@
+<div class="page-wrapper">
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Reportes</a></li>
+            <li class="breadcrumb-item">
+              <i class="feather icon-chevron-right"></i>
+            </li>
+            <li class="breadcrumb-item active">Categorías</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <!-- /Page Header -->
+
+    <!-- Barra de categorías con submenús -->
+    <nav class="nav nav-tabs mb-3">
+      <div
+        class="nav-item dropdown me-3"
+        *ngFor="let cat of categories; let i = index"
+        (mouseenter)="openDropdown(i)"
+        (mouseleave)="closeDropdown(i)"
+      >
+        <a
+          class="nav-link dropdown-toggle"
+          href="#"
+          [class.active]="selectedCategory === cat.key"
+          (click)="toggleDropdown(i, $event)"
+        >
+          {{ cat.name }}
+        </a>
+
+        <ul class="dropdown-menu show" *ngIf="dropdownStates[i]" (click)="$event.stopPropagation()">
+          <li *ngFor="let sub of cat.reports">
+            <a
+              class="dropdown-item"
+              href="#"
+              [class.active]="selectedReport === sub.key"
+              (click)="selectSubcategory(cat.key, sub.key); $event.preventDefault()"
+            >
+              {{ sub.name }}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Contenedor para mostrar el reporte seleccionado 
+    <div class="card p-4" *ngIf="selectedReport">
+      <h4>{{ reportTitle }}</h4>
+      <hr />
+      <div>
+        <p>{{ reportDescription }}</p>
+      </div>-->
+
+    <!-- Renderizado dinámico del componente según reporte -->
+    <ng-container [ngSwitch]="selectedReport">
+      <app-usuarios-regis *ngSwitchCase="'usuarios-registrados'"></app-usuarios-regis>
+      <app-citas-convscan *ngSwitchCase="'citas-confirmadas-canceladas'"></app-citas-convscan>
+      <app-citas-psico *ngSwitchCase="'citas-atendidas-psicologo'"></app-citas-psico>
+      <app-citas-especialidad *ngSwitchCase="'citas-por-especialidad'"></app-citas-especialidad>
+      <app-citas-modalidad *ngSwitchCase="'citas-por-modalidad'"></app-citas-modalidad>
+      <!-- <app-pacientes-nuevos *ngSwitchCase="'pacientes-nuevos-recurrentes'"></app-pacientes-nuevos> -->
+      <app-citas-franja *ngSwitchCase="'citas-por-franja-horaria'"></app-citas-franja>
+      <!-- <app-lead-time *ngSwitchCase="'lead-time'"></app-lead-time> -->
+      <p *ngSwitchDefault>Seleccione un reporte válido.</p>
+    </ng-container>
+    <!--</div>-->
+  </div>
+</div>

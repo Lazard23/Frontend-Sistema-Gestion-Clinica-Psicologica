@@ -3,6 +3,8 @@ import { routes } from '../routes/routes';
 import { map, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { apiResultFormat } from '../models/models';
+import { environment } from 'src/environments/environment';
+import { usuarioRegistrado } from '../models/models';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +19,28 @@ export class DataService {
       })
     );
   }
+
+  // Usuarios registrados (paginado server-side)
+  public getUsuariosRegistrados(params?: Record<string, any>): Observable<{ data: usuarioRegistrado[]; total: number; current_page: number; per_page: number; last_page: number; }> {
+    return this.http.get<{ data: usuarioRegistrado[]; total: number; current_page: number; per_page: number; last_page: number; }>(`${environment.URL_SERVICIOS}/usuarios-registrados`, { params });
+  }
+
+  // Exportar primeros 1000 usuarios en CSV/XLSX
+  public exportUsuariosRegistrados(format: 'csv' | 'xlsx', params?: Record<string, any>) {
+    return this.http.get(`${environment.URL_SERVICIOS}/usuarios-registrados/export/${format}` as string, {
+      params,
+      responseType: 'blob'
+    });
+  }
+
+  public inactivateUser(id: number) {
+    return this.http.delete(`${environment.URL_SERVICIOS}/users/${id}`);
+  }
+
+  public restoreUser(id: number) {
+    return this.http.patch(`${environment.URL_SERVICIOS}/users/${id}/restore`, {});
+  }
+
   public getPatientsList(): Observable<apiResultFormat> {
     return this.http.get<apiResultFormat>('assets/json/doctors-list.json').pipe(
       map((res: apiResultFormat) => {
@@ -122,6 +146,11 @@ export class DataService {
       })
     );
   }
+  public getAppointmentReports(params?: Record<string, any>): Observable<apiResultFormat> {
+    return this.http
+      .get<apiResultFormat>(`${environment.URL_SERVICIOS}/analytics/reports/appointments`, { params })
+      .pipe(map((res: apiResultFormat) => res));
+  }
   public getAllInvoice(): Observable<apiResultFormat> {
     return this.http.get<apiResultFormat>('assets/json/all-invoice.json').pipe(
       map((res: apiResultFormat) => {
@@ -185,6 +214,7 @@ export class DataService {
       })
     );
   }
+
   public getDataTables() {
     return this.http.get<apiResultFormat>('assets/json/data-tables.json').pipe(
       map((res: apiResultFormat) => {
@@ -512,29 +542,30 @@ export class DataService {
         //   subMenus: [],
         // },
 
-        // {
-        //   menuValue: 'Reports',
-        //   hasSubRoute: true,
-        //   showSubRoute: false,
-        //   base: 'reports',
-        //   img: 'assets/img/icons/menu-icon-02.svg',
-        //   subMenus: [
-        //     {
-        //       menuValue: 'Expense Report',
-        //       route: routes.expenseReports,
-        //       base: routes.expenseReports,
-        //       permision: 'expense_report',
-        //       show_nav: true,
-        //     },
-        //     {
-        //       menuValue: 'Invoice Report',
-        //       route: routes.invoiceReports,
-        //       base: routes.invoiceReports,
-        //       permision: 'invoice_report',
-        //       show_nav: true,
-        //     },
-        //   ],
-        // },
+        {
+          menuValue: 'Análisis',
+          hasSubRoute: true,
+          showSubRoute: false,
+          base: 'analytics',
+          img: 'assets/img/icons/menu-icon-14.svg',
+          subMenus: [
+            {
+              menuValue: 'Reportes',
+              route: routes.analyticsReports,
+              base: routes.analyticsReports,
+              permision: 'view_reports',
+              show_nav: true
+            },
+            {
+              menuValue: 'Auditoría',
+              route: routes.analyticsAudit,
+              base: routes.analyticsAudit,
+              permision: 'view_audit',
+              show_nav: true
+            }
+          ]
+        },
+
         /*
         {
           menuValue: 'Settings',

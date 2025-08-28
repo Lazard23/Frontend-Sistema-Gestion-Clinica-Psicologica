@@ -301,7 +301,7 @@ export interface SubMenu {
   route: string;
   base: string;
   permision?: string;
-  show_nav?:boolean;
+  show_nav?: boolean;
 }
 export interface MenuItem {
   menuValue: string;
@@ -313,7 +313,6 @@ export interface MenuItem {
   icon?: string;
   faIcon?: boolean;
   subMenus: SubMenu[];
-  
 }
 
 export interface SideBarData {
@@ -321,6 +320,19 @@ export interface SideBarData {
   showAsTab: boolean;
   separateRoute: boolean;
   menu: MenuItem[];
-} 
-  
+}
 
+export interface usuarioRegistrado {
+  id: number;
+  name: string;
+  surname?: string;
+  full_name?: string;
+  email: string;
+  email_verified_at?: string | null;
+  birth_date?: string | null;
+  gender?: number | null;
+  address?: string | null;
+  roles?: string[];
+  created_at: string; // o Date
+  deleted_at?: string | null;
+}
