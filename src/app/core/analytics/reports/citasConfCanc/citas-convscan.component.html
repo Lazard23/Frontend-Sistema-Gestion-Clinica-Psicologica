@@ -1,0 +1,119 @@
+<div class="card card-table show-entire">
+  <div class="card-body">
+    <div class="page-table-header mb-2">
+      <div class="row align-items-center">
+        <div class="col">
+          <div class="doctor-table-blk">
+            <h3>Citas Confirmadas vs Canceladas</h3>
+          </div>
+        </div>
+        <div class="col-auto text-end ms-auto download-grp">
+          <button class="btn btn-outline-primary me-2" (click)="exportConfirmedVsCancelled()">Excel</button>
+          <button class="btn btn-outline-success" (click)="exportPDF()">PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms mb-0">
+          <label>Desde</label>
+          <input
+            class="form-control datetimepicker"
+            type="text"
+            matInput
+            [matDatepicker]="picker1"
+            [(ngModel)]="fromDate"
+            (dateChange)="refresh()"
+            [ngModelOptions]="{ standalone: true }"
+          />
+          <mat-datepicker #picker1></mat-datepicker>
+          <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms mb-0">
+          <label>Hasta</label>
+          <input
+            class="form-control datetimepicker"
+            type="text"
+            matInput
+            [matDatepicker]="picker2"
+            [(ngModel)]="toDate"
+            (dateChange)="refresh()"
+            [ngModelOptions]="{ standalone: true }"
+          />
+          <mat-datepicker #picker2></mat-datepicker>
+          <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+        </div>
+      </div>
+      <div class="col-12 col-md-4 d-flex align-items-end h-100">
+        <button class="btn btn-outline-primary" [disabled]="isLoading" (click)="refresh()">
+          {{ isLoading ? 'Cargando...' : 'Actualizar' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms">
+          <label>Especialidad</label>
+          <mat-select class="form-control" [(ngModel)]="specialityId" (selectionChange)="refresh()" [ngModelOptions]="{ standalone: true }">
+            <mat-option [value]="null">Todas</mat-option>
+            <mat-option *ngFor="let s of specialities" [value]="s.id">{{ s.name }}</mat-option>
+          </mat-select>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms">
+          <label>Doctor</label>
+          <mat-select class="form-control" [(ngModel)]="doctorId" (selectionChange)="refresh()" [ngModelOptions]="{ standalone: true }">
+            <mat-option [value]="null">Todos</mat-option>
+            <mat-option *ngFor="let d of doctors" [value]="d.id">{{ d.full_name || (d.name + ' ' + (d.surname || '')) }}</mat-option>
+          </mat-select>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="form-group local-forms">
+          <label>Paciente</label>
+          <mat-select class="form-control" [(ngModel)]="patientId" (selectionChange)="refresh()" [ngModelOptions]="{ standalone: true }">
+            <mat-option [value]="null">Todos</mat-option>
+            <mat-option *ngFor="let p of patients" [value]="p.id">{{ p.full_name || (p.name + ' ' + (p.surname || '')) }}</mat-option>
+          </mat-select>
+        </div>
+      </div>
+    </div>
+<div id="pdf-content">
+    <div class="row g-3">
+      <div class="col-12 col-lg-4">
+        <div class="card">
+          <div class="card-body">
+            <h6 class="mb-2">Totales</h6>
+            <div class="d-flex gap-3">
+              <div><strong>Confirmadas:</strong> {{ totals.confirmed }}</div>
+              <div><strong>Canceladas:</strong> {{ totals.cancelled }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-8">
+        <div class="card">
+          <div class="card-body">
+            <h6 class="mb-2">Evolución mensual</h6>
+            <apx-chart
+              [series]="monthlySeries"
+              [chart]="monthlyChart"
+              [xaxis]="monthlyXAxis"
+              [yaxis]="monthlyYAxis"
+              [dataLabels]="monthlyDataLabels"
+              [stroke]="monthlyStroke"
+              [grid]="monthlyGrid"
+              [legend]="monthlyLegend"
+            ></apx-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  </div>
