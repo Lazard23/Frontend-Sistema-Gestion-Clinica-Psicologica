@@ -1,0 +1,147 @@
+[33m7efd64f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mFlores[m[33m, [m[1;31morigin/notificaciones[m[33m)[m Se borra archivo para omitir el versionamiento de este archivo.
+[33mccf568e[m Merge branch 'eleazar' into notificaciones
+[33m1a43261[m[33m ([m[1;31morigin/eleazar[m[33m)[m se enlaza con backend
+[33me56b601[m Exportación de PDF en Citas por franja horaria.
+[33mafc0207[m Modalidad, Confirmadas vs Canceladas.
+[33m552b2eb[m Exportación a PDF de Citas por Especialidad.
+[33mb0af5f5[m Exportación a PDF de citas atendidas por psicólogo.
+[33m15c8470[m Exportación de citas confirmadas vs canceladas.
+[33mb3346f2[m Exportación de citas por modalidad a xlsx.
+[33mbc30731[m Se agrega la exportación XLSX en 5/7 reportes.
+[33mbbf9f69[m Función de exportación funcional en los reportes con tabla. Falta corregir el resto de exportaciones.
+[33mf7dfb42[m Corrección para evitar que el usuario autenticado se inactive a sí mismo.
+[33m97eceeb[m Merge branch 'eleazar' of https://github.com/PatriciaFlores1/admin-clinica into eleazar
+[33ma34d513[m Merge branch 'eleazar' of https://github.com/PatriciaFlores1/admin-clinica into eleazar
+[33mfdc0e67[m Reportes y auditoría
+[33m8e44642[m Se agrega reporte de usuarios
+[33mab6a015[m Correccion - agregar citas
+[33m2f2802e[m Merge branch 'Flores' of https://github.com/PatriciaFlores1/admin-clinica into notificaciones
+[33m201c436[m Sincronizacion entre notificaciones header y notificaciones activies
+[33m7498fe4[m Actualizacion estado de notificacion
+[33mcddc124[m[33m ([m[1;31morigin/Flores[m[33m)[m mejora de graficas del admin
+[33ma333c36[m gráficos doctor frecuencia, modalida, sexo
+[33mf2ba546[m Estilo en notificaciones
+[33mf02dd91[m Mostrar notificaciones en vivo
+[33m6754a69[m Configurado reverb - envio de evento asincrono
+[33m49f5a97[m Actualizado notificaciones
+[33m6e5b3b2[m Notificaciones basicas para psicologas
+[33m2e53494[m[33m ([m[1;32medwinv2[m[33m)[m Ocultado - configuraciones
+[33ma2d968f[m Correccion - redirecciones en breadcum
+[33m7a7e40a[m gráficos doctor
+[33md2f7e7d[m[33m ([m[1;31morigin/edwinv2[m[33m)[m Horario de sabado
+[33mc9932ed[m Validacio usuario
+[33m2a11908[m Estilos para ocultar data personal
+[33mbecfde5[m Estilos - atencion de cita
+[33mfd88a5a[m Estilos expediente
+[33m72f078b[m Diseño de expediente
+[33m4643c17[m Correccion - manejo de salas
+[33m544d163[m Agregar sala por rol
+[33m087a7fd[m Menu de edicion de sala especifica
+[33m5c7e9c5[m Quitado iconos de pdf, etc
+[33mfb1959b[m Opciones de dropdown segun status de cita
+[33mc3268b1[m Actualizacion estados de citas
+[33m83dacc5[m Opcion de cancelar de citas
+[33m4e7ae25[m Detalles en cita
+[33m40edd13[m Contraseñas en formularios de agregar
+[33m30fe996[m Verificacion de contraseñas - crear usuarios
+[33md5c73a6[m Merge branch 'edwinv2' into eleazar
+[33mae0880c[m Se agregan vista para reportes y auditoria
+[33m8281deb[m Validacion de contraseñas en formularios
+[33mfd21359[m Validaciones - editar formulario de pacientes
+[33m76cb4b6[m Agregado validaciones - formulario de agregar paciente
+[33m929fa16[m Validacion en edicion de usuario - superadmin
+[33m39fd891[m Mejora en validaciones - para formulario de agregar doctor
+[33me35dc04[m Correccion - redireccion de logeo exitoso
+[33m015de12[m Corregido bug - al iniciar sesion no mostraba las vistas
+[33m6388ef7[m Login - redireccion sin 2fa
+[33ma646ae0[m Merge branch 'Flores' of https://github.com/PatriciaFlores1/admin-clinica into edwinv2
+[33m5c6189a[m Correcciones formularios - por carnet de pacientes
+[33m6b6ed76[m Actualizacion - busquedas de pacientes por carnet
+[33mc826882[m Actualizacion de alertas en editar paciente
+[33m1626cbf[m Edicion de horarios para doctor
+[33m55d1377[m The graph for the psicologo was added
+[33ma177e1e[m Agregado opcion para editar horarios - psicologos
+[33m6e49484[m Forma en que se muestran horarios para doctor
+[33m6e57079[m Validaciones - formulario agregar doctor
+[33m4a381e8[m[33m ([m[1;32medwinp[m[33m)[m Modificacion en agregar citas y editar
+[33mbd40540[m Completado datos de estudiante - en agendar cita
+[33m22aa3c7[m Actualizacion formulario para registrar pacientes
+[33mcc846a4[m Boton para agendar cita desde expediente de estudiante
+[33m7715694[m Merge remote-tracking branch 'origin/edwinp' into Flores # Please enter a commit message to explain why this merge is necessary, # especially if it merges an updated upstream into a topic branch. # # Lines starting with '#' will be ignored, and an empty message aborts # the commit.
+[33m48bec2d[m The graph for the student was added
+[33m6a5fbae[m Mensaje cuando no hay citas de un paciente
+[33m4ab8b60[m Actualizacion - mensajes de exito por notificaciones toastify
+[33m4f0767d[m Totals by design faculty
+[33mc5bd406[m Correccion - mensaje de alerta en validaciones
+[33m7d88042[m Mensaje de exito a atender cita
+[33m8ca3482[m Opcion de paciente ocultado
+[33m3888422[m Expediente estudiante
+[33m361ebc3[m added design of grafics of modality and frecuency
+[33m692ee99[m Added 2FA design to login
+[33m46b4c56[m Componente base de expediente clinico
+[33mc62aa43[m Correccion atencion cita
+[33m05915e4[m Alerta para filtrado sin resultados
+[33m77af335[m Correccion de filtros por rol
+[33m3c342a2[m Actualizado mensajes de editar cita
+[33mf397af2[m Agregado libreria toastify para notificaciones
+[33m2d9c52c[m Quitado opcion de pagos
+[33m3e874dd[m Gender and total data are added
+[33m1975e60[m modify header
+[33m2d7975c[m modify grafics psicologo
+[33made0467[m[33m ([m[1;32mmain[m[33m)[m Agregado modal para ver detalles de cita en calendario
+[33m6cbae53[m Agregar sala cuando se crea doctor
+[33m09a5245[m correccion validaciones al ingresar citas
+[33mb0a790b[m Validaciones al agendar cita
+[33mf292e07[m Agregar cita - traer materias por carrera
+[33me8aa348[m Validaciones en formularios para agendar cita y salas
+[33m466e29b[m Correccion campos para visualizar citas segun rol
+[33mf6b0a72[m Correccion en vistas de listas segun rol
+[33m8d5f1b0[m Agendacion de citas por rol
+[33m15ec918[m Lista de citas segun rol
+[33m58a01eb[m Listado de citas para estudiante
+[33m7af8f0b[m Modificado edicion de citas para estudiante
+[33m436baf4[m Edicion de citas para estudiante
+[33mb697f18[m Validaciones para agregar citas
+[33m651abef[m Mejoras formulario agendar citas
+[33m58a68e9[m Merge branch 'Flores' of https://github.com/PatriciaFlores1/admin-clinica into edwinp
+[33mf715b7b[m change the color
+[33mfcb1d05[m Agregado campo de modalidad de atencion de cita
+[33m9496f08[m add favicon
+[33mc4cd1a1[m add back-grafica frecuencia
+[33ma702b0e[m Corregido detalles para agregar citas
+[33m4137e0f[m Merge branch 'Flores' of https://github.com/PatriciaFlores1/admin-clinica into edwinp
+[33m62e50f0[m Add gráficos sexo y modalidad
+[33mffd8b78[m Merge branch 'Flores' of https://github.com/PatriciaFlores1/admin-clinica into edwinp
+[33mf7022da[m Definicion inicial de informacion a enviar en registro de citas
+[33mf8485c1[m Add graifico barras
+[33m9c29b1a[m Diseño inicial para agendar citas
+[33m8659799[m[33m ([m[1;31morigin/migrado[m[33m)[m migrated angular
+[33mbc186d6[m Guardando cambios antes de actualizar Angular 17
+[33me2e884f[m Guardando cambios antes de actualizar Angular 17
+[33me3d9aea[m Guardando cambios antes de actualizar Angular 17
+[33ma086410[m Guardando cambios antes de actualizar Angular
+[33m8108d21[m bk update
+[33m8fd7ba1[m add gráficos totales
+[33m997deaf[m Atencion de citas
+[33m32e9fa9[m Eliminacion de salas
+[33m7b0feb9[m Edicion de salas
+[33m2245d6e[m Componente para editar y eliminar
+[33ma1c14fa[m Registro de nueva sala
+[33mc6a3752[m Listado de salas
+[33mc4e04cd[m Componente agregar salas
+[33m6f6e17b[m Agregado menu de salas a menu de app
+[33mf98c9b4[m Texto de roles
+[33m43e01ed[m Formato de paginadores
+[33m58494d6[m Correcciones en textos
+[33m0f1cd37[m Estilos de formulario para inicio de sesión
+[33meeb4d77[m Correcciones en navbar
+[33mc00e020[m Agregado componente contacts
+[33m907ef7c[m Agregado componente about-us
+[33m792f015[m Componente welcome de app
+[33m8bb6983[m Traducciones de texto
+[33m520a2a0[m Agregado prettier para semantica de archivos ts
+[33m46698a5[m Correccion inicial para vistas
+[33m54fd288[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Update README.md
+[33m81d22b1[m Update README.md
+[33m071b8ee[m Update README.md
+[33m0ab6e0d[m first commit
