@@ -40,7 +40,7 @@ export class AddAppointmentsComponent {
   subjects: Array<any> = [];
 
   //
-  patient_id_to_seacrh: string = '';
+  patient_id_to_seacrh: Number = -1;
   patient_id_to_insert: string = '';
 
   last_user_subjects: Array<any> = [];
@@ -102,11 +102,11 @@ export class AddAppointmentsComponent {
 
     // Obtener patient_id si existe
     this.route.queryParams.subscribe((params) => {
-      if (params['patient_carnet']) {
-        this.patient_id_to_seacrh = params['patient_carnet'];
+      if (params['patient_id']) {
+        this.patient_id_to_seacrh = params['patient_id'];
         this.setPatientData(this.patient_id_to_seacrh);
       } else if (!this.IS_DOCTOR) {
-        this.setPatientData(this.user.carnet);
+        this.setPatientData(this.user.id);
       }
     });
   }
@@ -124,16 +124,16 @@ export class AddAppointmentsComponent {
     this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
   }
 
-  setPatientData(patient_carnet: string): void {
-    if (!patient_carnet) {
+  setPatientData(patient_id: Number): void {
+    if (!patient_id) {
       this.text_validation = 'Ingrese un carnet del estudiante';
       return;
     }
 
-    this.patient_id_to_seacrh = patient_carnet;
-    console.log('patient_carnet', patient_carnet);
+    this.patient_id_to_seacrh = patient_id;
+    console.log('patient_id', patient_id);
 
-    this.appointmentService.listSubjects(patient_carnet).subscribe(
+    this.appointmentService.listSubjects(patient_id).subscribe(
       (resp: any) => {
         // Limpiar datos antes de cargar nuevos
         this.subjects = [];

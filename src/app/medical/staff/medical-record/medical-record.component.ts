@@ -127,9 +127,9 @@ export class MedicalRecordComponent {
     }
   }
 
-  goToAddAppointment(patient_carnet: string) {
+  goToAddAppointment(patient_id: Number) {
     this.router.navigate(['/appointment-m/register'], {
-      queryParams: { patient_carnet }
+      queryParams: { patient_id }
     });
   }
 }
