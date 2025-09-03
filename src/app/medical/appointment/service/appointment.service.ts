@@ -2,12 +2,17 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { URL_SERVICIOS } from 'src/app/config/config';
 import { AuthService } from 'src/app/shared/auth/auth.service';
+import { StaffService } from '../../staff/service/staff.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AppointmentService {
-  constructor(public http: HttpClient, public authService: AuthService) {}
+  constructor(
+    public http: HttpClient,
+    public authService: AuthService,
+    public staffService: StaffService
+  ) {}
 
   listDegreePrograms() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });

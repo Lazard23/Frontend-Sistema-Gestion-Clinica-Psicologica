@@ -196,17 +196,23 @@
                 <div class="col-12 col-md-6 col-xl-6" *ngIf="IS_DOCTOR">
                   <div class="form-group local-forms">
                     <label>
-                      Ingrese el carnet del estudiante:
+                      Seleccione el estudiante:
                       <span class="login-danger">*</span>
                     </label>
-                    <input
+                    <select
                       class="form-control"
-                      [(ngModel)]="patient_id_to_seacrh"
-                      name="patient_id_to_seacrh"
-                      type="text"
-                    />
+                      [(ngModel)]="patient_id_to_insert"
+                      name="patient_id_to_insert"
+                      (change)="onPatientSelected($event)"
+                    >
+                      <option [ngValue]="''">-- Seleccionar paciente --</option>
+                      <option *ngFor="let p of patients" [ngValue]="p.id">
+                        {{ p.full_name }} ({{ p.carnet }})
+                      </option>
+                    </select>
                   </div>
                 </div>
+
                 <div class="col-12 col-md-6 col-xl-3" *ngIf="IS_DOCTOR">
                   <div class="form-group local-forms">
                     <button

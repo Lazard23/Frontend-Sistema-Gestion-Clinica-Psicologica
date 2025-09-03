@@ -3,6 +3,7 @@ import { AppointmentService } from '../service/appointment.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { ActivatedRoute } from '@angular/router';
+import { StaffService } from '../../staff/service/staff.service';
 
 @Component({
   selector: 'app-add-appointments',
@@ -22,6 +23,9 @@ export class AddAppointmentsComponent {
   student_id: string = '';
   email: string = '';
   carnet: string = '';
+
+  //select
+  patients: any[] = []; // aquí estarán los pacientes para el select
 
   //
   currentDateTime: string = '';
@@ -59,6 +63,7 @@ export class AddAppointmentsComponent {
     public appointmentService: AppointmentService,
     public authService: AuthService,
     private notification: NotificationService,
+    private staffService: StaffService,
     private route: ActivatedRoute
   ) {}
 
@@ -67,6 +72,14 @@ export class AddAppointmentsComponent {
     //Add 'implements OnInit' to the class.
     this.user = this.authService.user;
     this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
+    this.staffService.listUsers().subscribe({
+      next: (resp: any) => {
+        console.log('BUSCARR p', resp);
+        // Ajusta según cómo viene tu backend:
+        this.patients = resp.users?.data || [];
+      },
+      error: (err) => console.error('Error cargando pacientes', err)
+    });
 
     if (
       this.user.roles.includes('Super-Admin') ||
@@ -349,6 +362,16 @@ export class AddAppointmentsComponent {
 
     // Si al menos uno difiere, son distintos
     return codes1.some((code, index) => code !== codes2[index]);
+  }
+
+  onPatientSelected(event: any) {
+    const selectedId = this.patient_id_to_insert;
+    const selectedPatient = this.patients.find((p) => p.id === selectedId);
+
+    if (selectedPatient) {
+      this.patient_id_to_seacrh = selectedPatient.carnet;
+      console.log('Paciente seleccionado:', selectedPatient);
+    }
   }
 
   clearAll(): void {
