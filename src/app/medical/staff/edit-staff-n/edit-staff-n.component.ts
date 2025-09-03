@@ -12,7 +12,7 @@ import { NgForm } from '@angular/forms';
 export class EditStaffNComponent {
   @ViewChild('patientForm') patientForm!: NgForm;
 
-  public selectedValue!: string;
+  public selectedValue: Number = -1;
   public name: string = '';
   public surname: string = '';
   public mobile: string = '';
@@ -99,7 +99,11 @@ export class EditStaffNComponent {
     if (this.password) {
       formData.append('password', this.password);
     }
-    formData.append('role_id', this.selectedValue);
+    formData.append('role_id', this.selectedValue.toString());
+
+    if (this.selectedValue !== 3) {
+      formData.append('carnet', '');
+    }
 
     this.staffService.updateUser(this.staff_id, formData).subscribe((resp: any) => {
       console.log(resp);

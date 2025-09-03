@@ -11,7 +11,7 @@ import { NgForm } from '@angular/forms';
 export class AddStaffNComponent {
   @ViewChild('patientForm') patientForm!: NgForm;
 
-  public selectedValue!: string;
+  public selectedValue: Number = -1;
   public name: string = '';
   public surname: string = '';
   public mobile: string = '';
@@ -67,7 +67,11 @@ export class AddStaffNComponent {
     formData.append('carnet', this.carnet);
     formData.append('address', this.address);
     formData.append('password', this.password);
-    formData.append('role_id', this.selectedValue);
+    formData.append('role_id', this.selectedValue.toString());
+
+    if (this.selectedValue !== 3) {
+      formData.append('carnet', '');
+    }
 
     this.staffService.registerUser(formData).subscribe((resp: any) => {
       console.log(resp);
