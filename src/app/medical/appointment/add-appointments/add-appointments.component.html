@@ -34,14 +34,8 @@
                       Fecha de cita
                       <span class="login-danger">*</span>
                     </label>
-                    <input
-                      class="form-control datetimepicker"
-                      [(ngModel)]="date_appointment"
-                      name="birth_date"
-                      type="text"
-                      matInput
-                      [matDatepicker]="picker"
-                    />
+                    <input class="form-control datetimepicker" [(ngModel)]="date_appointment" name="birth_date"
+                      type="text" matInput [matDatepicker]="picker" />
                     <mat-datepicker #picker></mat-datepicker>
                     <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                   </div>
@@ -52,12 +46,8 @@
                       Hora
                       <span class="login-danger">*</span>
                     </label>
-                    <mat-select
-                      [(ngModel)]="hour"
-                      [ngModelOptions]="{ standalone: true }"
-                      class="form-control select"
-                      placeholder="Selecccionar hora"
-                    >
+                    <mat-select [(ngModel)]="hour" [ngModelOptions]="{ standalone: true }" class="form-control select"
+                      placeholder="Selecccionar hora">
                       <mat-option *ngFor="let data of hours" [value]="data.id">
                         {{ data.name }}
                       </mat-option>
@@ -70,12 +60,8 @@
                       Especialidades
                       <span class="login-danger">*</span>
                     </label>
-                    <mat-select
-                      [(ngModel)]="specialitie_id"
-                      [ngModelOptions]="{ standalone: true }"
-                      class="form-control select"
-                      placeholder="Seleccionar especialidad"
-                    >
+                    <mat-select [(ngModel)]="specialitie_id" [ngModelOptions]="{ standalone: true }"
+                      class="form-control select" placeholder="Seleccionar especialidad">
                       <mat-option *ngFor="let data of specialities" [value]="data.id">
                         {{ data.name }}
                       </mat-option>
@@ -89,21 +75,19 @@
                       Modalidad a ser atendido:
                       <span class="login-danger">*</span>
                     </label>
-                    <mat-select
-                      [(ngModel)]="appointment_modality"
-                      name="appointment_modality"
-                      class="form-control select"
-                      placeholder="Seleccione una modalidad"
-                    >
+                    <mat-select [(ngModel)]="appointment_modality" name="appointment_modality"
+                      class="form-control select" placeholder="Seleccione una modalidad">
                       <mat-option [value]="1">En línea</mat-option>
                       <mat-option [value]="2">Presencial</mat-option>
                     </mat-select>
                   </div>
                 </div>
 
+                <!-- Botones para ambos tipos de filtro -->
                 <div class="col-12 col-md-6 col-xl-3">
                   <div class="form-group local-forms">
-                    <button class="btn btn-sm btn-primary" (click)="filtro()">Ver cupos</button>
+                    <button class="btn btn-sm btn-primary me-2" (click)="filtro()">Ver cupos por hora</button>
+                    <button class="btn btn-sm btn-info" (click)="filtroDay()">Ver todos los cupos del día</button>
                   </div>
                 </div>
               </div>
@@ -114,10 +98,10 @@
                     <table class="table mb-0">
                       <thead>
                         <tr>
-                          <th>DOCTOR</th>
-                          <th>DISPONIBILIDAD</th>
+                          <th>PSICÓLOGO</th>
+                          <th>CUPOS DISPONIBLES</th>
                           <th>SALA</th>
-                          <th>VER</th>
+                          <th>ACCIONES</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -126,10 +110,9 @@
                             <td>{{ DOCTOR.doctor.full_name }}</td>
                             <td>{{ countDisponibilidad(DOCTOR) }}</td>
                             <td>{{ DOCTOR.doctor.room.name }}</td>
-
                             <td>
-                              <button class="btn btn-primary btn-sm" (click)="showSegment(DOCTOR)">
-                                +
+                              <button class="btn btn-primary btn-sm me-1" (click)="showSegment(DOCTOR)">
+                                Ver horarios
                               </button>
                             </td>
                           </tr>
@@ -138,35 +121,49 @@
                     </table>
                   </div>
                 </div>
-                <div class="col-4" *ngIf="DOCTOR_SELECTED">
-                  <div class="table-responsive">
-                    <table class="table mb-0">
-                      <thead>
-                        <tr>
-                          <th>HORA</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>
-                            <ng-container *ngFor="let SEGMENT of DOCTOR_SELECTED.segments">
-                              <div class="radio">
-                                <label>
-                                  <input
-                                    type="radio"
-                                    *ngIf="!SEGMENT.is_appointment"
-                                    name="radio"
-                                    (click)="selectSegment(SEGMENT)"
-                                  />
-                                  {{ SEGMENT.format_segment.format_hour_start }}
-                                  a {{ SEGMENT.format_segment.format_hour_end }}
-                                </label>
-                              </div>
-                            </ng-container>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                
+                <!-- Panel de horarios (se muestra cuando se selecciona un doctor) -->
+                <div class="col-4" *ngIf="DOCTOR_SELECTED && !showAllSchedules">
+                  <div class="card">
+                    <div class="card-header">
+                      <h5>Horarios disponibles - {{ DOCTOR_SELECTED.doctor.full_name }}</h5>
+                    </div>
+                    <div class="card-body">
+                      <div class="time-slots">
+                        <div *ngFor="let SEGMENT of DOCTOR_SELECTED.segments" class="time-slot mb-2">
+                          <button
+                            [class]="getSegmentButtonClass(SEGMENT)"
+                            [disabled]="SEGMENT.is_appointment"
+                            (click)="!SEGMENT.is_appointment && selectSegment(SEGMENT)">
+                            {{ SEGMENT.format_segment.format_hour_start }} - {{ SEGMENT.format_segment.format_hour_end }}
+                            <span *ngIf="isSegmentSelected(SEGMENT)" class="selected-tick">✓</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Panel para ver todos los horarios de un psicólogo -->
+                <div class="col-4" *ngIf="showAllSchedules && selectedDoctorSchedules">
+                  <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                      <h5>Todos los horarios - {{ selectedDoctorSchedules.doctor.full_name }}</h5>
+                      <button class="btn btn-sm btn-close" (click)="closeAllSchedules()"></button>
+                    </div>
+                    <div class="card-body">
+                      <div class="time-slots">
+                        <div *ngFor="let schedule of selectedDoctorSchedules.schedules" class="time-slot mb-2">
+                          <button
+                            [class]="getScheduleButtonClass(schedule)"
+                            [disabled]="schedule.is_appointment"
+                            (click)="!schedule.is_appointment && selectSchedule(schedule)">
+                            {{ schedule.format_segment.format_hour_start }} - {{ schedule.format_segment.format_hour_end }}
+                            <span *ngIf="isScheduleSelected(schedule)" class="selected-tick">✓</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -176,18 +173,14 @@
                       <div class="alert alert-warning alert-dismissible fade show" role="alert">
                         <strong>!</strong>
                         {{ text_validation }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          (click)="text_validation = ''"
-                          aria-label="Close"
-                        ></button>
+                        <button type="button" class="btn-close" (click)="text_validation = ''"
+                          aria-label="Close"></button>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-
+              
               <div class="row align-items-center py-4">
                 <div class="col-12 py-4">
                   <h4>Datos del paciente:</h4>
@@ -199,20 +192,13 @@
                       Ingrese el carnet del estudiante:
                       <span class="login-danger">*</span>
                     </label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="patient_id_to_seacrh"
-                      name="patient_id_to_seacrh"
-                      type="text"
-                    />
+                    <input class="form-control" [(ngModel)]="patient_id_to_seacrh" name="patient_id_to_seacrh"
+                      type="text" />
                   </div>
                 </div>
                 <div class="col-12 col-md-6 col-xl-3" *ngIf="IS_DOCTOR">
                   <div class="form-group local-forms">
-                    <button
-                      class="btn btn-sm btn-primary"
-                      (click)="setPatientData(patient_id_to_seacrh)"
-                    >
+                    <button class="btn btn-sm btn-primary" (click)="setPatientData(patient_id_to_seacrh)">
                       Buscar estudiante
                     </button>
                   </div>
@@ -220,78 +206,42 @@
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>Nombres</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="name"
-                      name="name"
-                      type="text"
-                      readonly
-                    />
+                    <input class="form-control" [(ngModel)]="name" name="name" type="text" readonly />
                   </div>
                 </div>
 
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>Apellidos</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="surname"
-                      name="surname"
-                      type="text"
-                      readonly
-                    />
+                    <input class="form-control" [(ngModel)]="surname" name="surname" type="text" readonly />
                   </div>
                 </div>
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>Teléfono</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="mobile"
-                      name="mobile"
-                      type="text"
-                      readonly
-                    />
+                    <input class="form-control" [(ngModel)]="mobile" name="mobile" type="text" readonly />
                   </div>
                 </div>
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>Carnet</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="carnet"
-                      name="carnet"
-                      type="text"
-                      readonly
-                    />
+                    <input class="form-control" [(ngModel)]="carnet" name="carnet" type="text" readonly />
                   </div>
                 </div>
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
                     <label>Correo institucional</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="email"
-                      type="email"
-                      name="email"
-                      readonly
-                    />
+                    <input class="form-control" [(ngModel)]="email" type="email" name="email" readonly />
                   </div>
                 </div>
 
                 <div class="col-12">
                   <div class="form-group local-forms">
                     <label>Lugar donde reside:</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="direction"
-                      name="direction"
-                      type="text"
-                      readonly
-                    />
+                    <input class="form-control" [(ngModel)]="direction" name="direction" type="text" readonly />
                   </div>
                 </div>
               </div>
@@ -306,12 +256,8 @@
                       Modalidad en la que estudia:
                       <span class="login-danger">*</span>
                     </label>
-                    <mat-select
-                      [(ngModel)]="modality"
-                      name="modality"
-                      class="form-control select"
-                      placeholder="Seleccione una modalidad"
-                    >
+                    <mat-select [(ngModel)]="modality" name="modality" class="form-control select"
+                      placeholder="Seleccione una modalidad">
                       <mat-option [value]="1">En línea</mat-option>
                       <mat-option [value]="2">Presencial</mat-option>
                     </mat-select>
@@ -324,13 +270,9 @@
                       Escuela donde está inscrito:
                       <span class="login-danger">*</span>
                     </label>
-                    <mat-select
-                      [(ngModel)]="degree_program_id"
-                      [ngModelOptions]="{ standalone: true }"
-                      class="form-control select"
-                      placeholder="Seleccione su facultad"
-                      (selectionChange)="onDegreeProgramChange()"
-                    >
+                    <mat-select [(ngModel)]="degree_program_id" [ngModelOptions]="{ standalone: true }"
+                      class="form-control select" placeholder="Seleccione su facultad"
+                      (selectionChange)="onDegreeProgramChange()">
                       <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
                         {{ data.name }}
                       </mat-option>
@@ -347,40 +289,25 @@
 
                     <!-- Input y botón en la misma línea -->
                     <div class="d-flex">
-                      <mat-select
-                        [(ngModel)]="actual_subject"
-                        [ngModelOptions]="{ standalone: true }"
-                        class="form-control select me-2"
-                        placeholder="Seleccione una materia"
-                      >
+                      <mat-select [(ngModel)]="actual_subject" [ngModelOptions]="{ standalone: true }"
+                        class="form-control select me-2" placeholder="Seleccione una materia">
                         <mat-option *ngFor="let subj of subjectsAvailable" [value]="subj">
                           {{ subj.code }} - {{ subj.name }}
                         </mat-option>
                       </mat-select>
 
-                      <button
-                        type="button"
-                        (click)="addSubject()"
-                        class="btn btn-primary"
-                        [disabled]="subjects.length >= 5 || !actual_subject"
-                      >
+                      <button type="button" (click)="addSubject()" class="btn btn-primary"
+                        [disabled]="subjects.length >= 5 || !actual_subject">
                         +
                       </button>
                     </div>
 
                     <!-- Materias agregadas en horizontal -->
                     <div class="mt-2">
-                      <span
-                        *ngFor="let subject of subjects; let i = index"
-                        class="badge bg-secondary me-1"
-                      >
+                      <span *ngFor="let subject of subjects; let i = index" class="badge bg-secondary me-1">
                         {{ subject.code }}
-                        <button
-                          type="button"
-                          class="btn-close btn-close-white btn-sm ms-2"
-                          aria-label="Eliminar"
-                          (click)="removeSubject(i)"
-                        ></button>
+                        <button type="button" class="btn-close btn-close-white btn-sm ms-2" aria-label="Eliminar"
+                          (click)="removeSubject(i)"></button>
                       </span>
                     </div>
                   </div>
@@ -412,11 +339,8 @@
                 <div class="ratio ratio-16x9 rounded border">
                   <iframe
                     src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.976488015573!2d-89.20404782493385!3d13.719873286668602!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f6330845876a2ed%3A0x627ae6cb30d216cf!2sAuditorio%20Miguel%20Marmol!5e0!3m2!1ses!2ssv!4v1750368121702!5m2!1ses!2ssv"
-                    style="border: 0"
-                    allowfullscreen=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                  ></iframe>
+                    style="border: 0" allowfullscreen="" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
               </div>
 
