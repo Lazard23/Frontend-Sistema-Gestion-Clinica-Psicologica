@@ -58,6 +58,7 @@ export class AddAppointmentsComponent {
 
   //parametros
   patient_id?: number;
+  PATIENT_IS_STUDENT: boolean = false;
 
   constructor(
     public appointmentService: AppointmentService,
@@ -72,24 +73,26 @@ export class AddAppointmentsComponent {
     //Add 'implements OnInit' to the class.
     this.user = this.authService.user;
     this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
-    this.staffService.listUsers().subscribe({
-      next: (resp: any) => {
-        console.log('BUSCARR p', resp);
-        // Ajusta según cómo viene tu backend:
-        this.patients = resp.users?.data || [];
-      },
-      error: (err) => console.error('Error cargando pacientes', err)
-    });
+
+    console.log('USUARIO LOGEADO', this.user);
 
     if (
       this.user.roles.includes('Super-Admin') ||
       this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
     ) {
       this.IS_DOCTOR = true;
+
+      this.staffService.listUsers().subscribe({
+        next: (resp: any) => {
+          console.log('BUSCARR p', resp);
+          // Ajusta según cómo viene tu backend:
+          this.patients = resp.users?.data || [];
+        },
+        error: (err) => console.error('Error cargando pacientes', err)
+      });
+    } else if (this.user.roles.some((r: string) => r.toLocaleLowerCase().includes('estudiante'))) {
+      this.PATIENT_IS_STUDENT = true;
     }
-
-    console.log('USUARIO LOGEADO', this.user);
-
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
@@ -151,8 +154,15 @@ export class AddAppointmentsComponent {
           return;
         }
 
-        if (!resp?.subjects || resp.subjects.length === 0) {
-          this.text_validation = 'El usuario no tiene materias registradas';
+        this.PATIENT_IS_STUDENT = !!resp.is_student;
+
+        if (!this.PATIENT_IS_STUDENT) {
+          console.log('El usuario no es estudiante');
+        }
+
+        if (resp.is_student && (!resp.subjects || resp.subjects.length === 0)) {
+          this.text_validation = 'El estudiante no tiene materias registradas';
+          return;
         }
         // Cargar nuevas materias
 
@@ -369,7 +379,10 @@ export class AddAppointmentsComponent {
     const selectedPatient = this.patients.find((p) => p.id === selectedId);
 
     if (selectedPatient) {
-      this.patient_id_to_seacrh = selectedPatient.carnet;
+      console.log('selected', selectedPatient.role);
+
+      this.patient_id_to_seacrh = selectedPatient.id;
+
       console.log('Paciente seleccionado:', selectedPatient);
     }
   }

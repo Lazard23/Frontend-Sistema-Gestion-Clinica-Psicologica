@@ -264,19 +264,6 @@
 
                 <div class="col-12 col-md-6 col-xl-4">
                   <div class="form-group local-forms">
-                    <label>Carnet</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="carnet"
-                      name="carnet"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
                     <label>Correo institucional</label>
                     <input
                       class="form-control"
@@ -287,7 +274,18 @@
                     />
                   </div>
                 </div>
-
+                <div class="col-12 col-md-6 col-xl-4" *ngIf="PATIENT_IS_STUDENT">
+                  <div class="form-group local-forms">
+                    <label>Carnet</label>
+                    <input
+                      class="form-control"
+                      [(ngModel)]="carnet"
+                      name="carnet"
+                      type="text"
+                      readonly
+                    />
+                  </div>
+                </div>
                 <div class="col-12">
                   <div class="form-group local-forms">
                     <label>Lugar donde reside:</label>
@@ -302,7 +300,7 @@
                 </div>
               </div>
 
-              <div class="row align-items-center py-4">
+              <div class="row align-items-center py-4" *ngIf="PATIENT_IS_STUDENT">
                 <div class="col-12 py-4">
                   <h4>Estudios:</h4>
                 </div>
