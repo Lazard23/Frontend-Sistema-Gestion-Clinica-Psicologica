@@ -242,50 +242,56 @@ export class AddAppointmentsComponent {
       return;
     }
 
-    if (!this.modality) {
-      this.notification.showWarning('Debe seleccionar la modalidad de estudio.');
-      return;
-    }
-
-    if (!this.degree_program_id || this.degree_program_id === 0) {
-      this.notification.showWarning('Debe seleccionar una carrera/un programa.');
-      return;
-    }
-
-    if (!this.subjects.length) {
-      this.notification.showWarning('Debe ingresar al menos una materia que esté cursando.');
-      return;
-    }
-
     if (!this.patient_id_to_insert) {
-      this.notification.showError('Debe asociar un estudiante a la cita.');
+      this.notification.showError('Debe asociar un paciente a la cita.');
       return;
     }
 
-    let data = {
+    // Datos generales
+    let data: any = {
       doctor_id: this.DOCTOR_SELECTED.doctor.id,
       patient_id: this.patient_id_to_insert,
       date_appointment: this.date_appointment,
       specialitie_id: this.specialitie_id,
       doctor_schedule_join_hour_id: this.selected_segment_hour.id,
-      modality: this.modality,
-      degree_program_id: this.degree_program_id,
-      subjects: this.subjects,
-      modality_id: this.appointment_modality,
-      subjects_are_different: this.codesAreDifferent(this.last_user_subjects, this.subjects)
+      modality_id: this.appointment_modality
     };
+
+    // Solo si el paciente es estudiante
+    if (this.PATIENT_IS_STUDENT) {
+      if (!this.modality) {
+        this.notification.showWarning('Debe seleccionar la modalidad de estudio.');
+        return;
+      }
+
+      if (!this.degree_program_id || this.degree_program_id === 0) {
+        this.notification.showWarning('Debe seleccionar una carrera/un programa.');
+        return;
+      }
+
+      if (!this.subjects.length) {
+        this.notification.showWarning('Debe ingresar al menos una materia que esté cursando.');
+        return;
+      }
+
+      data = {
+        ...data,
+        modality: this.modality,
+        degree_program_id: this.degree_program_id,
+        subjects: this.subjects,
+        subjects_are_different: this.codesAreDifferent(this.last_user_subjects, this.subjects)
+      };
+    }
 
     console.log('LA CITA SE AREGARA CON: ', data);
 
     this.appointmentService.registerAppointment(data).subscribe(
       (resp: any) => {
         console.log(resp);
-
         this.notification.showSuccess('LA CITA MEDICA SE REGISTRO CON EXITO');
       },
       (error: any) => {
         console.log('Error al registrar la cita:', error);
-
         this.notification.showError(
           'Error al registrar la cita. Verifica que no hayas llevado ya esas materias.'
         );
