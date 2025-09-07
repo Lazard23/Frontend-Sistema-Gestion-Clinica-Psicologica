@@ -207,7 +207,7 @@
                     >
                       <option [ngValue]="''">-- Seleccionar paciente --</option>
                       <option *ngFor="let p of patients" [ngValue]="p.id">
-                        {{ p.full_name }} ({{ p.carnet }})
+                        {{ p.full_name }} ({{ p.email }})
                       </option>
                     </select>
                   </div>
