@@ -229,16 +229,6 @@
 
                 <div class="col-12 col-md-6 col-xl-6" *ngIf="IS_DOCTOR">
                   <div class="form-group local-forms">
-                    <label>
-                      Seleccione el estudiante:
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="patient_id_to_seacrh"
-                      name="patient_id_to_seacrh"
-                      type="text"
-                    />
                     <select
                       class="form-control"
                       [(ngModel)]="patient_id_to_insert"
@@ -296,19 +286,6 @@
                       class="form-control"
                       [(ngModel)]="mobile"
                       name="mobile"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>Carnet</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="carnet"
-                      name="carnet"
                       type="text"
                       readonly
                     />

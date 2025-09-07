@@ -197,9 +197,6 @@ export class AddAppointmentsComponent {
         // Verificación de materias fusionada
         if (resp.is_student && (!resp.subjects || resp.subjects.length === 0)) {
           this.text_validation = 'El estudiante no tiene materias registradas';
-          return;
-        } else if (!resp?.subjects || resp.subjects.length === 0) {
-          this.text_validation = 'El usuario no tiene materias registradas';
         }
 
         // Cargar nuevas materias
