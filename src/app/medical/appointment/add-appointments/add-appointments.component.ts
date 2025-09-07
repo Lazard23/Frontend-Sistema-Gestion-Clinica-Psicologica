@@ -116,12 +116,7 @@ export class AddAppointmentsComponent {
     // Fusionando la lógica de obtener patient_id/carnet
     this.route.queryParams.subscribe((params) => {
       if (params['patient_id']) {
-        // Lógica de edwin
         this.patient_id_to_seacrh = params['patient_id'];
-        this.setPatientData(this.patient_id_to_seacrh);
-      } else if (params['patient_carnet']) {
-        // Lógica de rikelmy
-        this.patient_id_to_seacrh = params['patient_carnet'];
         this.setPatientData(this.patient_id_to_seacrh);
       } else if (!this.IS_DOCTOR) {
         // Fusionar ambas lógicas
@@ -143,7 +138,7 @@ export class AddAppointmentsComponent {
     this.currentDateTime = now.toLocaleString('es-SV', options); // Ej: 18/07/2025, 09:25 a. m.
   }
 
-  // Método de rikelmy para formatear fechas
+  // formatear fechas
   formatDate(date: any): string {
     if (!date) return 'Fecha no disponible';
 
@@ -187,14 +182,14 @@ export class AddAppointmentsComponent {
           return;
         }
 
-        // Lógica de edwin para PATIENT_IS_STUDENT
+        // si el paciente es estudiante
         this.PATIENT_IS_STUDENT = !!resp.is_student;
 
         if (!this.PATIENT_IS_STUDENT) {
           console.log('El usuario no es estudiante');
         }
 
-        // Verificación de materias fusionada
+        // Si es estudiante y no tiene materias
         if (resp.is_student && (!resp.subjects || resp.subjects.length === 0)) {
           this.text_validation = 'El estudiante no tiene materias registradas';
         }
@@ -258,7 +253,7 @@ export class AddAppointmentsComponent {
     this.subjects.splice(index, 1);
   }
 
-  // Métodos de rikelmy para mejorar la visualización de horarios seleccionados
+  // mejorar la visualización de horarios seleccionados
   isSegmentSelected(segment: any): boolean {
     return this.selectedSegment && this.selectedSegment.id === segment.id;
   }
@@ -306,20 +301,20 @@ export class AddAppointmentsComponent {
     this.notification.showSuccess('Horario seleccionado correctamente.');
   }
 
-  // Método de rikelmy para ver todos los horarios de un psicólogo específico
+  // ver todos los horarios de un psicólogo específico
   viewAllSchedules(doctor: any) {
     this.selectedDoctorSchedules = doctor;
     this.showAllSchedules = true;
     this.DOCTOR_SELECTED = null; // Ocultar el panel de horarios normales
   }
 
-  // Método de rikelmy para cerrar la vista de todos los horarios
+  // cerrar la vista de todos los horarios
   closeAllSchedules() {
     this.showAllSchedules = false;
     this.selectedDoctorSchedules = null;
   }
 
-  // Método de rikelmy para limpiar selecciones
+  // para limpiar selecciones
   clearSelection() {
     this.DOCTOR_SELECTED = null;
     this.showAllSchedules = false;
@@ -369,7 +364,6 @@ export class AddAppointmentsComponent {
       }
     }
 
-    // Confirmación de rikelmy
     const doctorName = this.DOCTOR_SELECTED
       ? this.DOCTOR_SELECTED.doctor.full_name
       : this.selectedDoctorSchedules.doctor.full_name;
@@ -418,7 +412,7 @@ export class AddAppointmentsComponent {
       (resp: any) => {
         console.log(resp);
         this.notification.showSuccess('LA CITA MEDICA SE REGISTRO CON EXITO');
-        this.clearForm(); // de rikelmy
+        this.clearForm();
       },
       (error: any) => {
         console.log('Error al registrar la cita:', error);
@@ -470,7 +464,7 @@ export class AddAppointmentsComponent {
     );
   }
 
-  // Nuevo método de rikelmy para obtener todos los horarios del día
+  // obtener todos los horarios del día
   filtroDay() {
     this.clearSelection();
 
@@ -544,7 +538,6 @@ export class AddAppointmentsComponent {
     return codes1.some((code, index) => code !== codes2[index]);
   }
 
-  // Método de edwin
   onPatientSelected(event: any) {
     const selectedId = this.patient_id_to_insert;
     const selectedPatient = this.patients.find((p) => p.id === selectedId);
@@ -558,7 +551,7 @@ export class AddAppointmentsComponent {
     }
   }
 
-  // Método de rikelmy para limpiar el formulario
+  //limpiar el formulario
   clearForm() {
     this.clearSelection();
     this.DOCTORS = [];
