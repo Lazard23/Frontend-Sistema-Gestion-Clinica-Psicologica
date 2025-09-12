@@ -38,6 +38,8 @@ export class AddAppointmentsComponent {
   direction: string = '';
   actual_subject: any = null;
   subjects: Array<any> = [];
+  academic_cycle: Number = 0;
+  cycles: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   // Fusionando las diferencias de tipos entre Number y string
   patient_id_to_seacrh: Number | string = -1;
@@ -222,6 +224,11 @@ export class AddAppointmentsComponent {
         // Mensaje específico si no es estudiante
       }
     );
+  }
+
+  onCycleChange(): void {
+    console.log('Ciclo académico seleccionado:', this.academic_cycle);
+    // Aquí puedes agregar la lógica que se ejecutará cuando cambie el ciclo
   }
 
   onDegreeProgramChange(): void {

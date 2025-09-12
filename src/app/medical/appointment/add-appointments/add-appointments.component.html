@@ -372,6 +372,26 @@
                   </div>
                 </div>
 
+                <!-- En tu archivo HTML -->
+                <div class="col-12 col-md-6 col-xl-4">
+                  <div class="form-group local-forms">
+                    <label>
+                      Ciclo Académico:
+                      <span class="login-danger">*</span>
+                    </label>
+                    <select
+                      class="form-control select"
+                      [(ngModel)]="academic_cycle"
+                      (change)="onCycleChange()"
+                    >
+                      <option value="" disabled selected>Seleccione el ciclo</option>
+                      <option *ngFor="let cycle of cycles" [value]="cycle">
+                        {{ cycle }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
                     <label>
