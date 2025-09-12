@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { ActivatedRoute } from '@angular/router';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
 
 @Component({
   selector: 'app-edit-appointments',
@@ -31,10 +33,20 @@ export class EditAppointmentsComponent {
   public text_validation: string = '';
   public appointment_id: any;
   public appointment_selected: any;
+
+  showAllSchedules: boolean = false;
+  selectedDoctorSchedules: any = null;
+
+  selectedSegment: any = null;
+  selectedSchedule: any = null;
+
+  activeFilter: string = ''
+
   constructor(
     public appointmentService: AppointmentService,
     public activedRoute: ActivatedRoute,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -50,7 +62,7 @@ export class EditAppointmentsComponent {
       this.specialities = resp.specialities;
 
       this.appointmentService.showAppointment(this.appointment_id).subscribe((resp: any) => {
-        console.log('La cita ecogida, es:', resp);
+        console.log('La cita escogida, es:', resp);
         this.appointment_selected = resp.appointment;
         // Datos del paciente
         this.name = this.appointment_selected.patient.name;
@@ -70,13 +82,122 @@ export class EditAppointmentsComponent {
       });
     });
   }
-  save() {
+
+  // Método para formatear fechas
+  formatDate(date: any): string {
+    if (!date) return 'Fecha no disponible';
+    
+    try {
+      const dateObj = new Date(date);
+      return dateObj.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    } catch (error) {
+      return 'Fecha no disponible';
+    }
+  }
+
+  // Método para limpiar completamente la visualización
+  clearAll() {
+    this.clearSelection();
+    this.DOCTORS = [];
+    this.showAllSchedules = false;
+    this.selectedDoctorSchedules = null;
+    this.activeFilter = '';
+  }
+
+  // Método para limpiar selecciones
+  clearSelection() {
+    this.DOCTOR_SELECTED = null;
+    //this.showAllSchedules = false;
+    //this.selectedDoctorSchedules = null;
+    this.selectedSegment = null;
+    this.selectedSchedule = null;
+    this.selected_segment_hour = null;
+  }
+
+  // Métodos para mejorar la visualización de horarios seleccionados
+  isSegmentSelected(segment: any): boolean {
+    return this.selectedSegment && this.selectedSegment.id === segment.id;
+  } 
+  
+  isScheduleSelected(schedule: any): boolean {
+    return this.selectedSchedule && this.selectedSchedule.id === schedule.id;
+  }
+  getSegmentButtonClass(segment: any): string {
+    if (segment.is_appointment) {
+      return 'btn btn-sm w-100 btn-secondary disabled';
+    } else if (this.isSegmentSelected(segment)) {
+      return 'btn btn-sm w-100 btn-success';
+    } else {
+      return 'btn btn-sm w-100 btn-outline-primary';
+    }
+  }
+
+  getScheduleButtonClass(schedule: any): string {
+    if (schedule.is_appointment) {
+      return 'btn btn-sm w-100 btn-secondary disabled';
+    } else if (this.isScheduleSelected(schedule)) {
+      return 'btn btn-sm w-100 btn-success';
+    } else {
+      return 'btn btn-sm w-100 btn-outline-success';
+    }
+  }
+
+  selectSegment(SEGMENT: any) {
+    this.selectedSegment = SEGMENT;
+    this.selected_segment_hour = SEGMENT;
+    this.selectedSchedule = null;
+  }
+
+  selectSchedule(schedule: any) {
+    if (schedule.is_appointment) {
+      this.notification.showWarning('Este horario ya está ocupado. Por favor seleccione otro.');
+      return;
+    }
+
+    this.selectedSchedule = schedule;
+    this.selected_segment_hour = schedule;
+    this.selectedSegment = null; // Limpiar selección del otro panel
+    this.showAllSchedules = false;
+    this.notification.showSuccess('Horario seleccionado correctamente.');
+  }
+
+  // Método para ver todos los horarios de un psicólogo específico
+  viewAllSchedules(doctor: any) {
+    this.clearSelection();
+    this.selectedDoctorSchedules = doctor;
+    this.showAllSchedules = true;
+    this.DOCTOR_SELECTED = null; // Ocultar el panel de horarios normales
+  }
+
+  // Método para cerrar la vista de todos los horarios
+  closeAllSchedules() {
+    this.showAllSchedules = false;
+    this.selectedDoctorSchedules = null;
+  }  
+
+  async save() {
     this.text_validation = '';
 
     if (!this.date_appointment || !this.specialitie_id) {
       this.text_validation = 'LOS CAMPOS SON NECESARIOS (LA FECHA , LA ESPECIALIDAD)';
       return;
     }
+
+    // Validación adicional: Si se ha seleccionado un doctor diferente al original,
+    // debe haberse seleccionado un horario
+    const selectedDoctorId = this.DOCTOR_SELECTED ? this.DOCTOR_SELECTED.doctor.id : null;
+    const originalDoctorId = this.appointment_selected.doctor.id;
+
+    if (selectedDoctorId && selectedDoctorId !== originalDoctorId && !this.selected_segment_hour) {
+      this.text_validation = 'DEBE SELECCIONAR UN HORARIO PARA EL NUEVO PSICÓLOGO';
+      return;
+    }
+
     if (
       new Date(this.date_appointment).getTime() !=
       new Date(this.appointment_selected.date_appointment).getTime()
@@ -88,8 +209,45 @@ export class EditAppointmentsComponent {
     }
     // || !this.selected_segment_hour
 
+    // Obtener información para la confirmación
+    // Si no hay horario seleccionado, usar el horario original de la cita
+    let doctorName, selectedTime;
+    
+    if (this.DOCTOR_SELECTED) {
+      doctorName = this.DOCTOR_SELECTED.doctor.full_name;
+      
+      if (this.selected_segment_hour) {
+        selectedTime = `${this.selected_segment_hour.format_segment.format_hour_start} - ${this.selected_segment_hour.format_segment.format_hour_end}`;
+      } else {
+        // Si se seleccionó un nuevo doctor pero no un horario, mostrar error
+        this.text_validation = 'DEBE SELECCIONAR UN HORARIO PARA EL NUEVO PSICÓLOGO';
+        return;
+      }
+    } else {
+      doctorName = this.appointment_selected.doctor.full_name;
+      selectedTime = `${this.appointment_selected.segment_hour.format_segment.format_hour_start} - ${this.appointment_selected.segment_hour.format_segment.format_hour_end}`;
+    }
+
+    // Crear mensaje de confirmación
+    const confirmMessage = `¿Está seguro que quiere actualizar la cita con el psicólogo ${doctorName} para el ${this.formatDate(this.date_appointment)} a las ${selectedTime}?`;
+
+    // Abrir diálogo de confirmación personalizado
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: { message: confirmMessage },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    // Si el usuario cancela, no proceder con el registro
+    if (!result) {
+      return;
+    }
+
     let data = {
-      doctor_id: this.DOCTOR_SELECTED.doctor.id,
+      doctor_id: this.DOCTOR_SELECTED? this.DOCTOR_SELECTED.doctor.id : this.appointment_selected.doctor.id,
       date_appointment: this.date_appointment,
       specialitie_id: this.specialitie_id,
       doctor_schedule_join_hour_id: this.selected_segment_hour
@@ -104,20 +262,64 @@ export class EditAppointmentsComponent {
         this.text_validation = resp.message_text;
       } else {
         this.notification.showSuccess('La cita se actualizó con éxito');
+        this.updateAppointmentInfo(data);
+        this.clearAll();
       }
     });
   }
 
-  onDateChange($event: any) {
-    this.DOCTORS = [];
-    this.selected_segment_hour = null;
-    this.DOCTOR_SELECTED = null;
+  // Nuevo método para actualizar la información de la cita
+updateAppointmentInfo(updatedData: any) {
+  // Actualizar el doctor si se cambió
+  if (this.DOCTOR_SELECTED && this.DOCTOR_SELECTED.doctor) {
+    this.appointment_selected.doctor = this.DOCTOR_SELECTED.doctor;
   }
+
+  // Actualizar la fecha de la cita
+  this.appointment_selected.date_appointment = this.date_appointment;
+
+  // Actualizar el horario si se seleccionó uno nuevo
+  if (this.selected_segment_hour) {
+    this.appointment_selected.segment_hour = {
+      format_segment: {
+        format_hour_start: this.selected_segment_hour.format_segment.format_hour_start,
+        format_hour_end: this.selected_segment_hour.format_segment.format_hour_end
+      }
+    };
+    
+    this.appointment_selected.doctor_schedule_join_hour_id = this.selected_segment_hour.id;
+  }
+
+  // Actualizar la especialidad
+  this.appointment_selected.specialitie_id = this.specialitie_id;
+
+  // Actualizar la modalidad
+  this.appointment_selected.modality_id = this.appointment_modality;
+  }
+
+  onDateChange($event: any) {
+    //this.DOCTORS = [];
+    //this.selected_segment_hour = null;
+    //this.DOCTOR_SELECTED = null;
+    this.clearAll();
+  }
+
   filtro() {
-    let data = {
+    this.clearAll();
+    this.activeFilter = 'hour';
+    
+    this.text_validation = '';
+
+    if (!this.date_appointment || !this.hour || !this.specialitie_id) {
+      this.text_validation = 'Debe seleccionar fecha, hora y especialidad para buscar disponibilidad.';
+      return;
+    }
+
+    const data = {
       date_appointment: this.date_appointment,
       hour: this.hour,
-      specialitie_id: this.specialitie_id
+      specialitie_id: this.specialitie_id,
+      appointment_id: this.appointment_id
     };
     this.appointmentService.listFilter(data).subscribe(
       (resp: any) => {
@@ -125,8 +327,8 @@ export class EditAppointmentsComponent {
         this.DOCTORS = resp.doctors;
 
         if (!resp.doctors || resp.doctors.length === 0) {
-          this.DOCTORS = []; // Limpiar listado
-          this.DOCTOR_SELECTED = null;
+          //this.DOCTORS = []; // Limpiar listado
+          //this.DOCTOR_SELECTED = null;
           this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
           return;
         }
@@ -151,18 +353,51 @@ export class EditAppointmentsComponent {
     );
   }
 
+  // Método para obtener todos los horarios del día
+  filtroDay() {
+    //this.clearSelection(); // Limpiar selecciones anteriores
+    this.clearAll();
+    this.activeFilter = 'day';
+    
+    this.text_validation = '';
+
+    if (!this.date_appointment || !this.specialitie_id) {
+      this.text_validation = 'Debe seleccionar fecha y especialidad para buscar disponibilidad.';
+      return;
+    }
+
+    const data = {
+      date_appointment: this.date_appointment,
+      specialitie_id: this.specialitie_id,
+      appointment_id: this.appointment_id
+    };
+
+    this.appointmentService.listFilterDay(data).subscribe(
+      (resp: any) => {
+        if (!resp.doctors || resp.doctors.length === 0) {
+          //this.DOCTORS = [];
+          //this.DOCTOR_SELECTED = null;
+          this.text_validation = 'No hay horarios disponibles para esa fecha.';
+          return;
+        }
+
+        this.text_validation = '';
+        this.DOCTORS = resp.doctors;
+      },
+      (error: any) => {
+        console.error('Error al filtrar doctores:', error);
+        this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+      }
+    );
+  }
+
   isDoctorSelected(DOCTOR: any) {
     if (DOCTOR.doctor.id == this.appointment_selected.doctor_id) {
       return true;
     }
     return false;
   }
-  isSegmentSelected(SEGMENT: any) {
-    if (SEGMENT.id == this.appointment_selected.doctor_schedule_join_hour_id) {
-      return true;
-    }
-    return false;
-  }
+  
   countDisponibilidad(DOCTOR: any) {
     let SEGMENTS = [];
     SEGMENTS = DOCTOR.segments.filter((item: any) => !item.is_appointment);
@@ -170,11 +405,9 @@ export class EditAppointmentsComponent {
   }
 
   showSegment(DOCTOR: any) {
+    this.clearSelection();
     this.DOCTOR_SELECTED = DOCTOR;
-  }
-
-  selectSegment(SEGMENT: any) {
-    this.selected_segment_hour = SEGMENT;
+    this.showAllSchedules = false;
   }
 
   filterPatient() {
