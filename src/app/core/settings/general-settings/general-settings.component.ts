@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { routes } from 'src/app/shared/routes/routes';
 interface data {
-  value: string ;
+  value: string;
 }
 @Component({
   selector: 'app-general-settings',
@@ -11,27 +11,22 @@ interface data {
 export class GeneralSettingsComponent {
   public routes = routes;
   public deleteIcon1 = true;
-  public deleteIcon2  = true;
-  public selectedValue! : string ;
+  public deleteIcon2 = true;
+  public selectedValue!: string;
 
-  deleteIconFunc1(){
-    this.deleteIcon1 = !this.deleteIcon1
+  cycleType: string = ''; // EVEN | ODD
+
+  updateCycleSettings(): void {
+    if (!this.cycleType) {
+      console.log('seleccion un ciclo');
+      return;
+    }
+
+    console.log('Updating cycle settings:', {
+      cycleType: this.cycleType
+    });
+
+    // Simulación de éxito
+    alert(`Ciclo actualizado a: (${this.cycleType})`);
   }
-  deleteIconFunc2(){
-    this.deleteIcon2 = !this.deleteIcon2
-  }
-  
-selectedList1: data[] = [
-  {value: 'Select'},
-  {value: 'California'},
-  {value: 'Tasmania'},
-  {value: 'Auckland'},
-  {value: 'Marlborough'},
-];
-selectedList2: data[] = [
-  {value: 'India'},
-  {value: 'London'},
-  {value: 'France'},
-  {value: 'USA'},
-];
 }
