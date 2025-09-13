@@ -381,11 +381,12 @@
                     </label>
                     <select
                       class="form-control select"
+                      name="academic_cycle"
                       [(ngModel)]="academic_cycle"
                       (change)="onCycleChange()"
                     >
                       <option value="" disabled selected>Seleccione el ciclo</option>
-                      <option *ngFor="let cycle of cycles" [value]="cycle">
+                      <option *ngFor="let cycle of cycles" [ngValue]="cycle">
                         {{ cycle }}
                       </option>
                     </select>

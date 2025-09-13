@@ -40,7 +40,7 @@ export class AddAppointmentsComponent {
   direction: string = '';
   actual_subject: any = null;
   subjects: Array<any> = [];
-  academic_cycle: Number = 0;
+  academic_cycle: number = 0;
   cycles: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   // Fusionando las diferencias de tipos entre Number y string
@@ -661,8 +661,8 @@ export class AddAppointmentsComponent {
     this.text_validation = '';
 
     // Para psicólogos, limpiar también datos académicos
-  if (this.IS_DOCTOR) {
-    this.clearAcademicData();
-  }
+    if (this.IS_DOCTOR) {
+      this.clearAcademicData();
+    }
   }
 }
