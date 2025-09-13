@@ -368,6 +368,191 @@
                   </div>
                 </div>
 
+                <!-- SECCIÓN DE GRUPO FAMILIAR -->
+                <div class="col-12 mt-4">
+                  <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                      <h5 class="mb-0">Grupo Familiar (Opcional)</h5>
+                      <div class="d-flex gap-2">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-success"
+                          (click)="startAddingMember()"
+                          *ngIf="!isAddingMember"
+                        >
+                          <i class="feather icon-plus"></i> Agregar Miembro
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          (click)="showFamilySection = !showFamilySection"
+                        >
+                          <i
+                            class="feather"
+                            [ngClass]="showFamilySection ? 'icon-chevron-up' : 'icon-chevron-down'"
+                          ></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="card-body" *ngIf="showFamilySection">
+                      <!-- Formulario para agregar/editar miembro -->
+                      <div class="family-form-section mb-4" *ngIf="isAddingMember">
+                        <div class="alert alert-info">
+                          <h6 class="mb-2">{{ getFormTitle() }}</h6>
+                        </div>
+                        <div class="row">
+                          <div class="col-12 col-md-6">
+                            <div class="form-group local-forms">
+                              <label>Nombre Completo <span class="text-danger">*</span></label>
+                              <input
+                                class="form-control"
+                                [(ngModel)]="newFamilyMember.name"
+                                name="familyName"
+                                type="text"
+                                placeholder="Ingrese el nombre completo"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+                            </div>
+                          </div>
+                          <div class="col-12 col-md-3">
+                            <div class="form-group local-forms">
+                              <label>Edad <span class="text-danger">*</span></label>
+                              <input
+                                class="form-control"
+                                [(ngModel)]="newFamilyMember.age"
+                                name="familyAge"
+                                type="number"
+                                min="0"
+                                max="120"
+                                placeholder="Edad"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+                            </div>
+                          </div>
+                          <div class="col-12 col-md-3">
+                            <div class="form-group local-forms">
+                              <label>Parentesco</label>
+                              <select
+                                class="form-control"
+                                [(ngModel)]="newFamilyMember.relationship"
+                                name="familyRelationship"
+                                [ngModelOptions]="{ standalone: true }"
+                              >
+                                <option value="">Seleccionar</option>
+                                <option value="Padre">Padre</option>
+                                <option value="Madre">Madre</option>
+                                <option value="Hermano/a">Hermano/a</option>
+                                <option value="Hijo/a">Hijo/a</option>
+                                <option value="Abuelo/a">Abuelo/a</option>
+                                <option value="Tío/a">Tío/a</option>
+                                <option value="Primo/a">Primo/a</option>
+                                <option value="Cónyuge">Cónyuge</option>
+                                <option value="Otro">Otro</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <div class="form-group local-forms">
+                              <label>Ocupación <span class="text-danger">*</span></label>
+                              <input
+                                class="form-control"
+                                [(ngModel)]="newFamilyMember.occupation"
+                                name="familyOccupation"
+                                type="text"
+                                placeholder="Ingrese la ocupación"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-group text-end">
+                          <button
+                            type="button"
+                            class="btn btn-secondary me-2"
+                            (click)="cancelAddingMember()"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-success"
+                            (click)="saveFamilyMember()"
+                          >
+                            {{ getSaveButtonText() }}
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Lista de miembros familiares -->
+                      <div class="family-members-list">
+                        <div *ngIf="familyMembers.length === 0 && !isAddingMember" class="alert alert-light text-center">
+                          <i class="feather icon-users mb-2 d-block" style="font-size: 2rem; color: #6c757d;"></i>
+                          <p class="mb-0">No hay miembros familiares registrados.</p>
+                          <small class="text-muted">
+                            <a href="javascript:void(0)" (click)="startAddingMember()">
+                              Agregar el primer miembro familiar
+                            </a>
+                          </small>
+                        </div>
+
+                        <div class="table-responsive" *ngIf="familyMembers.length > 0">
+                          <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                              <tr>
+                                <th width="5%">#</th>
+                                <th width="25%">Nombre</th>
+                                <th width="10%">Edad</th>
+                                <th width="15%">Parentesco</th>
+                                <th width="25%">Ocupación</th>
+                                <th width="20%" class="text-center">Acciones</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let member of familyMembers; let i = index">
+                                <td>{{ i + 1 }}</td>
+                                <td class="font-weight-bold">{{ member.name }}</td>
+                                <td>
+                                  {{ member.age }} 
+                                  <small class="text-muted">{{ member.age === 1 ? 'año' : 'años' }}</small>
+                                </td>
+                                <td>
+                                  <span class="badge badge-outline-primary" *ngIf="member.relationship">
+                                    {{ member.relationship }}
+                                  </span>
+                                  <span class="text-muted" *ngIf="!member.relationship">No especificado</span>
+                                </td>
+                                <td>{{ member.occupation }}</td>
+                                <td class="text-center">
+                                  <div class="btn-group" role="group">
+                                    <button
+                                      type="button"
+                                      class="btn btn-sm btn-outline-primary"
+                                      (click)="editFamilyMember(i)"
+                                      [disabled]="isAddingMember"
+                                      title="Editar"
+                                    >
+                                      <i class="feather icon-edit"></i>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      class="btn btn-sm btn-outline-danger"
+                                      (click)="deleteFamilyMember(i)"
+                                      [disabled]="isAddingMember"
+                                      title="Eliminar"
+                                    >
+                                      <i class="feather icon-trash-2"></i>
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <!-- <div class="col-12 col-md-6 col-xl-6">
                                     <div class="form-group select-gender">
                                         <label class="gen-label">Status <span class="login-danger">*</span></label>
