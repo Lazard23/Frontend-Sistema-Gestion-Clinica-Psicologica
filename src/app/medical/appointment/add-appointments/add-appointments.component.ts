@@ -1,3 +1,5 @@
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
@@ -24,7 +26,7 @@ export class AddAppointmentsComponent {
   email: string = '';
   carnet: string = '';
 
-  //select - de edwin
+  //select
   patients: any[] = []; // aquí estarán los pacientes para el select
 
   //
@@ -60,22 +62,26 @@ export class AddAppointmentsComponent {
 
   //parametros
   patient_id?: number;
-  PATIENT_IS_STUDENT: boolean = false; // de edwin
+  PATIENT_IS_STUDENT: boolean = false;
 
-  // Nuevas propiedades de rikelmy para mostrar todos los horarios
+  // Nuevas propiedades para mostrar todos los horarios
   showAllSchedules: boolean = false;
   selectedDoctorSchedules: any = null;
 
-  // Nuevas propiedades de rikelmy para rastrear el horario seleccionado
+  // Nuevas propiedades para rastrear el horario seleccionado
   selectedSegment: any = null;
   selectedSchedule: any = null;
+
+  // Propiedad para controlar el tipo de filtro activo
+  activeFilter: string = '';
 
   constructor(
     public appointmentService: AppointmentService,
     public authService: AuthService,
     private notification: NotificationService,
-    private staffService: StaffService, // de edwin
-    private route: ActivatedRoute
+    private staffService: StaffService,
+    private route: ActivatedRoute,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -92,7 +98,7 @@ export class AddAppointmentsComponent {
     ) {
       this.IS_DOCTOR = true;
 
-      // Funcionalidad de edwin para cargar pacientes
+      // Funcionalidad para cargar pacientes
       this.staffService.listUsers().subscribe({
         next: (resp: any) => {
           console.log('BUSCARR p', resp);
@@ -115,13 +121,12 @@ export class AddAppointmentsComponent {
       console.log('Las carreras son: ', this.degreePrograms);
     });
 
-    // Fusionando la lógica de obtener patient_id/carnet
+    //lógica de obtener patient_id/carnet
     this.route.queryParams.subscribe((params) => {
       if (params['patient_id']) {
         this.patient_id_to_seacrh = params['patient_id'];
         this.setPatientData(this.patient_id_to_seacrh);
       } else if (!this.IS_DOCTOR) {
-        // Fusionar ambas lógicas
         this.setPatientData(this.user.id || this.user.carnet);
       }
     });
@@ -180,7 +185,7 @@ export class AddAppointmentsComponent {
 
         if (resp.message) {
           this.text_validation = 'No hay usuarios con ese carnet';
-          this.clearAll();
+          this.clearForm();
           return;
         }
 
@@ -220,7 +225,7 @@ export class AddAppointmentsComponent {
       },
       (error) => {
         this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
-        this.clearAll();
+        this.clearForm();
         // Mensaje específico si no es estudiante
       }
     );
@@ -310,6 +315,7 @@ export class AddAppointmentsComponent {
 
   // ver todos los horarios de un psicólogo específico
   viewAllSchedules(doctor: any) {
+    this.clearSelection();
     this.selectedDoctorSchedules = doctor;
     this.showAllSchedules = true;
     this.DOCTOR_SELECTED = null; // Ocultar el panel de horarios normales
@@ -331,7 +337,7 @@ export class AddAppointmentsComponent {
     this.selected_segment_hour = null;
   }
 
-  save() {
+  async save() {
     // Validaciones fusionadas
     if (!this.DOCTOR_SELECTED && !this.selectedDoctorSchedules) {
       this.notification.showWarning('Debe seleccionar un doctor.');
@@ -371,19 +377,40 @@ export class AddAppointmentsComponent {
       }
     }
 
-    const doctorName = this.DOCTOR_SELECTED
-      ? this.DOCTOR_SELECTED.doctor.full_name
-      : this.selectedDoctorSchedules.doctor.full_name;
+    // Obtener información para la confirmación
+    let doctorName, selectedTime;
 
-    const selectedTime = this.selected_segment_hour.format_segment
-      ? `${this.selected_segment_hour.format_segment.format_hour_start} - ${this.selected_segment_hour.format_segment.format_hour_end}`
-      : 'Hora no disponible';
+    if (this.DOCTOR_SELECTED) {
+      doctorName = this.DOCTOR_SELECTED.doctor.full_name;
+    } else if (this.selectedDoctorSchedules) {
+      doctorName = this.selectedDoctorSchedules.doctor.full_name;
+    } else {
+      this.notification.showWarning('Debe seleccionar un psicólogo.');
+      return;
+    }
+
+    if (this.selected_segment_hour) {
+      selectedTime = `${this.selected_segment_hour.format_segment.format_hour_start} - ${this.selected_segment_hour.format_segment.format_hour_end}`;
+    } else {
+      this.notification.showWarning('Debe seleccionar un horario.');
+      return;
+    }
 
     const confirmMessage = `¿Está seguro que quiere registrar la cita con el psicólogo ${doctorName} para el ${this.formatDate(
       this.date_appointment
     )} a las ${selectedTime}?`;
 
-    if (!confirm(confirmMessage)) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: { message: confirmMessage },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    // Si el usuario cancela, no proceder con el registro
+    if (!result) {
       return;
     }
 
@@ -419,7 +446,7 @@ export class AddAppointmentsComponent {
       (resp: any) => {
         console.log(resp);
         this.notification.showSuccess('LA CITA MEDICA SE REGISTRO CON EXITO');
-        this.clearForm();
+        this.clearFormAfterSuccess();
       },
       (error: any) => {
         console.log('Error al registrar la cita:', error);
@@ -430,8 +457,56 @@ export class AddAppointmentsComponent {
     );
   }
 
+  // Nuevo método específico para limpiar después del éxito
+  clearFormAfterSuccess(): void {
+    // Siempre limpiar datos de la cita y horarios
+    this.date_appointment = null;
+    this.hour = null;
+    this.specialitie_id = null;
+    this.appointment_modality = 1;
+    this.selected_segment_hour = null;
+
+    // Limpiar selecciones de doctores y horarios
+    this.clearSelection();
+    this.DOCTORS = [];
+    this.activeFilter = '';
+    this.text_validation = '';
+
+    if (this.IS_DOCTOR) {
+      // Si es psicólogo, limpiar también datos del paciente
+      this.clearPatientData();
+      this.clearAcademicData();
+    }
+    // Si es estudiante, NO limpiar sus datos personales ni académicos
+  }
+
+  // Método para limpiar datos del paciente
+  clearPatientData(): void {
+    this.name = '';
+    this.surname = '';
+    this.mobile = '';
+    this.student_id = '';
+    this.email = '';
+    this.carnet = '';
+    this.direction = '';
+    this.patient_id_to_insert = '';
+    this.patient_id_to_seacrh = -1;
+  }
+
+  // Método para limpiar datos académicos
+  clearAcademicData(): void {
+    this.degree_program_id = null;
+    this.subjects = [];
+    this.actual_subject = null;
+    this.last_user_subjects = [];
+    this.modality = 1;
+    this.subjectsAvailable = [];
+    this.PATIENT_IS_STUDENT = false;
+  }
   filtro() {
-    this.clearSelection(); // de rikelmy
+    this.clearAll();
+    this.activeFilter = 'hour';
+    //this.clearSelection();
     this.text_validation = ''; // Limpiar mensajes previos
 
     // Validaciones previas antes de hacer la petición
@@ -453,14 +528,14 @@ export class AddAppointmentsComponent {
         console.log(resp);
 
         if (!resp.doctors || resp.doctors.length === 0) {
-          this.DOCTORS = []; // Limpiar listado
-          this.DOCTOR_SELECTED = null;
+          //this.DOCTORS = []; // Limpiar listado
+          //this.DOCTOR_SELECTED = null;
           this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
           return;
         }
 
         // Si hay resultados
-        console.log('DOCTORES GET', resp.doctors);
+        //console.log('DOCTORES GET', resp.doctors);
         this.text_validation = '';
         this.DOCTORS = resp.doctors;
       },
@@ -473,8 +548,9 @@ export class AddAppointmentsComponent {
 
   // obtener todos los horarios del día
   filtroDay() {
-    this.clearSelection();
-
+    //this.clearSelection();
+    this.clearAll();
+    this.activeFilter = 'day';
     this.text_validation = '';
 
     if (!this.date_appointment || !this.specialitie_id) {
@@ -490,8 +566,8 @@ export class AddAppointmentsComponent {
     this.appointmentService.listFilterDay(data).subscribe(
       (resp: any) => {
         if (!resp.doctors || resp.doctors.length === 0) {
-          this.DOCTORS = [];
-          this.DOCTOR_SELECTED = null;
+          //this.DOCTORS = [];
+          //this.DOCTOR_SELECTED = null;
           this.text_validation = 'No hay horarios disponibles para esa fecha.';
           return;
         }
@@ -513,6 +589,7 @@ export class AddAppointmentsComponent {
   }
 
   showSegment(DOCTOR: any) {
+    this.clearSelection();
     this.DOCTOR_SELECTED = DOCTOR;
     this.showAllSchedules = false; // de rikelmy
   }
@@ -558,10 +635,22 @@ export class AddAppointmentsComponent {
     }
   }
 
-  //limpiar el formulario
-  clearForm() {
+  clearAll(): void {
     this.clearSelection();
     this.DOCTORS = [];
+    this.activeFilter = '';
+
+    // Solo limpiar datos del paciente si es un psicólogo (IS_DOCTOR = true)
+    if (this.IS_DOCTOR) {
+      this.clearPatientData();
+    }
+  }
+
+  //limpiar el formulario
+  clearForm() {
+    this.clearAll();
+    //this.clearSelection();
+    //this.DOCTORS = [];
 
     // Limpiar datos de la cita
     this.date_appointment = null;
@@ -569,32 +658,11 @@ export class AddAppointmentsComponent {
     this.specialitie_id = null;
     this.appointment_modality = 1;
     this.selected_segment_hour = null;
+    this.text_validation = '';
 
-    // Limpiar datos académicos si es necesario
-    this.modality = 1;
-    this.degree_program_id = null;
-    this.subjects = [];
-    this.actual_subject = null;
+    // Para psicólogos, limpiar también datos académicos
+  if (this.IS_DOCTOR) {
+    this.clearAcademicData();
   }
-
-  clearAll(): void {
-    // datos personales
-    this.name = '';
-    this.surname = '';
-    this.mobile = '';
-    this.student_id = '';
-    this.email = '';
-
-    // datos académicos
-    this.degree_program_id = null;
-    this.direction = '';
-    this.actual_subject = null;
-    this.subjects = [];
-    this.last_user_subjects = [];
-
-    // IDs de paciente
-    this.patient_id_to_insert = '';
-
-    this.modality = 1;
   }
 }

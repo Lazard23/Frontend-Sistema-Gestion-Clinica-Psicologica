@@ -1,0 +1,67 @@
+.time-slots {
+  max-height: 400px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+
+.time-slot {
+  margin-bottom: 8px;
+}
+
+.btn-time {
+  text-align: center;
+  font-size: 12px;
+  padding: 6px 4px;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+}
+
+.btn-time:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.selected-tick {
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  font-weight: bold;
+}
+
+.table-responsive {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.card {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  border: 1px solid #e0e0e0;
+}
+
+.card-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 10px 15px;
+}
+
+.btn-sm {
+  margin: 2px;
+}
+
+@media (max-width: 768px) {
+  .time-slots {
+    grid-template-columns: 1fr;
+  }
+  
+  .col-4, .col-8 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+}
