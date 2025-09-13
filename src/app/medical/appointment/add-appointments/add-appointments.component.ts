@@ -211,6 +211,7 @@ export class AddAppointmentsComponent {
         this.onDegreeProgramChange();
 
         this.modality = resp.subjects[0]?.modality_id || null;
+        this.academic_cycle = resp.subjects[0]?.academic_cycle || null;
 
         // Datos del estudiante
         this.patient_id_to_insert = resp.user.id;
@@ -375,6 +376,11 @@ export class AddAppointmentsComponent {
         this.notification.showWarning('Debe ingresar al menos una materia que esté cursando.');
         return;
       }
+
+      if (!this.academic_cycle) {
+        this.notification.showWarning('Debe ingresar el ciclo actual en el que se encuentra.');
+        return;
+      }
     }
 
     // Obtener información para la confirmación
@@ -426,7 +432,8 @@ export class AddAppointmentsComponent {
       date_appointment: this.date_appointment,
       specialitie_id: this.specialitie_id,
       doctor_schedule_join_hour_id: this.selected_segment_hour.id,
-      modality_id: this.appointment_modality
+      modality_id: this.appointment_modality,
+      academic_cycle: this.academic_cycle
     };
 
     // Solo si el paciente es estudiante
