@@ -22,7 +22,7 @@
             <div class="row">
               <!-- Título principal -->
               <div class="form-heading mb-4">
-                <h4>Expediente clínico: #{{ staff_selected.id }}</h4>
+                <h4>Expediente clínico</h4>
               </div>
 
               <!-- Bloque de datos personales -->
@@ -106,16 +106,11 @@
                       <mat-datepicker #picker></mat-datepicker>
                     </div>
                   </div>
-                   <!-- NUEVO CAMPO DE EDAD -->
+                  <!-- NUEVO CAMPO DE EDAD -->
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Edad</label>
-                      <input
-                        class="form-control"
-                        [value]="getAgeText()"
-                        type="text"
-                        readonly
-                      />
+                      <input class="form-control" [value]="getAgeText()" type="text" readonly />
                     </div>
                   </div>
 
