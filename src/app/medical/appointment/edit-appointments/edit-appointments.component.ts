@@ -231,10 +231,12 @@ export class EditAppointmentsComponent {
     // Crear mensaje de confirmación
     const confirmMessage = `¿Está seguro que quiere actualizar la cita con el psicólogo ${doctorName} para el ${this.formatDate(this.date_appointment)} a las ${selectedTime}?`;
 
-    // Abrir diálogo de confirmación personalizado
+    // Abrir diálogo de confirmación
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '450px',
-      data: { message: confirmMessage },
+      data: { message: confirmMessage,
+        title: 'Confirmar actualizacion de cita'
+       },
       panelClass: 'custom-confirm-dialog'
     });
 
