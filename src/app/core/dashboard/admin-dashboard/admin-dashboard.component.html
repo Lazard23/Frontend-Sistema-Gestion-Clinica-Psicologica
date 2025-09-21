@@ -33,13 +33,6 @@
   <!-- Stack the columns on mobile by making one full-width and the other half-width -->
     <!-- INICIO: Totales por escuela en 2 filas mejoradas y responsive -->
     <div class="row g-3 align-items-stretch">
-        <div class="col-12">
-            <div class="card w-100 h-100">
-                <div class="card-body d-flex align-items-center justify-content-center">
-                    <h5 class="mb-0 text-center w-100">Estas visualizando las citas y su total por mes actual</h5>
-                </div>
-            </div>
-        </div>
         <div class="col-12 col-md-8 d-flex">
             <div class="row g-3 flex-grow-1 w-100">
                 <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
@@ -206,18 +199,18 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-body">
-                        <div class="chart-title patient-visit mb-0">
-                            </div>	
-                            <div id="paciente-chart" class="mt-4">
+                    <div class="chart-title patient-visit mb-0"></div>
+                        <div id="paciente-chart" class="mt-4">
                             <apx-chart
-                                [series]="chartOptionsBarAreaEstudiante.series"
-                                [chart]="chartOptionsBarAreaEstudiante.chart"
-                                [xaxis]="chartOptionsBarAreaEstudiante.xaxis"
-                                [title]="chartOptionsBarAreaEstudiante.title!"
-                                [dataLabels]="chartOptionsBarAreaEstudiante.dataLabels"
-                                [stroke]="chartOptionsBarAreaEstudiante.stroke"
-                                [fill]="chartOptionsBarAreaEstudiante.fill"
-                                [legend]="chartOptionsBarAreaEstudiante.legend">
+                                [series]="chartOptionsBarEstudiante.series"
+                                [chart]="chartOptionsBarEstudiante.chart"
+                                [xaxis]="chartOptionsBarEstudiante.xaxis"
+                                [annotations]="chartOptionsBarEstudiante.annotations"
+                                [dataLabels]="chartOptionsBarEstudiante.dataLabels"
+                                [stroke]="chartOptionsBarEstudiante.stroke"
+                                [fill]="chartOptionsBarEstudiante.fill"
+                                [grid]="chartOptionsBarEstudiante.grid"
+                                [yaxis]="chartOptionsBarEstudiante.yaxis">
                             </apx-chart>
                         </div>
                     </div>
@@ -231,15 +224,6 @@
     <div class="row" *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
         <div class="col-12">
             <div class="row g-3 flex-column">
-                <!-- Filtros avanzados -->
-                <div class="col-12">
-                    <div class="card w-100">
-                        <div class="card-body">
-                            <h5 class="card-title mb-3">Filtros avanzados</h5>
-                            <!-- Aquí irá la gráfica 1 totales de citas atendidas vs citas pendientes por mes-->
-                        </div>
-                    </div>
-                </div>
                 <!-- Citas atendidas vs citas pendientes -->
                 <div class="col-12">
                     <div class="card w-100">
@@ -338,4 +322,30 @@
         </div>
     </div>
     <!-- FIN de las gráficas del psicólogo -->
+
+    <!-- Gráficas del funcionario -->
+    <div class="row" *ngIf="user.roles.includes('Funcionario') || user.permissions.includes('dashboard_funcionario')">
+        <div class="col-12">
+            <div class="card w-100 mb-3">
+                <div class="card-body d-flex align-items-center justify-content-center flex-wrap">
+                    <h5 class="mb-0 text-center w-100" style="word-break:break-word;">
+                        Estas visualizando las citas atendidas vs citas pendientes por mes del presente año
+                    </h5>
+                </div>
+            </div>
+            <div class="card w-100">
+                <div class="card-body">
+                    <div id="funcionario-chart">  
+                        <apx-chart
+                            [series]="chartOptionsBarFuncionario.series"
+                            [chart]="chartOptionsBarFuncionario.chart"
+                            [xaxis]="chartOptionsBarFuncionario.xaxis"
+                            [title]="chartOptionsBarFuncionario.title!">
+                        </apx-chart>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- FIN de las gráficas del funcionario -->
 </div>

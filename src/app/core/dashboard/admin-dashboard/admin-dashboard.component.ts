@@ -417,7 +417,14 @@ export class AdminDashboardComponent {
             this.updateDoctorFrequencyArea(resp?.appointments_frequency_year ?? []);
           });
         }
-      
+
+        //FUNCIONARIO
+        if (this.user.roles.includes('Funcionario') || this.user.permissions.includes('funcionario_dashboard')) {
+          this.dashboardService.dashboardFuncionario().subscribe((resp: any) => {
+            console.log("Datos de funcionario:", resp);
+            this.updateFuncionarioAppointmentsChart(resp.appointments_stats);
+          });
+        }
 
     // Mejorar la gráfica chartOptionsOne: por mes y tipo área, con datos de ejemplo
     this.chartOptionsOne = {
@@ -1042,52 +1049,42 @@ export class AdminDashboardComponent {
         pendientes[index] = item.citas_pendientes || 0;
       });
 
-      this.chartOptionsBarAreaEstudiante = {
+      this.chartOptionsBarEstudiante = {
+        ...this.chartOptionsBarEstudiante,
         series: [
-          {
-            name: 'Citas atendidas',
-            data: atendidas,
-            color: '#00E396'
-          },
-          {
-            name: 'Citas pendientes',
-            data: pendientes,
-            color: '#FF4560'
-          }
+          { name: 'Citas atendidas', data: atendidas, color: '#00E396' },
+          { name: 'Citas pendientes', data: pendientes, color: '#FF4560' }
         ],
-        chart: {
-          height: 400,
-          type: 'area',
-        },
-        title: {
-          text: 'Citas por mes (estudiante)'
-        },
-        xaxis: {
-          categories: meses
-        },
-        legend: {
-          show: true,
-          position: 'top'
-        },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          curve: 'smooth',
-          width: 2
-        },
-        fill: {
-          type: 'gradient',
-          gradient: {
-            shadeIntensity: 1,
-            opacityFrom: 0.4,
-            opacityTo: 0.9,
-            stops: [0, 90, 100]
-          }
-        }
+        xaxis: { ...(this.chartOptionsBarEstudiante?.xaxis || {}), categories: meses }
       };
     }
 
+  
+    // Función para FUNCIONARIO de citas pendientes vs atendidas por mes en el año actual
+    private updateFuncionarioAppointmentsChart(data: any[]): void {
+      const meses = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+
+      const atendidas = Array(12).fill(0);
+      const pendientes = Array(12).fill(0);
+
+      data.forEach(item => {
+        const index = item.mes - 1;
+        atendidas[index] = item.citas_atendidas || 0;
+        pendientes[index] = item.citas_pendientes || 0;
+      });
+
+      this.chartOptionsBarFuncionario = {
+        ...this.chartOptionsBarFuncionario,
+        series: [
+          { name: 'Citas atendidas', data: atendidas, color: '#00E396' },
+          { name: 'Citas pendientes', data: pendientes, color: '#FF4560' }
+        ],
+        xaxis: { ...(this.chartOptionsBarFuncionario?.xaxis || {}), categories: meses }
+      };
+    }
 
   //Función para actualizar el gráfico de citas por mes
   private updateAppointmentsByMonthChart(data: any[]): void {
@@ -1312,6 +1309,76 @@ export class AdminDashboardComponent {
     xaxis:  { type: 'category', categories: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'] },
     yaxis:  { title: { text: 'Citas' }, opposite: false },
     legend: { position: 'top', horizontalAlign: 'left' },
+  };
+
+  // Grafico para estudiante de citas atendidas vs pendientes por mes en el año actual
+  public chartOptionsBarEstudiante: Partial<ChartOptions> = {
+    series: [
+      { name: 'Citas atendidas', data: [] },
+      { name: 'Citas pendientes', data: [] }
+    ],
+    annotations: { points: [] },
+    chart: { height: 350, type: 'bar' },
+    plotOptions: { bar: { columnWidth: '50%', endingShape: 'rounded' } },
+    dataLabels: { enabled: false },
+    stroke: { width: 2 },
+    grid: { row: { colors: ['#fff', '#f2f2f2'] } },
+    xaxis: {
+      categories: [
+        'Enero','Febrero','Marzo','Abril','Mayo','Junio',
+        'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
+      ],
+      tickPlacement: 'on',
+      labels: { rotate: -45 }
+    },
+    yaxis: { title: { text: 'Citas' } },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: 'horizontal',
+        shadeIntensity: 0.25,
+        inverseColors: true,
+        opacityFrom: 0.85,
+        opacityTo: 0.85,
+        stops: [50, 0, 100]
+      }
+    }
+  };
+
+  //función para actualizar el gráfico de citas por modalidad (presencial y en línea)
+    public chartOptionsBarFuncionario: Partial<ChartOptions> = {
+    series: [
+      { name: 'Citas atendidas', data: [] },
+      { name: 'Citas pendientes', data: [] }
+    ],
+    annotations: { points: [] },
+    chart: { height: 350, type: 'bar' },
+    plotOptions: { bar: { columnWidth: '50%', endingShape: 'rounded' } },
+    dataLabels: { enabled: false },
+    stroke: { width: 2 },
+    grid: { row: { colors: ['#fff', '#f2f2f2'] } },
+    xaxis: {
+      categories: [
+        'Enero','Febrero','Marzo','Abril','Mayo','Junio',
+        'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
+      ],
+      tickPlacement: 'on',
+      labels: { rotate: -45 }
+    },
+    yaxis: { title: { text: 'Citas' } },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: 'horizontal',
+        shadeIntensity: 0.25,
+        inverseColors: true,
+        opacityFrom: 0.85,
+        opacityTo: 0.85,
+        stops: [50, 0, 100]
+      }
+    }
   };
 };
   
