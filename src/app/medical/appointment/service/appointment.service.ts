@@ -2,12 +2,17 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { URL_SERVICIOS } from 'src/app/config/config';
 import { AuthService } from 'src/app/shared/auth/auth.service';
+import { StaffService } from '../../staff/service/staff.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AppointmentService {
-  constructor(public http: HttpClient, public authService: AuthService) {}
+  constructor(
+    public http: HttpClient,
+    public authService: AuthService,
+    public staffService: StaffService
+  ) {}
 
   listDegreePrograms() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
@@ -83,6 +88,13 @@ export class AppointmentService {
     return this.http.post(URL, data, { headers: headers });
   }
 
+  // Nuevo método para obtener todos los horarios del día
+  listFilterDay(data: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/appointmet/filter-day';
+    return this.http.post(URL, data, { headers: headers });
+  }
+
   showAppointment(appointmet_id: string) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointmet/' + appointmet_id;
@@ -113,4 +125,5 @@ export class AppointmentService {
     let URL = URL_SERVICIOS + '/appointmet-attention/' + appointmet_id;
     return this.http.get(URL, { headers: headers });
   }
+
 }

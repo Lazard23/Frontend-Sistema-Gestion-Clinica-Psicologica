@@ -9,6 +9,8 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { PermisionInterceptorInterceptor } from './permision-interceptor.interceptor';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { ToastService, AngularToastifyModule } from 'angular-toastify';
+import { MatDialogModule } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 
 // import { HeaderComponent } from './common-component/header/header.component';
 // import { SidebarComponent } from './common-component/sidebar/sidebar.component';
@@ -19,9 +21,10 @@ registerLocaleData(localeEs, 'es');
 
 @NgModule({
   declarations: [
-    AppComponent
+    AppComponent,
     // HeaderComponent,
     // SidebarComponent,
+    ConfirmDialogComponent
   ],
   imports: [
     BrowserModule,
@@ -29,7 +32,8 @@ registerLocaleData(localeEs, 'es');
     BrowserAnimationsModule,
     SharedModule,
     NgApexchartsModule,
-    AngularToastifyModule
+    AngularToastifyModule,
+    MatDialogModule,
   ],
   providers: [
     {

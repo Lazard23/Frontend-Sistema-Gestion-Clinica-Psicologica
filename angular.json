@@ -17,6 +17,21 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
+            "allowedCommonJsDependencies": [
+              "bezier-easing",
+              "pusher-js",
+              "apexcharts",
+              "canvg",
+              "ng-apexcharts",
+              "ngx-scrollbar",
+              "html2canvas",
+              "pusher-js",
+              "bezier-easing",
+              "rgbcolor",
+              "apexcharts",
+              "core-js",
+              "raf"
+            ],
             "outputPath": "dist/preclinic-angular",
             "index": "src/index.html",
             "main": "src/main.ts",
@@ -38,18 +53,6 @@
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/slick-carousel/slick/slick.min.js",
               "node_modules/apexcharts/dist/apexcharts.min.js"
-            ],
-            "allowedCommonJsDependencies": [
-              "canvg",
-              "ng-apexcharts",
-              "ngx-scrollbar",
-              "html2canvas",
-              "pusher-js",
-              "bezier-easing",
-              "rgbcolor",
-              "apexcharts",
-              "core-js",
-              "raf"
             ]
           },
           "configurations": {

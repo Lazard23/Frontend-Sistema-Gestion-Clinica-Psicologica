@@ -20,6 +20,7 @@ export class MedicalRecordComponent {
   public email: string = '';
 
   public birth_date: string = '';
+  public age: number = 0;
   public gender: number = 1;
   public address: string = '';
 
@@ -74,6 +75,9 @@ export class MedicalRecordComponent {
       this.gender = this.staff_selected.gender;
       this.address = this.staff_selected.address;
 
+      // Calcular la edad después de asignar la fecha de nacimiento
+      this.age = this.calculateAge(this.staff_selected.birth_date);
+
       //Info de citas de usuario
       this.loadAppointments();
     });
@@ -84,6 +88,36 @@ export class MedicalRecordComponent {
     });
   }
 
+  // Método para calcular la edad
+  calculateAge(birthDate: string): number {
+    if (!birthDate) {
+      return 0;
+    }
+
+    const today = new Date();
+    const birth = new Date(birthDate);
+    
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDifference = today.getMonth() - birth.getMonth();
+    
+    // Si aún no ha cumplido años este año, restar 1
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    
+    return age;
+  }
+
+  // Método auxiliar para obtener el texto de la edad
+  getAgeText(): string {
+    if (this.age === 0) {
+      return 'No disponible';
+    } else if (this.age === 1) {
+      return `${this.age} año`;
+    } else {
+      return `${this.age} años`;
+    }
+  }
   loadAppointments(): void {
     this.appointmentService.listAppointmentsByPatientId(this.patient_id).subscribe({
       next: (resp: any) => {
@@ -127,9 +161,9 @@ export class MedicalRecordComponent {
     }
   }
 
-  goToAddAppointment(patient_carnet: string) {
+  goToAddAppointment(patient_id: Number) {
     this.router.navigate(['/appointment-m/register'], {
-      queryParams: { patient_carnet }
+      queryParams: { patient_id }
     });
   }
 }

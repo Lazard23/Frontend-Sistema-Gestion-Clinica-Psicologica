@@ -8,4 +8,4 @@ const routes: Routes = [{ path: '', component: GeneralSettingsComponent }];
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class GeneralSettingsRoutingModule { }
+export class GeneralSettingsRoutingModule {}
