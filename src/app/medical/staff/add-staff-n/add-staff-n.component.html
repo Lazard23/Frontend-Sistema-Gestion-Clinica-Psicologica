@@ -325,6 +325,7 @@
                       required
                       #roleModel="ngModel"
                     >
+                      <mat-option [value]="-1" disabled>-- Seleccione un rol --</mat-option>
                       <mat-option *ngFor="let data of roles" [value]="data.id">
                         {{ data.name }}
                       </mat-option>

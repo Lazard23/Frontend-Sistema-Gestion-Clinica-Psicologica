@@ -3,6 +3,17 @@ import { StaffService } from '../service/staff.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppointmentService } from '../../appointment/service/appointment.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
+
+// Interface para los miembros de la familia
+interface FamilyMember {
+  id?: number;
+  name: string;
+  age: number;
+  occupation: string;
+  relationship: string;
+}
 
 @Component({
   selector: 'app-medical-record',
@@ -37,33 +48,64 @@ export class MedicalRecordComponent {
   public appointmentList: any = [];
 
   showPersonal: boolean = true;
+  showFamily: boolean = true;
+  showAppointments: boolean = true;
+  showNewAppointment: boolean = false; 
+
+  // Variables para grupo familiar
+  public familyMembers: FamilyMember[] = [];
+  public newFamilyMember: FamilyMember = {
+    name: '',
+    age: 0,
+    occupation: '',
+    relationship: ''
+  };
+  public isAddingMember: boolean = false;
+  public editingMemberIndex: number = -1;
+
+  // Variables para nueva cita
+  public hours: any = [];
+  public specialities: any = [];
+  public date_appointment: any;
+  public hour: any;
+  public specialitie_id: any;
+  public appointment_modality: number = 1;
+  public DOCTORS: any = [];
+  public DOCTOR_SELECTED: any;
+  public selected_segment_hour: any;
+  public text_validation: string = '';
+  public activeFilter: string = '';
 
   constructor(
     public staffService: StaffService,
     public activedRoute: ActivatedRoute,
     public appointmentService: AppointmentService,
     public notificationService: NotificationService,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
     this.activedRoute.params.subscribe((resp: any) => {
-      console.log(resp);
       this.staff_id = resp.id;
     });
 
     //user logeado
     this.user = this.appointmentService.authService.user;
 
+    // Cargar configuraciones de citas
+    this.appointmentService.listConfig().subscribe((resp: any) => {
+      this.hours = resp.hours;
+      this.specialities = resp.specialities;
+    });
+
     //Info de usuario
     this.staffService.showUser(this.staff_id).subscribe((resp: any) => {
-      console.log('EL PACIENTE ES:', resp);
 
       this.patient_id = resp.user.id;
       this.patient_carnet = resp.user.carnet;
       this.staff_selected = resp.user;
-      console.log('CAMBIO PATIENT ID', this.patient_id);
 
       this.rolName = this.staff_selected.role.name;
       this.name = this.staff_selected.name;
@@ -71,21 +113,238 @@ export class MedicalRecordComponent {
       this.surname = this.staff_selected.surname;
       this.mobile = this.staff_selected.mobile;
       this.email = this.staff_selected.email;
-      this.birth_date = new Date(this.staff_selected.birth_date).toISOString();
+      this.birth_date = this.formatDateForInput(this.staff_selected.birth_date);
       this.gender = this.staff_selected.gender;
       this.address = this.staff_selected.address;
 
       // Calcular la edad después de asignar la fecha de nacimiento
       this.age = this.calculateAge(this.staff_selected.birth_date);
 
+       // Cargar miembros familiares existentes
+      if (this.staff_selected.family_members && this.staff_selected.family_members.length > 0) {
+        this.familyMembers = this.staff_selected.family_members.map((member: any) => ({
+          id: member.id,
+          name: member.name,
+          age: member.age,
+          occupation: member.occupation,
+          relationship: member.relationship || ''
+        }));
+      }
+
       //Info de citas de usuario
       this.loadAppointments();
     });
 
     this.staffService.listConfig().subscribe((resp: any) => {
-      console.log(resp);
       this.roles = resp.roles;
     });
+  }
+
+  // Nuevo método para formatear fecha para input
+  private formatDateForInput(dateString: string): string {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = ('0' + (date.getMonth() + 1)).slice(-2);
+    const day = ('0' + date.getDate()).slice(-2);
+    return `${year}-${month}-${day}`;
+  }
+
+  showNewAppointmentForm(): void {
+    this.showNewAppointment = true;
+    this.clearAppointmentForm();
+  }
+
+  hideNewAppointmentForm(): void {
+    this.showNewAppointment = false;
+    this.clearAppointmentForm();
+  }
+
+  filtro(): void {
+    this.DOCTORS = [];
+    this.DOCTOR_SELECTED = null;
+    this.activeFilter = 'hour';
+    this.text_validation = '';
+
+    if (!this.date_appointment || !this.hour || !this.specialitie_id) {
+      this.text_validation = 'Debe seleccionar fecha, hora y especialidad para buscar disponibilidad.';
+      return;
+    }
+
+    const data = {
+      date_appointment: this.date_appointment,
+      hour: this.hour,
+      specialitie_id: this.specialitie_id
+    };
+
+    this.appointmentService.listFilter(data).subscribe(
+      (resp: any) => {
+        if (!resp.doctors || resp.doctors.length === 0) {
+          this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
+          return;
+        }
+
+        this.text_validation = '';
+        this.DOCTORS = resp.doctors;
+      },
+      (error) => {
+        this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+      }
+    );
+  }
+
+  filtroDay(): void {
+    this.DOCTORS = [];
+    this.DOCTOR_SELECTED = null;
+    this.activeFilter = 'day';
+    this.text_validation = '';
+
+    if (!this.date_appointment || !this.specialitie_id) {
+      this.text_validation = 'Debe seleccionar fecha y especialidad para buscar disponibilidad.';
+      return;
+    }
+
+    const data = {
+      date_appointment: this.date_appointment,
+      specialitie_id: this.specialitie_id
+    };
+
+    this.appointmentService.listFilterDay(data).subscribe(
+      (resp: any) => {
+        if (!resp.doctors || resp.doctors.length === 0) {
+          this.text_validation = 'No hay horarios disponibles para esa fecha.';
+          return;
+        }
+
+        this.text_validation = '';
+        this.DOCTORS = resp.doctors;
+      },
+      (error: any) => {
+        this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+      }
+    );
+  }
+
+  showSegment(DOCTOR: any): void {
+    this.clearAppointmentSelection();
+    this.DOCTOR_SELECTED = DOCTOR;
+  }
+
+  selectSegment(SEGMENT: any): void {
+    this.selected_segment_hour = SEGMENT;
+  }
+
+  // Método para limpiar selecciones de citas
+  clearAppointmentSelection(): void {
+    this.DOCTOR_SELECTED = null;
+    this.selected_segment_hour = null;
+  }
+
+  clearAppointmentForm(): void {
+    this.date_appointment = null;
+    this.hour = null;
+    this.specialitie_id = null;
+    this.appointment_modality = 1;
+    this.DOCTORS = [];
+    this.DOCTOR_SELECTED = null;
+    this.selected_segment_hour = null;
+    this.text_validation = '';
+    this.activeFilter = '';
+    this.clearAppointmentSelection();
+  }
+
+  // Método para obtener las clases CSS de los botones de horario
+  getSegmentButtonClass(segment: any): string {
+    if (segment.is_appointment) {
+      return 'btn btn-sm me-2 mb-2 btn-secondary disabled';
+    } else if (this.selected_segment_hour?.id === segment.id) {
+      return 'btn btn-sm me-2 mb-2 btn-success';
+    } else {
+      return 'btn btn-sm me-2 mb-2 btn-outline-primary';
+    }
+  }
+
+  countDisponibilidad(DOCTOR: any): number {
+    let SEGMENTS = [];
+    SEGMENTS = DOCTOR.segments.filter((item: any) => !item.is_appointment);
+    return SEGMENTS.length;
+  }
+
+  async saveAppointment(): Promise<void> {
+    // Validaciones
+    if (!this.DOCTOR_SELECTED) {
+      this.notificationService.showWarning('Debe seleccionar un doctor.');
+      return;
+    }
+
+    if (!this.selected_segment_hour) {
+      this.notificationService.showWarning('Debe seleccionar una fecha de la cita.');
+      return;
+    }
+
+    if (!this.specialitie_id) {
+      this.notificationService.showWarning('Debe seleccionar una especialidad.');
+      return;
+    }
+
+    // Preparar mensaje de confirmación
+    const doctorName = this.DOCTOR_SELECTED.doctor.full_name;
+    const selectedTime = `${this.selected_segment_hour.format_segment.format_hour_start} - ${this.selected_segment_hour.format_segment.format_hour_end}`;
+    const confirmMessage = `¿Está seguro que quiere registrar la cita con el psicólogo ${doctorName} para el ${this.formatDate(this.date_appointment)} a las ${selectedTime}?`;
+
+    // Mostrar modal de confirmación
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: { 
+        message: confirmMessage,
+        title: 'Confirmar registro de cita'
+      },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    if (!result) {
+      return;
+    }
+
+    // Datos para la cita
+    const data = {
+      doctor_id: this.DOCTOR_SELECTED.doctor.id,
+      patient_id: this.patient_id,
+      date_appointment: this.date_appointment,
+      specialitie_id: this.specialitie_id,
+      doctor_schedule_join_hour_id: this.selected_segment_hour.id,
+      modality_id: this.appointment_modality
+    };
+
+    this.appointmentService.registerAppointment(data).subscribe(
+      (resp: any) => {
+        this.notificationService.showSuccess('LA CITA MÉDICA SE REGISTRÓ CON ÉXITO');
+        this.hideNewAppointmentForm();
+        this.loadAppointments(); // Recargar lista de citas
+      },
+      (error: any) => {
+        this.notificationService.showError('Error al registrar la cita.');
+      }
+    );
+  }
+
+  formatDate(date: any): string {
+    if (!date) return 'Fecha no disponible';
+
+    try {
+      const dateObj = new Date(date);
+      return dateObj.toLocaleDateString('es-ES', {
+        timeZone: 'UTC',
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    } catch (error) {
+      return 'Fecha no disponible';
+    }
   }
 
   // Método para calcular la edad
@@ -118,12 +377,169 @@ export class MedicalRecordComponent {
       return `${this.age} años`;
     }
   }
+
+  // ========== MÉTODOS PARA GRUPO FAMILIAR ==========
+
+  startAddingMember(): void {
+    this.isAddingMember = true;
+    this.editingMemberIndex = -1;
+    this.resetNewMemberForm();
+  }
+
+  cancelAddingMember(): void {
+    this.isAddingMember = false;
+    this.editingMemberIndex = -1;
+    this.resetNewMemberForm();
+  }
+
+  resetNewMemberForm(): void {
+    this.newFamilyMember = {
+      name: '',
+      age: 0,
+      occupation: '',
+      relationship: ''
+    };
+  }
+
+  validateMemberForm(): boolean {
+    if (!this.newFamilyMember.name.trim()) {
+      this.notificationService.showWarning('El nombre es obligatorio');
+      return false;
+    }
+    if (this.newFamilyMember.age < 0 || this.newFamilyMember.age > 120) {
+      this.notificationService.showWarning('Ingrese una edad válida (0-120 años)');
+      return false;
+    }
+    if (!this.newFamilyMember.occupation.trim()) {
+      this.notificationService.showWarning('La ocupación es obligatoria');
+      return false;
+    }
+    return true;
+  }
+
+  async saveFamilyMember(): Promise<void> {
+    if (!this.validateMemberForm()) {
+      return;
+    }
+
+    const actionText = this.editingMemberIndex >= 0 ? 'actualizar' : 'agregar';
+    const confirmMessage = `¿Está seguro que desea ${actionText} a "${this.newFamilyMember.name}" como miembro familiar?`;
+
+    // Mostrar modal de confirmación
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { 
+        message: confirmMessage,
+        title: `Confirmar ${actionText} miembro familiar`
+      },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    if (!result) {
+      return;
+    }
+
+    if (this.editingMemberIndex >= 0) {
+      // Editando miembro existente
+      this.familyMembers[this.editingMemberIndex] = { ...this.newFamilyMember };
+      this.notificationService.showSuccess('Miembro familiar actualizado correctamente');
+    } else {
+      // Agregando nuevo miembro
+      this.familyMembers.push({ ...this.newFamilyMember });
+      this.notificationService.showSuccess('Miembro familiar agregado correctamente');
+    }
+
+    // Guardar cambios en el backend
+    this.updateFamilyMembers();
+    this.cancelAddingMember();
+  }
+
+  editFamilyMember(index: number): void {
+    this.editingMemberIndex = index;
+    this.newFamilyMember = { ...this.familyMembers[index] };
+    this.isAddingMember = true;
+  }
+
+  async deleteFamilyMember(index: number): Promise<void> {
+    const memberName = this.familyMembers[index].name;
+    const confirmMessage = `¿Está seguro que desea eliminar a "${memberName}" del grupo familiar?\n\nEsta acción no se puede deshacer.`;
+
+    // Mostrar modal de confirmación
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { 
+        message: confirmMessage,
+        title: 'Confirmar eliminación'
+      },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    // Si el usuario confirma, eliminar el miembro
+    if (result) {
+      this.familyMembers.splice(index, 1);
+      this.notificationService.showSuccess('Miembro familiar eliminado correctamente');
+      
+      // Guardar cambios en el backend
+      this.updateFamilyMembers();
+    }
+  }
+
+  getSaveButtonText(): string {
+    return this.editingMemberIndex >= 0 ? 'Actualizar' : 'Agregar';
+  }
+
+  getFormTitle(): string {
+    return this.editingMemberIndex >= 0 ? 'Editar Miembro Familiar' : 'Agregar Miembro Familiar';
+  }
+
+  // Método para actualizar miembros familiares en el backend
+  private updateFamilyMembers(): void {
+    let formData = new FormData();
+    
+    // Datos básicos del usuario (requeridos para el endpoint de update)
+    formData.append('name', this.name);
+    formData.append('surname', this.surname);
+    formData.append('email', this.email);
+    formData.append('mobile', this.mobile);
+    formData.append('birth_date', this.birth_date);
+    formData.append('gender', this.gender.toString());
+    formData.append('address', this.address);
+    formData.append('carnet', this.carnet);
+    formData.append('role_id', this.staff_selected.role.id.toString());
+
+    // Enviar miembros familiares
+    if (this.familyMembers.length > 0) {
+      this.familyMembers.forEach((member, index) => {
+        formData.append(`family_members[${index}][name]`, member.name);
+        formData.append(`family_members[${index}][age]`, member.age.toString());
+        formData.append(`family_members[${index}][occupation]`, member.occupation);
+        formData.append(`family_members[${index}][relationship]`, member.relationship || '');
+      });
+    }
+
+    this.staffService.updateUser(this.staff_id, formData).subscribe({
+      next: (resp: any) => {
+        if (resp.message !== 200) {
+          this.notificationService.showError('Error al actualizar el grupo familiar');
+        }
+      },
+      error: (error) => {
+        this.notificationService.showError('Error al actualizar el grupo familiar');
+      }
+    });
+  }
+
   loadAppointments(): void {
     this.appointmentService.listAppointmentsByPatientId(this.patient_id).subscribe({
       next: (resp: any) => {
         this.appointmentList = resp.appointments.data;
         this.totalAppointments = resp.total;
-        console.log('Citas cargadas:', this.appointmentList);
       },
       error: (error) => {
         console.log('Error al cargar citas:', error);
@@ -131,9 +547,9 @@ export class MedicalRecordComponent {
     });
   }
 
-  selectUser(rol: any) {
+  /*selectUser(rol: any) {
     this.appointment_selected = rol;
-  }
+  }*/
 
   public isPermision(permission: string) {
     if (this.user.roles.includes('Super-Admin')) {
@@ -161,9 +577,9 @@ export class MedicalRecordComponent {
     }
   }
 
-  goToAddAppointment(patient_id: Number) {
+  /*goToAddAppointment(patient_id: Number) {
     this.router.navigate(['/appointment-m/register'], {
       queryParams: { patient_id }
     });
-  }
+  }*/
 }
