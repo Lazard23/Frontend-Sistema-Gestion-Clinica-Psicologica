@@ -15,6 +15,15 @@ export class ProfileComponent implements OnInit {
   text_validation: string = '';
   isStudent: boolean = false;
 
+  cycles: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  modality: number = 1;
+  degree_program_id: any = null;
+  degreePrograms: any = [];
+  subjectsAvailable: any[] = []; // Materias que llegan del backend
+  academic_cycle: number = 0;
+  actual_subject: any = null;
+
   constructor(private authService: AuthService, private appointmentService: AppointmentService) {}
 
   ngOnInit(): void {
@@ -56,5 +65,39 @@ export class ProfileComponent implements OnInit {
         this.text_validation = 'Error cargando materias académicas';
       }
     );
+  }
+
+  onDegreeProgramChange(): void {
+    if (!this.degree_program_id) {
+      this.subjectsAvailable = [];
+      return;
+    }
+
+    //Traer materias de carrera
+    this.appointmentService
+      .listSubjectsByDegreeProgram(this.degree_program_id)
+      .subscribe((resp: any) => {
+        this.subjectsAvailable = resp.subjects || [];
+      });
+  }
+
+  onCycleChange(): void {
+    console.log('Ciclo académico seleccionado:', this.academic_cycle);
+    // Aquí puedes agregar la lógica que se ejecutará cuando cambie el ciclo
+  }
+
+  addSubject(): void {
+    const subject = this.actual_subject;
+    console.log('actual subject', subject);
+    const exists = this.subjects.some((s) => s.code === subject.code);
+
+    if (subject && this.subjects.length < 5 && !exists) {
+      this.subjects.push(subject);
+      this.actual_subject = '';
+    }
+  }
+
+  removeSubject(index: number): void {
+    this.subjects.splice(index, 1);
   }
 }

@@ -25,13 +25,6 @@
       <div class="row">
         <div class="col-md-12">
           <div class="profile-view">
-            <div class="profile-img-wrap">
-              <div class="profile-img">
-                <a href="javascript:void(0);">
-                  <img class="avatar" src="assets/img/doctor-03.jpg" alt="profile" />
-                </a>
-              </div>
-            </div>
             <div class="profile-basic">
               <div class="row">
                 <div class="col-md-5">
@@ -39,9 +32,6 @@
                     <h3 class="user-name m-t-0 mb-0">{{ user?.name }}</h3>
                     <small class="text-muted">{{ user?.role }}</small>
                     <div class="staff-id">ID : {{ user?.id }}</div>
-                    <div class="staff-msg">
-                      <a [routerLink]="routes.chat" class="btn btn-primary">Enviar mensaje</a>
-                    </div>
                   </div>
                 </div>
                 <div class="col-md-7">
@@ -78,12 +68,6 @@
             Información académica
           </a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#bottom-tab2" data-bs-toggle="tab">Perfil</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#bottom-tab3" data-bs-toggle="tab">Mensajes</a>
-        </li>
       </ul>
 
       <div class="tab-content">
@@ -99,57 +83,168 @@
                   {{ text_validation }}
                 </div>
 
-                <!-- Tabla de materias -->
-                <div *ngIf="subjects && subjects.length > 0" class="table-responsive">
-                  <table class="table table-striped">
-                    <thead>
-                      <tr>
-                        <th>Código</th>
-                        <th>Nombre</th>
-                        <th>Ciclo</th>
-                        <th>Modalidad</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr *ngFor="let s of subjects">
-                        <td>{{ s.code }}</td>
-                        <td>{{ s.name }}</td>
-                        <td>{{ s.academic_cycle }}</td>
-                        <td>{{ s.modality_id === 1 ? 'En linea' : 'presencial' }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                <div class="row align-items-center py-4">
+                  <div class="col-12 py-4">
+                    <h4>Estudios:</h4>
+                  </div>
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>
+                        Modalidad en la que estudia:
+                        <span class="login-danger">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="modality"
+                        name="modality"
+                        class="form-control select"
+                        placeholder="Seleccione una modalidad"
+                      >
+                        <mat-option [value]="1">En línea</mat-option>
+                        <mat-option [value]="2">Presencial</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>
+                        Escuela donde está inscrito:
+                        <span class="login-danger">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="degree_program_id"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-control select"
+                        placeholder="Seleccione su facultad"
+                        (selectionChange)="onDegreeProgramChange()"
+                      >
+                        <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
+                          {{ data.name }}
+                        </mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <!-- En tu archivo HTML -->
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>
+                        Ciclo Académico:
+                        <span class="login-danger">*</span>
+                      </label>
+                      <select
+                        class="form-control select"
+                        name="academic_cycle"
+                        [(ngModel)]="academic_cycle"
+                        (change)="onCycleChange()"
+                      >
+                        <option value="" disabled selected>Seleccione el ciclo</option>
+                        <option *ngFor="let cycle of cycles" [ngValue]="cycle">
+                          {{ cycle }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label>
+                        Materias que cursa actualmente:
+                        <span class="login-danger">*</span>
+                      </label>
+
+                      <!-- Input y botón en la misma línea -->
+                      <div class="d-flex">
+                        <mat-select
+                          [(ngModel)]="actual_subject"
+                          [ngModelOptions]="{ standalone: true }"
+                          class="form-control select me-2"
+                          placeholder="Seleccione una materia"
+                        >
+                          <mat-option *ngFor="let subj of subjectsAvailable" [value]="subj">
+                            {{ subj.code }} - {{ subj.name }}
+                          </mat-option>
+                        </mat-select>
+
+                        <button
+                          type="button"
+                          (click)="addSubject()"
+                          class="btn btn-primary"
+                          [disabled]="subjects.length >= 5 || !actual_subject"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <!-- Materias agregadas en horizontal -->
+                      <div class="mt-2">
+                        <span
+                          *ngFor="let subject of subjects; let i = index"
+                          class="badge bg-secondary me-1"
+                        >
+                          {{ subject.code }}
+                          <button
+                            type="button"
+                            class="btn-close btn-close-white btn-sm ms-2"
+                            aria-label="Eliminar"
+                            (click)="removeSubject(i)"
+                          ></button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Tabla de materias -->
+                  <div *ngIf="subjects && subjects.length > 0" class="table-responsive">
+                    <h4 class="card-title">Ciclo académico: {{ subjects[0].academic_cycle }}</h4>
+
+                    <table class="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Código</th>
+                          <th>Nombre</th>
+                          <th>Modalidad</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let s of subjects">
+                          <td>{{ s.code }}</td>
+                          <td>{{ s.name }}</td>
+                          <td>{{ s.modality_id === 1 ? 'En linea' : 'presencial' }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- SI NO ES ESTUDIANTE -->
-        <div class="tab-pane show active" id="about-cont">
-          <div class="row">
-            <div class="col-md-12">
-              <div class="card-box">
-                <h3 class="card-title">Información personal</h3>
-                <p>
-                  <strong>Nombre:</strong>
-                  {{ user?.name }}
-                </p>
-                <p>
-                  <strong>Email:</strong>
-                  {{ user?.email }}
-                </p>
-                <p>
-                  <strong>Rol:</strong>
-                  {{ user?.role }}
-                </p>
+          <!-- SI NO ES ESTUDIANTE -->
+          <div class="tab-pane show active" id="about-cont">
+            <div class="row">
+              <div class="col-md-12">
+                <div class="card-box">
+                  <h3 class="card-title">Información personal</h3>
+                  <p>
+                    <strong>Nombre:</strong>
+                    {{ user?.name }}
+                  </p>
+                  <p>
+                    <strong>Email:</strong>
+                    {{ user?.email }}
+                  </p>
+                  <p>
+                    <strong>Rol:</strong>
+                    {{ user?.role }}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="tab-pane" id="bottom-tab2">Tab content 2</div>
-        <div class="tab-pane" id="bottom-tab3">Tab content 3</div>
+          <div class="tab-pane" id="bottom-tab2">Tab content 2</div>
+          <div class="tab-pane" id="bottom-tab3">Tab content 3</div>
+        </div>
       </div>
     </div>
   </div>
