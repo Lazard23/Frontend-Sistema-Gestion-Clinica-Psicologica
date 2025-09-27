@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-edit-appointments',
@@ -46,7 +47,9 @@ export class EditAppointmentsComponent {
     public appointmentService: AppointmentService,
     public activedRoute: ActivatedRoute,
     private notification: NotificationService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private router: Router,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -82,6 +85,36 @@ export class EditAppointmentsComponent {
       });
     });
   }
+
+    /**
+   * Valida que la cita no sea en el pasado ni dentro de los próximos 30 min.
+   */
+  private isAppointmentValid(date: any, hourSegment: any): boolean {
+    try {
+      if (!date || !hourSegment) return false;
+
+      const selectedDate = new Date(date);
+      const now = new Date();
+
+      // Obtener hora de inicio
+      const start =
+        hourSegment.format_segment?.hour_start ||
+        hourSegment.format_segment?.format_hour_start;
+
+      if (!start) return false;
+
+      const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+      selectedDate.setHours(h, m, 0, 0);
+
+      // margen de 30 minutos
+      const nowWithMargin = new Date(now.getTime() + 30 * 60000);
+      return selectedDate.getTime() >= nowWithMargin.getTime();
+    } catch (e) {
+      console.error('Error en validación de cita:', e);
+      return false;
+    }
+  }
+
 
   // Método para formatear fechas
   formatDate(date: any): string {
@@ -207,6 +240,16 @@ export class EditAppointmentsComponent {
         return;
       }
     }
+
+    const segmentToValidate =
+      this.selected_segment_hour || this.appointment_selected.segment_hour;
+
+    if (!this.isAppointmentValid(this.date_appointment, segmentToValidate)) {
+      this.notification.showWarning(
+      'No puede registrar una cita en un horario pasado o dentro de los próximos 30 minutos.'
+    );
+      return;
+    }
     // || !this.selected_segment_hour
 
     // Obtener información para la confirmación
@@ -328,25 +371,22 @@ updateAppointmentInfo(updatedData: any) {
         console.log(resp);
         this.DOCTORS = resp.doctors;
 
-        if (!resp.doctors || resp.doctors.length === 0) {
-          //this.DOCTORS = []; // Limpiar listado
-          //this.DOCTOR_SELECTED = null;
-          this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
-          return;
+        if (resp.doctors) {
+          const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+          resp.doctors.forEach((doctor: any) => {
+            doctor.segments = doctor.segments.filter((segment: any) => {
+              const segDate = new Date(this.date_appointment);
+              const start =
+                segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+              if (!start) return false;
+
+              const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+              segDate.setHours(h, m, 0, 0);
+              return segDate.getTime() >= nowWithMargin.getTime();
+            });
+          });
+          this.DOCTORS = resp.doctors;
         }
-
-        // Si hay resultados
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
-
-        // this.DOCTORS.forEach((doctor:any) => {
-        //   if(doctor.doctor.id == this.appointment_selected.doctor_id){
-        //     let INDEX = doctor.segments.findIndex((item:any) => item.id == this.appointment_selected.doctor_schedule_join_hour_id)
-        //     if(INDEX != -1){
-        //       this.showSegment(doctor);
-        //     }
-        //   }
-        // });
       },
       (error) => {
         console.error('Error al filtrar doctores:', error);
@@ -376,15 +416,22 @@ updateAppointmentInfo(updatedData: any) {
 
     this.appointmentService.listFilterDay(data).subscribe(
       (resp: any) => {
-        if (!resp.doctors || resp.doctors.length === 0) {
-          //this.DOCTORS = [];
-          //this.DOCTOR_SELECTED = null;
-          this.text_validation = 'No hay horarios disponibles para esa fecha.';
-          return;
-        }
+        if (resp.doctors) {
+          const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+          resp.doctors.forEach((doctor: any) => {
+            doctor.segments = doctor.segments.filter((segment: any) => {
+              const segDate = new Date(this.date_appointment);
+              const start =
+                segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+              if (!start) return false;
 
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
+              const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+              segDate.setHours(h, m, 0, 0);
+              return segDate.getTime() >= nowWithMargin.getTime();
+            });
+          });
+          this.DOCTORS = resp.doctors;
+        }
       },
       (error: any) => {
         console.error('Error al filtrar doctores:', error);
@@ -427,5 +474,20 @@ updateAppointmentInfo(updatedData: any) {
         this.student_id = resp.n_document;
       }
     });
+  }
+  // Navegar al expediente del paciente
+  goToMedicalRecord(): void {
+    const patientId = this.appointment_selected.patient_id;
+    this.router.navigate(['/staffs/list-staff/medical-record/', patientId]);
+  }
+
+  // Volver a la página anterior
+  goBack(): void {
+    this.location.back();
+  }
+
+  // Ir a la lista de citas
+  goToAppointmentsList(): void {
+    this.router.navigate(['/appointment-m/list']);
   }
 }
