@@ -82,7 +82,24 @@
                     </mat-select>
                   </div>
                 </div>
-
+                <!--<div class="col-12 col-md-6 col-xl-3">
+                  <div class="form-group local-forms">
+                    <label>
+                      Psicólogo
+                      <span class="login-danger">*</span>
+                    </label>
+                    <mat-select
+                      [(ngModel)]="DOCTOR_SELECTED"
+                      [ngModelOptions]="{ standalone: true }"
+                      class="form-control select"
+                      placeholder="Seleccionar psicólogo"
+                    >
+                      <mat-option *ngFor="let doctor of DOCTORS" [value]="doctor">
+                        {{ doctor.doctor.full_name }}
+                      </mat-option>
+                    </mat-select>
+                  </div>
+                </div>-->
                 <div class="col-12 col-md-6 col-xl-3">
                   <div class="form-group local-forms">
                     <label>
@@ -130,7 +147,17 @@
                         <ng-container *ngFor="let DOCTOR of DOCTORS">
                           <tr>
                             <td>{{ DOCTOR.doctor.full_name }}</td>
-                            <td>{{ countDisponibilidad(DOCTOR) }}</td>
+                            <td>
+                              <span *ngIf="DOCTOR.segments && DOCTOR.segments.length > 0">
+                                {{ countDisponibilidad(DOCTOR) }}
+                              </span>
+                              <span
+                                *ngIf="!DOCTOR.segments || DOCTOR.segments.length === 0"
+                                class="text-muted"
+                              >
+                                Seleccione fecha para ver disponibilidad
+                              </span>
+                            </td>
                             <td>{{ DOCTOR.doctor.room.name }}</td>
                             <td>
                               <button
@@ -142,6 +169,11 @@
                             </td>
                           </tr>
                         </ng-container>
+                        <tr *ngIf="DOCTORS.length === 0">
+                          <td colspan="4" class="text-center text-muted py-3">
+                            No hay psicólogos disponibles
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
