@@ -19,6 +19,26 @@
       <div class="col-sm-12">
         <div class="card">
           <div class="card-body">
+            <!-- Botones de navegación superior -->
+            <div class="navigation-buttons mb-4">
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goBack()"
+                  title="Volver a la página anterior">
+                  <i class="feather icon-arrow-left"></i>
+                  Volver
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToMedicalRecord()"
+                  title="Ver expediente completo del paciente">
+                  <i class="feather icon-user"></i>
+                  Ver Expediente
+                </button>
+                <button type="button" class="btn btn-outline-info btn-sm" (click)="goToAppointmentsList()"
+                  title="Ir a la lista de citas">
+                  <i class="feather icon-calendar"></i>
+                  Lista de Citas
+                </button>
+              </div>
+            </div>
             <form>
               <div class="row align-items-center">
                 <div class="col-12">
