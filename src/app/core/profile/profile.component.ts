@@ -22,7 +22,7 @@ export class ProfileComponent implements OnInit {
     console.log('USUARIO EN PERFIL:', this.user);
 
     // Detectar si el usuario es estudiante (ajusta según tu backend: role, type o is_student)
-    this.isStudent = this.user?.role === 'student' || this.user?.is_student === true;
+    this.isStudent = this.user?.roles.includes('Estudiante') || this.user?.is_student === true;
 
     if (this.isStudent && this.user?.id) {
       this.loadSubjects(this.user.id || this.user.carnet);

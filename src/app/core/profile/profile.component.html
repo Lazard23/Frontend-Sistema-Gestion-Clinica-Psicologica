@@ -88,7 +88,7 @@
 
       <div class="tab-content">
         <!-- SOLO ESTUDIANTES -->
-        <div class="tab-pane show active" id="about-cont" *ngIf="isStudent; else noStudent">
+        <div class="tab-pane show active" id="about-cont" *ngIf="isStudent">
           <div class="row">
             <div class="col-md-12">
               <div class="card-box">
@@ -115,7 +115,7 @@
                         <td>{{ s.code }}</td>
                         <td>{{ s.name }}</td>
                         <td>{{ s.academic_cycle }}</td>
-                        <td>{{ s.modality?.name || 'N/A' }}</td>
+                        <td>{{ s.modality_id === 1 ? 'En linea' : 'presencial' }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -126,29 +126,27 @@
         </div>
 
         <!-- SI NO ES ESTUDIANTE -->
-        <ng-template #noStudent>
-          <div class="tab-pane show active" id="about-cont">
-            <div class="row">
-              <div class="col-md-12">
-                <div class="card-box">
-                  <h3 class="card-title">Información personal</h3>
-                  <p>
-                    <strong>Nombre:</strong>
-                    {{ user?.name }}
-                  </p>
-                  <p>
-                    <strong>Email:</strong>
-                    {{ user?.email }}
-                  </p>
-                  <p>
-                    <strong>Rol:</strong>
-                    {{ user?.role }}
-                  </p>
-                </div>
+        <div class="tab-pane show active" id="about-cont">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card-box">
+                <h3 class="card-title">Información personal</h3>
+                <p>
+                  <strong>Nombre:</strong>
+                  {{ user?.name }}
+                </p>
+                <p>
+                  <strong>Email:</strong>
+                  {{ user?.email }}
+                </p>
+                <p>
+                  <strong>Rol:</strong>
+                  {{ user?.role }}
+                </p>
               </div>
             </div>
           </div>
-        </ng-template>
+        </div>
 
         <div class="tab-pane" id="bottom-tab2">Tab content 2</div>
         <div class="tab-pane" id="bottom-tab3">Tab content 3</div>
