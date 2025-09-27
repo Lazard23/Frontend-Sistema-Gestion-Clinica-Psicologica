@@ -115,6 +115,15 @@ export class AppointmentService {
   }
   //
 
+  storeSubjects(data: any) {
+    console.log('Token usado:', this.authService.token);
+    let headers = new HttpHeaders({
+      Authorization: 'Bearer ' + this.authService.token
+    });
+    let URL = URL_SERVICIOS + '/students/subjects';
+    return this.http.post(URL, data, { headers: headers });
+  }
+
   registerAttention(data: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointmet-attention';

@@ -206,13 +206,34 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <tr *ngFor="let s of subjects">
+                        <tr *ngFor="let s of subjects; let i = index">
                           <td>{{ s.code }}</td>
                           <td>{{ s.name }}</td>
                           <td>{{ s.modality_id === 1 ? 'En linea' : 'presencial' }}</td>
+                          <td>
+                            <button
+                              type="button"
+                              class="btn-close btn-close-red btn-sm ms-2"
+                              aria-label="Eliminar"
+                              (click)="removeSubject(i)"
+                            ></button>
+                          </td>
                         </tr>
                       </tbody>
                     </table>
+                  </div>
+                  <div class="row align-items-center">
+                    <div class="col-12">
+                      <div class="doctor-submit text-end">
+                        <button
+                          type="button"
+                          (click)="save()"
+                          class="btn btn-primary submit-form me-2"
+                        >
+                          Guardar
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -241,9 +262,6 @@
               </div>
             </div>
           </div>
-
-          <div class="tab-pane" id="bottom-tab2">Tab content 2</div>
-          <div class="tab-pane" id="bottom-tab3">Tab content 3</div>
         </div>
       </div>
     </div>
