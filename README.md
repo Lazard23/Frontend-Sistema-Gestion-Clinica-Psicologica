@@ -47,3 +47,11 @@ Abre tu navegador y navega a esa URL para usar la aplicación.
 Toastify
 
 npm i angular-toastify
+
+
+6. Instala la libreria file-saver:
+
+```
+npm install file-saver
+npm install --save-dev @types/file-saver
+```
