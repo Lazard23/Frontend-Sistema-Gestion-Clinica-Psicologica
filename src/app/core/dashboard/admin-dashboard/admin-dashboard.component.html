@@ -224,6 +224,11 @@
     <div class="row" *ngIf="user.roles.includes('Doctor psicologia') || user.permissions.includes('doctor_dashboard')">
         <div class="col-12">
             <div class="row g-3 flex-column">
+                <div class="col-12 col-md-6">
+                    <button class="btn btn-success" (click)="descargarExcel()">
+                        <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+                    </button>
+                </div>
                 <!-- Citas atendidas vs citas pendientes -->
                 <div class="col-12">
                     <div class="card w-100">
