@@ -249,25 +249,6 @@
                         </div>
                     </div>
                 </div>
-                <!-- Cantidad de alumnos por facultad -->
-                <div class="col-12">
-                    <div class="card w-100">
-                        <div class="card-body">
-                            <h5 class="card-title mb-3">Cantidad de alumnos por escuela</h5>
-                            <apx-chart
-                                [series]="chartOptionsBarFacultades.series!"
-                                [chart]="chartOptionsBarFacultades.chart!"
-                                [xaxis]="chartOptionsBarFacultades.xaxis!"
-                                [yaxis]="chartOptionsBarFacultades.yaxis!"
-                                [plotOptions]="chartOptionsBarFacultades.plotOptions!"
-                                [dataLabels]="chartOptionsBarFacultades.dataLabels!"
-                                [colors]="chartOptionsBarFacultades.colors!"
-                                [legend]="chartOptionsBarFacultades.legend!"
-                                [grid]="chartOptionsBarFacultades.grid!"
-                            ></apx-chart>
-                        </div>
-                    </div>
-                </div>
                 <!-- Cantidad de alumnos por género y modalidad -->
                 <div class="col-12">
                     <div class="row g-3">
@@ -277,11 +258,14 @@
                                 <div class="card-body">
                                     <h5 class="card-title mb-3">Cantidad de alumnos por género</h5>
                                     <apx-chart
-                                        style="display: flex; justify-content: center; align-items: center; height: 100%;"
-                                        [series]="chartOptionsPieGender.series!"
-                                        [chart]="chartOptionsPieGender.chart!"
-                                        [labels]="chartOptionsPieGender.labels"
-                                        [responsive]="chartOptionsPieGender.responsive!"
+                                    [series]="chartOptionsBarHorizontal.series!"
+                                    [chart]="chartOptionsBarHorizontal.chart!"
+                                    [xaxis]="chartOptionsBarHorizontal.xaxis!"
+                                    [plotOptions]="chartOptionsBarHorizontal.plotOptions!"
+                                    [title]="chartOptionsBarHorizontal.title!"
+                                    [colors]="chartOptionsBarHorizontal.colors!"
+                                    [dataLabels]="chartOptionsBarHorizontal.dataLabels!"
+                                    [grid]="chartOptionsBarHorizontal.grid!"
                                     ></apx-chart>
                                 </div>
                             </div>
@@ -292,12 +276,13 @@
                                 <div class="card-body">
                                     <h5 class="card-title mb-3">Cantidad de alumnos por modalidad</h5>
                                     <apx-chart
-                                        style="display: flex; justify-content: center; align-items: center; height: 100%;"
-                                        [series]="chartOptionsPieModality.series!"
-                                        [chart]="chartOptionsPieModality.chart!"
-                                        [labels]="chartOptionsPieModality.labels!"
-                                        [colors]="chartOptionsPieModality.colors"
-                                        [responsive]="chartOptionsPieModality.responsive!"
+                                    [series]="chartOptionsBarHorizontalmodalidad.series!"
+                                    [chart]="chartOptionsBarHorizontalmodalidad.chart!"
+                                    [xaxis]="chartOptionsBarHorizontalmodalidad.xaxis!"
+                                    [colors]="chartOptionsBarHorizontalmodalidad.colors"
+                                    [plotOptions]="chartOptionsBarHorizontalmodalidad.plotOptions"
+                                    [dataLabels]="chartOptionsBarHorizontalmodalidad.dataLabels"
+                                    [title]="chartOptionsBarHorizontalmodalidad.title!"
                                     ></apx-chart>
                                 </div>
                             </div>
