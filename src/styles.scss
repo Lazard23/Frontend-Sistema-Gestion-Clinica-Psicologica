@@ -219,3 +219,37 @@ ngx-material-timepicker-content {
     justify-content: center;
   }
 }
+
+/* ----------------------- */
+/* FIX para mat-select MDC */
+/* ----------------------- */
+
+/* Texto normal */
+.mat-mdc-option .mdc-list-item__primary-text {
+  color: #000 !important;
+}
+
+/* Hover y activa */
+.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-option.mat-mdc-option-active {
+  background-color: #1976d2 !important;
+  color: #fff !important;
+}
+.mat-mdc-option:hover:not(.mdc-list-item--disabled) .mdc-list-item__primary-text,
+.mat-mdc-option.mat-mdc-option-active .mdc-list-item__primary-text {
+  color: #fff !important;
+}
+
+/* Seleccionada */
+.mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple):not(.mdc-list-item--disabled) {
+  background-color: #1565c0 !important;
+  color: #fff !important;
+}
+.mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text {
+  color: #fff !important;
+}
+
+/* Opciones deshabilitadas */
+.mat-mdc-option.mdc-list-item--disabled .mdc-list-item__primary-text {
+  color: #999 !important;
+}
