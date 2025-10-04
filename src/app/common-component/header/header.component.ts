@@ -19,6 +19,7 @@ export class HeaderComponent implements OnInit {
   public user: any;
   public notificaciones: any[] = [];
   public channel: any;
+
   IS_DOCTOR: boolean = false;
 
   constructor(
@@ -40,12 +41,14 @@ export class HeaderComponent implements OnInit {
   ngOnInit() {
     this.cargarNotificaciones();
     this.channel = this.webSocket.initializeConnection();
+
     if (
       this.user.roles.includes('Super-Admin') ||
       this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
     ) {
       this.IS_DOCTOR = true;
     }
+
     // Escuchar evento de citas
     this.channel.listen('.appointment.created', (data: any) => {
       console.log('Evento recibido en el canal privado (HEADER):', data);
