@@ -1,15 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+// profile.component.ts
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { routes } from 'src/app/shared/routes/routes';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { AppointmentService } from 'src/app/medical/appointment/service/appointment.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent implements OnInit {
+export class ProfileComponent implements OnInit, OnDestroy {
   public routes = routes;
   user: any;
   subjects: any[] = [];
@@ -27,27 +29,125 @@ export class ProfileComponent implements OnInit {
 
   last_user_subjects: Array<any> = [];
 
+  // Nueva propiedad para controlar actualización obligatoria
+  mandatoryUpdate: boolean = false;
+  showMandatoryAlert: boolean = false;
+
   constructor(
     private authService: AuthService,
     private appointmentService: AppointmentService,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.user = this.authService.user;
     console.log('USUARIO EN PERFIL:', this.user);
 
-    // Detectar si el usuario es estudiante (ajusta según tu backend: role, type o is_student)
+    // Detectar si el usuario es estudiante
     this.isStudent = this.user?.roles.includes('Estudiante') || this.user?.is_student === true;
+
+    // Verificar si hay actualización obligatoria pendiente
+    this.checkMandatoryUpdate();
 
     if (this.isStudent && this.user?.id) {
       this.loadSubjects(this.user.id || this.user.carnet);
-      //
+
       this.appointmentService.listDegreePrograms().subscribe((resp: any) => {
         this.degreePrograms = resp.degreePrograms;
         console.log('Las carreras son: ', this.degreePrograms);
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    // Limpiar cualquier modal que pueda estar abierto
+    this.clearExistingModals();
+  }
+
+  checkMandatoryUpdate(): void {
+    const pendingUpdate = localStorage.getItem('pending_subject_update');
+    if (pendingUpdate === 'true' && this.isStudent) {
+      this.mandatoryUpdate = true;
+      this.showMandatoryAlert = true;
+
+      // Limpiar las materias actuales para forzar nueva selección
+      this.subjects = [];
+      this.last_user_subjects = [];
+      this.academic_cycle = 0;
+
+      // Mostrar alerta
+      setTimeout(() => {
+        this.showMandatoryUpdateAlert();
+      }, 1000);
+    }
+  }
+
+  showMandatoryUpdateAlert(): void {
+    this.clearExistingModals();
+
+    const modal = document.createElement('div');
+    modal.className = 'modal fade show';
+    modal.style.display = 'block';
+    modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+    modal.style.zIndex = '9999';
+    modal.innerHTML = `
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-warning text-white">
+            <h5 class="modal-title">
+              <i class="fa fa-exclamation-triangle me-2"></i>
+              Actualización Obligatoria de Materias
+            </h5>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-warning">
+              <h6>¡El ciclo académico ha finalizado!</h6>
+              <p class="mb-2">Debes actualizar tus materias para el nuevo ciclo académico.</p>
+              <p class="mb-0"><strong>No podrás agendar nuevas citas hasta que completes esta actualización.</strong></p>
+            </div>
+            <p>Por favor, selecciona tu nueva carrera, ciclo académico y materias.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="understandBtn">
+              Entendido, actualizaré mis materias
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+
+    // Agregar evento al botón
+    document.getElementById('understandBtn')?.addEventListener('click', () => {
+      this.removeModal(modal);
+      this.showMandatoryAlert = false;
+    });
+
+    // Prevenir que el modal se cierre
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+  }
+
+  clearExistingModals(): void {
+    const existingModals = document.querySelectorAll('.modal.show');
+    existingModals.forEach((modal) => {
+      document.body.removeChild(modal);
+    });
+    document.body.style.overflow = 'auto';
+  }
+
+  removeModal(modal: any): void {
+    if (document.body.contains(modal)) {
+      document.body.removeChild(modal);
+    }
+    document.body.style.overflow = 'auto';
   }
 
   private loadSubjects(studentId: string | number): void {
@@ -65,13 +165,18 @@ export class ProfileComponent implements OnInit {
           return;
         }
 
+        // Si hay actualización obligatoria, no cargamos las materias anteriores
+        if (this.mandatoryUpdate) {
+          this.text_validation = 'Debes actualizar tus materias para el nuevo ciclo académico';
+          return;
+        }
+
         if (!resp.subjects || resp.subjects.length === 0) {
           this.text_validation = 'El estudiante no tiene materias registradas';
           return;
         }
 
-        // Cargar nuevas materias
-
+        // Cargar materias existentes (solo si no hay actualización obligatoria)
         this.degree_program_id = resp.subjects[0]?.degree_programs_id || null;
         this.academic_cycle = resp.subjects[0]?.academic_cycle || null;
 
@@ -97,7 +202,7 @@ export class ProfileComponent implements OnInit {
 
     console.log('dprogramid', this.degree_program_id);
 
-    //Traer materias de carrera
+    // Traer materias de carrera
     this.appointmentService
       .listSubjectsByDegreeProgram(this.degree_program_id)
       .subscribe((resp: any) => {
@@ -107,7 +212,6 @@ export class ProfileComponent implements OnInit {
 
   onCycleChange(): void {
     console.log('Ciclo académico seleccionado:', this.academic_cycle);
-    // Aquí puedes agregar la lógica que se ejecutará cuando cambie el ciclo
   }
 
   addSubject(): void {
@@ -153,19 +257,32 @@ export class ProfileComponent implements OnInit {
       modality: this.modality,
       degree_program_id: this.degree_program_id,
       subjects: this.subjects,
-      subjects_are_different: this.codesAreDifferent(this.last_user_subjects, this.subjects)
+      subjects_are_different: true // Siempre true en actualización obligatoria
     };
-    console.log('LA CITA SE AREGARA CON: ', data);
+
+    console.log('ACTUALIZANDO MATERIAS CON: ', data);
 
     this.appointmentService.storeSubjects(data).subscribe(
       (resp: any) => {
         console.log(resp);
-        this.notification.showSuccess('SE ACTUALIZO LAS MATERIAS');
+
+        // Si era una actualización obligatoria, limpiar el flag
+        if (this.mandatoryUpdate) {
+          localStorage.removeItem('pending_subject_update');
+          localStorage.removeItem('cycle_end_notification');
+          this.mandatoryUpdate = false;
+          this.showMandatoryAlert = false;
+        }
+
+        this.notification.showSuccess('MATERIAS ACTUALIZADAS CORRECTAMENTE');
+
+        // Actualizar las materias en la vista
+        this.last_user_subjects = [...this.subjects];
       },
       (error: any) => {
-        console.log('Error al registrar la cita:', error);
+        console.log('Error al actualizar materias:', error);
         this.notification.showError(
-          'Error al registrar la cita. Verifica que no hayas llevado ya esas materias.'
+          'Error al actualizar las materias. Verifica que no hayas llevado ya esas materias.'
         );
       }
     );
@@ -180,5 +297,17 @@ export class ProfileComponent implements OnInit {
 
     // Si al menos uno difiere, son distintos
     return codes1.some((code, index) => code !== codes2[index]);
+  }
+
+  // Método para verificar si puede salir de la página
+  canDeactivate(): boolean {
+    if (this.mandatoryUpdate && this.subjects.length === 0) {
+      const confirmLeave = confirm(
+        'Tienes una actualización obligatoria de materias pendiente. ' +
+          'Si sales ahora, no podrás agendar citas. ¿Estás seguro de que quieres salir?'
+      );
+      return confirmLeave;
+    }
+    return true;
   }
 }

@@ -1,3 +1,4 @@
+<!-- profile.component.html -->
 <div class="page-wrapper">
   <div class="content">
     <div class="row">
@@ -21,6 +22,24 @@
       </div>
     </div>
 
+    <!-- Alerta de actualización obligatoria -->
+    <div
+      *ngIf="showMandatoryAlert && mandatoryUpdate"
+      class="alert alert-warning alert-dismissible fade show"
+      role="alert"
+    >
+      <div class="d-flex align-items-center">
+        <i class="fa fa-exclamation-triangle me-2 fs-4"></i>
+        <div>
+          <h5 class="alert-heading mb-1">¡Actualización Obligatoria!</h5>
+          <p class="mb-0">
+            El ciclo académico ha finalizado. Debes actualizar tus materias para poder agendar
+            nuevas citas.
+          </p>
+        </div>
+      </div>
+    </div>
+
     <div class="card-box profile-header">
       <div class="row">
         <div class="col-md-12">
@@ -32,6 +51,13 @@
                     <h3 class="user-name m-t-0 mb-0">{{ user?.name }}</h3>
                     <small class="text-muted">{{ user?.role }}</small>
                     <div class="staff-id">ID : {{ user?.id }}</div>
+                    <!-- Indicador de actualización pendiente -->
+                    <div *ngIf="mandatoryUpdate" class="mt-2">
+                      <span class="badge bg-danger">
+                        <i class="fa fa-exclamation-circle me-1"></i>
+                        Actualización Pendiente
+                      </span>
+                    </div>
                   </div>
                 </div>
                 <div class="col-md-7">
@@ -76,7 +102,10 @@
           <div class="row">
             <div class="col-md-12">
               <div class="card-box">
-                <h3 class="card-title">Materias inscritas</h3>
+                <h3 class="card-title">
+                  Materias inscritas
+                  <span *ngIf="mandatoryUpdate" class="badge bg-warning ms-2">NUEVO CICLO</span>
+                </h3>
 
                 <!-- Mensaje de validación -->
                 <div *ngIf="text_validation" class="alert alert-warning">
@@ -87,6 +116,8 @@
                   <div class="col-12 py-4">
                     <h4>Estudios:</h4>
                   </div>
+
+                  <!-- Resto del formulario se mantiene igual -->
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>
@@ -125,7 +156,6 @@
                     </div>
                   </div>
 
-                  <!-- En tu archivo HTML -->
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>
@@ -146,6 +176,7 @@
                     </div>
                   </div>
 
+                  <!-- Resto del formulario de materias se mantiene igual -->
                   <div class="col-12 col-md-6 col-xl-6">
                     <div class="form-group local-forms">
                       <label>
@@ -153,7 +184,6 @@
                         <span class="login-danger">*</span>
                       </label>
 
-                      <!-- Input y botón en la misma línea -->
                       <div class="d-flex">
                         <mat-select
                           [(ngModel)]="actual_subject"
@@ -176,7 +206,6 @@
                         </button>
                       </div>
 
-                      <!-- Materias agregadas en horizontal -->
                       <div class="mt-2">
                         <span
                           *ngFor="let subject of subjects; let i = index"
@@ -193,9 +222,10 @@
                       </div>
                     </div>
                   </div>
+
                   <!-- Tabla de materias -->
                   <div *ngIf="subjects && subjects.length > 0" class="table-responsive">
-                    <h4 class="card-title">Ciclo académico: {{ subjects[0].academic_cycle }}</h4>
+                    <h4 class="card-title">Ciclo académico: {{ academic_cycle }}</h4>
 
                     <table class="table table-striped">
                       <thead>
@@ -203,6 +233,7 @@
                           <th>Código</th>
                           <th>Nombre</th>
                           <th>Modalidad</th>
+                          <th>Acción</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -213,15 +244,17 @@
                           <td>
                             <button
                               type="button"
-                              class="btn-close btn-close-red btn-sm ms-2"
-                              aria-label="Eliminar"
+                              class="btn btn-danger btn-sm"
                               (click)="removeSubject(i)"
-                            ></button>
+                            >
+                              <i class="fa fa-trash"></i>
+                            </button>
                           </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
+
                   <div class="row align-items-center">
                     <div class="col-12">
                       <div class="doctor-submit text-end">
@@ -229,8 +262,21 @@
                           type="button"
                           (click)="save()"
                           class="btn btn-primary submit-form me-2"
+                          [class.btn-success]="mandatoryUpdate"
                         >
-                          Guardar
+                          <span *ngIf="mandatoryUpdate">
+                            <i class="fa fa-check me-1"></i>
+                            COMPLETAR ACTUALIZACIÓN
+                          </span>
+                          <span *ngIf="!mandatoryUpdate">Guardar</span>
+                        </button>
+                        <button
+                          *ngIf="!mandatoryUpdate"
+                          type="button"
+                          class="btn btn-secondary"
+                          [routerLink]="routes.adminDashboard"
+                        >
+                          Cancelar
                         </button>
                       </div>
                     </div>
@@ -239,26 +285,26 @@
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- SI NO ES ESTUDIANTE -->
-          <div class="tab-pane show active" id="about-cont">
-            <div class="row">
-              <div class="col-md-12">
-                <div class="card-box">
-                  <h3 class="card-title">Información personal</h3>
-                  <p>
-                    <strong>Nombre:</strong>
-                    {{ user?.name }}
-                  </p>
-                  <p>
-                    <strong>Email:</strong>
-                    {{ user?.email }}
-                  </p>
-                  <p>
-                    <strong>Rol:</strong>
-                    {{ user?.role }}
-                  </p>
-                </div>
+        <!-- SI NO ES ESTUDIANTE -->
+        <div *ngIf="!isStudent" class="tab-pane show active" id="about-cont">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card-box">
+                <h3 class="card-title">Información personal</h3>
+                <p>
+                  <strong>Nombre:</strong>
+                  {{ user?.name }}
+                </p>
+                <p>
+                  <strong>Email:</strong>
+                  {{ user?.email }}
+                </p>
+                <p>
+                  <strong>Rol:</strong>
+                  {{ user?.role }}
+                </p>
               </div>
             </div>
           </div>
