@@ -40,19 +40,62 @@ export class HeaderComponent implements OnInit {
     this.cargarNotificaciones();
     this.channel = this.webSocket.initializeConnection();
 
-    // Escuchar evento
+    // Escuchar evento de citas
     this.channel.listen('.appointment.created', (data: any) => {
       console.log('Evento recibido en el canal privado (HEADER):', data);
-      console.log('A agregar, es: ', data.response);
-
-      //
       if (data.type == 'new') {
         this.addNotification(data.response);
       }
       if (data.type == 'update') {
-        this.notificationReaded(0, data.response); //Cargar todas las notificaciones cada que se actualice
+        this.notificationReaded(0, data.response);
       }
     });
+
+    // Escuchar evento de fin de ciclo académico
+    this.channel.listen('.cycle.ended', (data: any) => {
+      console.log('Evento de fin de ciclo recibido:', data);
+      this.handleCycleEndNotification(data.response);
+    });
+  }
+
+  handleCycleEndNotification(notification: any): void {
+    // Agregar la notificación a la lista
+    this.addNotification(notification);
+
+    // Mostrar alerta específica para fin de ciclo
+    if (this.user.roles?.includes('Estudiante')) {
+      this.showCycleEndAlert(notification);
+    }
+  }
+
+  showCycleEndAlert(notification: any): void {
+    const message =
+      notification.mensaje ||
+      'El ciclo académico ha finalizado. Por favor, actualiza tus materias para el nuevo ciclo.';
+
+    // Puedes usar un modal más elegante aquí
+    if (confirm(`${message}\n\n¿Deseas actualizar tus materias ahora?`)) {
+      this.navigateToSubjectsUpdate();
+    } else {
+      // Guardar en localStorage para recordar al usuario
+      localStorage.setItem('pending_subject_update', 'true');
+    }
+  }
+
+  navigateToSubjectsUpdate(): void {
+    // Aquí rediriges a la página donde los estudiantes actualizan sus materias
+    // this.router.navigate([this.routes.updateSubjects]);
+    console.log('Redirigiendo a actualización de materias...');
+
+    // Limpiar el flag de actualización pendiente
+    localStorage.removeItem('pending_subject_update');
+  }
+
+  checkPendingSubjectUpdate(): void {
+    const pendingUpdate = localStorage.getItem('pending_subject_update');
+    if (pendingUpdate === 'true' && this.user.roles?.includes('Estudiante')) {
+      this.showCycleEndAlert({ mensaje: 'Tienes una actualización de materias pendiente.' });
+    }
   }
 
   addNotification(notification: any) {
