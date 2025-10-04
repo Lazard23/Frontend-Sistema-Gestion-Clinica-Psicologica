@@ -1,0 +1,46 @@
+// general-settings.component.scss
+.cycle-info {
+  .info-item {
+    margin-bottom: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    strong {
+      display: inline-block;
+      width: 120px;
+      color: #333;
+    }
+  }
+}
+
+.badge {
+  font-size: 0.75em;
+}
+
+.star-red {
+  color: red;
+}
+
+.card {
+  margin-bottom: 20px;
+
+  .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e3e6f0;
+
+    .card-title {
+      margin: 0;
+      color: #6e707e;
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.settings-btns {
+  padding-top: 15px;
+  border-top: 1px solid #e3e6f0;
+}
