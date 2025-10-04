@@ -1,485 +1,524 @@
-<div class="page-wrapper">
-  <div class="content">
+<div class="page-wrapper bg-light min-vh-100">
+  <div class="content container-fluid py-4">
     <!-- Page Header -->
-    <div class="page-header">
+    <div class="page-header mb-4">
       <div class="row">
         <div class="col-sm-12">
-          <ul class="breadcrumb">
+          <ul class="breadcrumb bg-white rounded shadow-sm px-3 py-2 mb-0">
             <li class="breadcrumb-item">
-              <a routerLink="/appointment-m/list">Citas</a>
+              <a routerLink="/appointment-m/list" class="text-primary fw-bold">Citas</a>
             </li>
             <li class="breadcrumb-item">
               <i class="feather icon-chevron-right"></i>
             </li>
-            <li class="breadcrumb-item active">Agregar cita</li>
+            <li class="breadcrumb-item active fw-semibold">Agregar cita</li>
           </ul>
         </div>
       </div>
     </div>
     <!-- /Page Header -->
+    
     <div class="row">
       <div class="col-sm-12">
-        <div class="card">
+        <div class="card shadow-sm border-0 professional-card">
+          <div class="card-header bg-white border-bottom-0 py-3">
+            <h4 class="fw-bold text-primary mb-0">Registrar cita</h4>
+          </div>
           <div class="card-body">
             <form>
-              <div class="row align-items-center">
-                <div class="col-12">
-                  <div class="form-heading">
-                    <h4>Registrar cita</h4>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-3">
-                  <div class="form-group local-forms">
-                    <label>
-                      Fecha de cita
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input
-                      class="form-control datetimepicker"
-                      [(ngModel)]="date_appointment"
-                      name="birth_date"
-                      type="text"
-                      matInput
-                      [matDatepicker]="picker"
-                    />
-                    <mat-datepicker #picker></mat-datepicker>
-                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-3">
-                  <div class="form-group local-forms">
-                    <label>
-                      Hora
-                      <span class="login-danger">*</span>
-                    </label>
-                    <mat-select
-                      [(ngModel)]="hour"
-                      [ngModelOptions]="{ standalone: true }"
-                      class="form-control select"
-                      placeholder="Selecccionar hora"
-                    >
-                      <mat-option *ngFor="let data of hours" [value]="data.id">
-                        {{ data.name }}
-                      </mat-option>
-                    </mat-select>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-3">
-                  <div class="form-group local-forms">
-                    <label>
-                      Especialidades
-                      <span class="login-danger">*</span>
-                    </label>
-                    <mat-select
-                      [(ngModel)]="specialitie_id"
-                      [ngModelOptions]="{ standalone: true }"
-                      class="form-control select"
-                      placeholder="Seleccionar especialidad"
-                    >
-                      <mat-option *ngFor="let data of specialities" [value]="data.id">
-                        {{ data.name }}
-                      </mat-option>
-                    </mat-select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-3">
-                  <div class="form-group local-forms">
-                    <label>
-                      Modalidad a ser atendido:
-                      <span class="login-danger">*</span>
-                    </label>
-                    <mat-select
-                      [(ngModel)]="appointment_modality"
-                      name="appointment_modality"
-                      class="form-control select"
-                      placeholder="Seleccione una modalidad"
-                    >
-                      <mat-option [value]="1">En línea</mat-option>
-                      <mat-option [value]="2">Presencial</mat-option>
-                    </mat-select>
-                  </div>
-                </div>
-
-                <!-- Botones para ambos tipos de filtro -->
-                <div class="col-12 col-md-6 col-xl-3">
-                  <div class="form-group local-forms">
-                    <button class="btn btn-sm btn-primary me-2" (click)="filtro()">
-                      Ver cupos por hora
-                    </button>
-                    <button class="btn btn-sm btn-info" (click)="filtroDay()">
-                      Ver todos los cupos del día
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="row align-items-center">
-                <div class="col-8">
-                  <div class="table-responsive">
-                    <table class="table mb-0">
-                      <thead>
-                        <tr>
-                          <th>PSICÓLOGO</th>
-                          <th>CUPOS DISPONIBLES</th>
-                          <th>SALA</th>
-                          <th>ACCIONES</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <ng-container *ngFor="let DOCTOR of DOCTORS">
-                          <tr>
-                            <td>{{ DOCTOR.doctor.full_name }}</td>
-                            <td>{{ countDisponibilidad(DOCTOR) }}</td>
-                            <td>{{ DOCTOR.doctor.room.name }}</td>
-                            <td>
-                              <button
-                                class="btn btn-primary btn-sm me-1"
-                                (click)="showSegment(DOCTOR)"
-                              >
-                                Ver horarios
-                              </button>
-                            </td>
-                          </tr>
-                        </ng-container>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- Panel de horarios (se muestra cuando se selecciona un doctor) -->
-                <div class="col-4" *ngIf="DOCTOR_SELECTED && !showAllSchedules">
-                  <div class="card">
-                    <div class="card-header">
-                      <h5>Horarios disponibles - {{ DOCTOR_SELECTED.doctor.full_name }}</h5>
-                    </div>
-                    <div class="card-body">
-                      <div class="time-slots">
-                        <div
-                          *ngFor="let SEGMENT of DOCTOR_SELECTED.segments"
-                          class="time-slot mb-2"
-                        >
-                          <button
-                            [class]="getSegmentButtonClass(SEGMENT)"
-                            [disabled]="SEGMENT.is_appointment"
-                            (click)="!SEGMENT.is_appointment && selectSegment(SEGMENT)"
-                          >
-                            {{ SEGMENT.format_segment.format_hour_start }} -
-                            {{ SEGMENT.format_segment.format_hour_end }}
-                            <span *ngIf="isSegmentSelected(SEGMENT)" class="selected-tick">✓</span>
-                          </button>
-                        </div>
+              <!-- Sección de información de la cita -->
+              <div class="section-container mb-4">
+                <h5 class="section-title mb-3">Información de la cita</h5>
+                <div class="row align-items-center g-3">
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Fecha de cita
+                        <span class="required-field">*</span>
+                      </label>
+                      <div class="input-group">
+                        <input
+                          class="form-control datetimepicker"
+                          [(ngModel)]="date_appointment"
+                          name="birth_date"
+                          type="text"
+                          matInput
+                          [matDatepicker]="picker"
+                        />
+                        <mat-datepicker-toggle matIconSuffix [for]="picker" class="input-group-text">
+                          <i class="feather icon-calendar"></i>
+                        </mat-datepicker-toggle>
                       </div>
+                      <mat-datepicker #picker></mat-datepicker>
                     </div>
                   </div>
-                </div>
-
-                <!-- Panel para ver todos los horarios de un psicólogo -->
-                <div class="col-4" *ngIf="showAllSchedules && selectedDoctorSchedules">
-                  <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                      <h5>Todos los horarios - {{ selectedDoctorSchedules.doctor.full_name }}</h5>
-                      <button class="btn btn-sm btn-close" (click)="closeAllSchedules()"></button>
-                    </div>
-                    <div class="card-body">
-                      <div class="time-slots">
-                        <div
-                          *ngFor="let schedule of selectedDoctorSchedules.schedules"
-                          class="time-slot mb-2"
-                        >
-                          <button
-                            [class]="getScheduleButtonClass(schedule)"
-                            [disabled]="schedule.is_appointment"
-                            (click)="!schedule.is_appointment && selectSchedule(schedule)"
-                          >
-                            {{ schedule.format_segment.format_hour_start }} -
-                            {{ schedule.format_segment.format_hour_end }}
-                            <span *ngIf="isScheduleSelected(schedule)" class="selected-tick">
-                              ✓
-                            </span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="form-group row my-4" *ngIf="text_validation">
-                    <div class="col-md-8">
-                      <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <strong>!</strong>
-                        {{ text_validation }}.
-                        <button
-                          type="button"
-                          class="btn-close"
-                          (click)="text_validation = ''"
-                          aria-label="Close"
-                        ></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="row align-items-center py-4">
-                <div class="col-12 py-4">
-                  <h4>Datos del paciente:</h4>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-6" *ngIf="IS_DOCTOR">
-                  <div class="form-group local-forms">
-                    <select
-                      class="form-control"
-                      [(ngModel)]="patient_id_to_insert"
-                      name="patient_id_to_insert"
-                      (change)="onPatientSelected($event)"
-                    >
-                      <option [ngValue]="''">-- Seleccionar paciente --</option>
-                      <option *ngFor="let p of patients" [ngValue]="p.id">
-                        {{ p.full_name }} ({{ p.email }})
-                      </option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-3" *ngIf="IS_DOCTOR">
-                  <div class="form-group local-forms">
-                    <button
-                      class="btn btn-sm btn-primary"
-                      (click)="setPatientData(patient_id_to_seacrh)"
-                    >
-                      Buscar estudiante
-                    </button>
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-6">
-                  <div class="form-group local-forms">
-                    <label>Nombres</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="name"
-                      name="name"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-6">
-                  <div class="form-group local-forms">
-                    <label>Apellidos</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="surname"
-                      name="surname"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>Teléfono</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="mobile"
-                      name="mobile"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>Correo institucional</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="email"
-                      type="email"
-                      name="email"
-                      readonly
-                    />
-                  </div>
-                </div>
-                <div class="col-12 col-md-6 col-xl-4" *ngIf="PATIENT_IS_STUDENT">
-                  <div class="form-group local-forms">
-                    <label>Carnet</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="carnet"
-                      name="carnet"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-                <div class="col-12">
-                  <div class="form-group local-forms">
-                    <label>Lugar donde reside:</label>
-                    <input
-                      class="form-control"
-                      [(ngModel)]="direction"
-                      name="direction"
-                      type="text"
-                      readonly
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div class="row align-items-center py-4" *ngIf="PATIENT_IS_STUDENT">
-                <div class="col-12 py-4">
-                  <h4>Estudios:</h4>
-                </div>
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Modalidad en la que estudia:
-                      <span class="login-danger">*</span>
-                    </label>
-                    <mat-select
-                      [(ngModel)]="modality"
-                      name="modality"
-                      class="form-control select"
-                      placeholder="Seleccione una modalidad"
-                    >
-                      <mat-option [value]="1">En línea</mat-option>
-                      <mat-option [value]="2">Presencial</mat-option>
-                    </mat-select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Escuela donde está inscrito:
-                      <span class="login-danger">*</span>
-                    </label>
-                    <mat-select
-                      [(ngModel)]="degree_program_id"
-                      [ngModelOptions]="{ standalone: true }"
-                      class="form-control select"
-                      placeholder="Seleccione su facultad"
-                      (selectionChange)="onDegreeProgramChange()"
-                    >
-                      <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
-                        {{ data.name }}
-                      </mat-option>
-                    </mat-select>
-                  </div>
-                </div>
-
-                <!-- En tu archivo HTML -->
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Ciclo Académico:
-                      <span class="login-danger">*</span>
-                    </label>
-                    <select
-                      class="form-control select"
-                      name="academic_cycle"
-                      [(ngModel)]="academic_cycle"
-                      (change)="onCycleChange()"
-                    >
-                      <option value="" disabled selected>Seleccione el ciclo</option>
-                      <option *ngFor="let cycle of cycles" [ngValue]="cycle">
-                        {{ cycle }}
-                      </option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-6">
-                  <div class="form-group local-forms">
-                    <label>
-                      Materias que cursa actualmente:
-                      <span class="login-danger">*</span>
-                    </label>
-
-                    <!-- Input y botón en la misma línea -->
-                    <div class="d-flex">
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Hora
+                        <span class="required-field">*</span>
+                      </label>
                       <mat-select
-                        [(ngModel)]="actual_subject"
+                        [(ngModel)]="hour"
                         [ngModelOptions]="{ standalone: true }"
-                        class="form-control select me-2"
-                        placeholder="Seleccione una materia"
+                        class="form-control select"
+                        placeholder="Selecccionar hora"
                       >
-                        <mat-option *ngFor="let subj of subjectsAvailable" [value]="subj">
-                          {{ subj.code }} - {{ subj.name }}
+                        <mat-option *ngFor="let data of hours" [value]="data.id">
+                          {{ data.name }}
                         </mat-option>
                       </mat-select>
-
-                      <button
-                        type="button"
-                        (click)="addSubject()"
-                        class="btn btn-primary"
-                        [disabled]="subjects.length >= 5 || !actual_subject"
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Especialidades
+                        <span class="required-field">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="specialitie_id"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-control select"
+                        placeholder="Seleccionar especialidad"
                       >
-                        +
+                        <mat-option *ngFor="let data of specialities" [value]="data.id">
+                          {{ data.name }}
+                        </mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Modalidad a ser atendido:
+                        <span class="required-field">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="appointment_modality"
+                        name="appointment_modality"
+                        class="form-control select"
+                        placeholder="Seleccione una modalidad"
+                      >
+                        <mat-option [value]="1">En línea</mat-option>
+                        <mat-option [value]="2">Presencial</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <!-- Botones para ambos tipos de filtro -->
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-primary me-2" (click)="filtro()">
+                          <i class="feather icon-clock me-1"></i> Ver cupos por hora
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" (click)="filtroDay()">
+                          <i class="feather icon-calendar me-1"></i> Ver todos los cupos del día
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sección de disponibilidad de psicólogos -->
+              <div class="section-container mb-4">
+                <h5 class="section-title mb-3">Disponibilidad de psicólogos</h5>
+                <div class="row align-items-center">
+                  <div class="col-12 col-lg-8">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th>PSICÓLOGO</th>
+                            <th>CUPOS DISPONIBLES</th>
+                            <th>SALA</th>
+                            <th>ACCIONES</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <ng-container *ngFor="let DOCTOR of DOCTORS">
+                            <tr>
+                              <td class="fw-semibold">{{ DOCTOR.doctor.full_name }}</td>
+                              <td>
+                                <span *ngIf="DOCTOR.segments && DOCTOR.segments.length > 0" class="badge bg-success">
+                                  {{ countDisponibilidad(DOCTOR) }} disponibles
+                                </span>
+                                <span
+                                  *ngIf="!DOCTOR.segments || DOCTOR.segments.length === 0"
+                                  class="text-muted"
+                                >
+                                  Seleccione fecha para ver disponibilidad
+                                </span>
+                              </td>
+                              <td>{{ DOCTOR.doctor.room.name }}</td>
+                              <td>
+                                <button
+                                  class="btn btn-outline-primary btn-sm me-1"
+                                  (click)="showSegment(DOCTOR)"
+                                >
+                                  <i class="feather icon-eye me-1"></i> Ver horarios
+                                </button>
+                              </td>
+                            </tr>
+                          </ng-container>
+                          <tr *ngIf="DOCTORS.length === 0">
+                            <td colspan="4" class="text-center text-muted py-3">
+                              No hay psicólogos disponibles
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- Panel de horarios (se muestra cuando se selecciona un doctor) -->
+                  <div class="col-12 col-lg-4 mt-3 mt-lg-0" *ngIf="DOCTOR_SELECTED && !showAllSchedules">
+                    <div class="card h-100">
+                      <div class="card-header bg-primary text-white py-2">
+                        <h6 class="mb-0">Horarios disponibles - {{ DOCTOR_SELECTED.doctor.full_name }}</h6>
+                      </div>
+                      <div class="card-body p-2">
+                        <div class="time-slots">
+                          <div
+                            *ngFor="let SEGMENT of DOCTOR_SELECTED.segments"
+                            class="time-slot mb-2"
+                          >
+                            <button
+                              [class]="getSegmentButtonClass(SEGMENT)"
+                              [disabled]="SEGMENT.is_appointment"
+                              (click)="!SEGMENT.is_appointment && selectSegment(SEGMENT)"
+                            >
+                              {{ SEGMENT.format_segment.format_hour_start }} -
+                              {{ SEGMENT.format_segment.format_hour_end }}
+                              <span *ngIf="isSegmentSelected(SEGMENT)" class="selected-tick">✓</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Panel para ver todos los horarios de un psicólogo -->
+                  <div class="col-12 col-lg-4 mt-3 mt-lg-0" *ngIf="showAllSchedules && selectedDoctorSchedules">
+                    <div class="card h-100">
+                      <div class="card-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Todos los horarios - {{ selectedDoctorSchedules.doctor.full_name }}</h6>
+                        <button class="btn btn-sm btn-light p-1" (click)="closeAllSchedules()">
+                          <i class="feather icon-x"></i>
+                        </button>
+                      </div>
+                      <div class="card-body p-2">
+                        <div class="time-slots">
+                          <div
+                            *ngFor="let schedule of selectedDoctorSchedules.schedules"
+                            class="time-slot mb-2"
+                          >
+                            <button
+                              [class]="getScheduleButtonClass(schedule)"
+                              [disabled]="schedule.is_appointment"
+                              (click)="!schedule.is_appointment && selectSchedule(schedule)"
+                            >
+                              {{ schedule.format_segment.format_hour_start }} -
+                              {{ schedule.format_segment.format_hour_end }}
+                              <span *ngIf="isScheduleSelected(schedule)" class="selected-tick">
+                                ✓
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 mt-3">
+                    <div class="form-group row" *ngIf="text_validation">
+                      <div class="col-md-8">
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                          <i class="feather icon-alert-triangle me-2"></i>
+                          <strong>¡Atención!</strong>
+                          {{ text_validation }}
+                          <button
+                            type="button"
+                            class="btn-close"
+                            (click)="text_validation = ''"
+                            aria-label="Close"
+                          ></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sección de datos del paciente -->
+              <div class="section-container mb-4">
+                <h5 class="section-title mb-3">Datos del paciente</h5>
+                <div class="row align-items-center g-3">
+                  <div class="col-12 col-md-6 col-xl-6" *ngIf="IS_DOCTOR">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Seleccionar paciente</label>
+                      <select
+                        class="form-control"
+                        [(ngModel)]="patient_id_to_insert"
+                        name="patient_id_to_insert"
+                        (change)="onPatientSelected($event)"
+                      >
+                        <option [ngValue]="''">-- Seleccionar paciente --</option>
+                        <option *ngFor="let p of patients" [ngValue]="p.id">
+                          {{ p.full_name }} ({{ p.email }})
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-3" *ngIf="IS_DOCTOR">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold invisible">Buscar</label>
+                      <button
+                        class="btn btn-sm btn-primary w-100"
+                        (click)="setPatientData(patient_id_to_seacrh)"
+                      >
+                        <i class="feather icon-search me-1"></i> Buscar estudiante
                       </button>
                     </div>
+                  </div>
+                  
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Nombres</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="name"
+                        name="name"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
 
-                    <!-- Materias agregadas en horizontal -->
-                    <div class="mt-2">
-                      <span
-                        *ngFor="let subject of subjects; let i = index"
-                        class="badge bg-secondary me-1"
-                      >
-                        {{ subject.code }}
-                        <button
-                          type="button"
-                          class="btn-close btn-close-white btn-sm ms-2"
-                          aria-label="Eliminar"
-                          (click)="removeSubject(i)"
-                        ></button>
-                      </span>
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Apellidos</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="surname"
+                        name="surname"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Teléfono</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="mobile"
+                        name="mobile"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Correo institucional</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="email"
+                        type="email"
+                        name="email"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                  
+                  <div class="col-12 col-md-6 col-xl-4" *ngIf="PATIENT_IS_STUDENT">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Carnet</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="carnet"
+                        name="carnet"
+                        type="text"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                  
+                  <div class="col-12">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">Lugar donde reside:</label>
+                      <input
+                        class="form-control"
+                        [(ngModel)]="direction"
+                        name="direction"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <div class="col-12 col-md-6 col-xl-4">
-                  <div class="form-group local-forms">
-                    <label>
-                      Fecha actual
-                      <span class="login-danger">*</span>
-                    </label>
-                    <input type="text" class="form-control" [value]="currentDateTime" readonly />
+              <!-- Sección de estudios (solo para estudiantes) -->
+              <div class="section-container mb-4" *ngIf="PATIENT_IS_STUDENT">
+                <h5 class="section-title mb-3">Información académica</h5>
+                <div class="row align-items-center g-3">
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Modalidad en la que estudia:
+                        <span class="required-field">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="modality"
+                        name="modality"
+                        class="form-control select"
+                        placeholder="Seleccione una modalidad"
+                      >
+                        <mat-option [value]="1">En línea</mat-option>
+                        <mat-option [value]="2">Presencial</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Escuela donde está inscrito:
+                        <span class="required-field">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="degree_program_id"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-control select"
+                        placeholder="Seleccione su facultad"
+                        (selectionChange)="onDegreeProgramChange()"
+                      >
+                        <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
+                          {{ data.name }}
+                        </mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Ciclo Académico:
+                        <span class="required-field">*</span>
+                      </label>
+                      <select
+                        class="form-control select"
+                        name="academic_cycle"
+                        [(ngModel)]="academic_cycle"
+                        (change)="onCycleChange()"
+                      >
+                        <option value="" disabled selected>Seleccione el ciclo</option>
+                        <option *ngFor="let cycle of cycles" [ngValue]="cycle">
+                          {{ cycle }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Materias que cursa actualmente:
+                        <span class="required-field">*</span>
+                      </label>
+
+                      <!-- Input y botón en la misma línea -->
+                      <div class="d-flex">
+                        <mat-select
+                          [(ngModel)]="actual_subject"
+                          [ngModelOptions]="{ standalone: true }"
+                          class="form-control select me-2"
+                          placeholder="Seleccione una materia"
+                        >
+                          <mat-option *ngFor="let subj of subjectsAvailable" [value]="subj">
+                            {{ subj.code }} - {{ subj.name }}
+                          </mat-option>
+                        </mat-select>
+
+                        <button
+                          type="button"
+                          (click)="addSubject()"
+                          class="btn btn-primary"
+                          [disabled]="subjects.length >= 5 || !actual_subject"
+                        >
+                          <i class="feather icon-plus"></i>
+                        </button>
+                      </div>
+
+                      <!-- Materias agregadas en horizontal -->
+                      <div class="mt-2">
+                        <span
+                          *ngFor="let subject of subjects; let i = index"
+                          class="badge bg-primary me-1 mb-1"
+                        >
+                          {{ subject.code }}
+                          <button
+                            type="button"
+                            class="btn-close btn-close-white btn-sm ms-2"
+                            aria-label="Eliminar"
+                            (click)="removeSubject(i)"
+                          ></button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label class="fw-semibold">
+                        Fecha actual
+                        <span class="required-field">*</span>
+                      </label>
+                      <input type="text" class="form-control" [value]="currentDateTime" readonly />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Ubicación para la atención psicológica -->
-              <div class="row align-items-center py-4">
-                <div class="col-12 py-4">
-                  <h4>Ubicación:</h4>
-                </div>
+              <!-- Sección de ubicación -->
+              <div class="section-container mb-4">
+                <h5 class="section-title mb-3">Ubicación</h5>
+                <div class="row align-items-center g-3">
+                  <div class="col-12">
+                    <div class="form-group local-forms">
+                      <p class="fs-6 mb-1"><i class="feather icon-map-pin me-2 text-primary"></i>Edificio A. Costado oriente del Auditorio Miguel Mármol.</p>
+                      <p class="fs-6 mb-1"><i class="feather icon-user me-2 text-primary"></i>Cubículo 3-1 Lic. Isabel Yanes</p>
+                      <p class="fs-6 mb-3"><i class="feather icon-user me-2 text-primary"></i>Cubículo 3-2 Lic. Teresa Bautista</p>
+                    </div>
+                  </div>
 
-                <div class="form-group local-forms ms-3 mb-3">
-                  <p class="fs-6">Edificio A. Costado oriente del Auditorio Miguel Mármol.</p>
-                  <p class="fs-6">Cubículo 3-1 Lic. Isabel Yanes</p>
-                  <p class="fs-6">Cubículo 3-2 Lic. Teresa Bautista</p>
-                </div>
-
-                <div class="ratio ratio-16x9 rounded border">
-                  <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.976488015573!2d-89.20404782493385!3d13.719873286668602!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f6330845876a2ed%3A0x627ae6cb30d216cf!2sAuditorio%20Miguel%20Marmol!5e0!3m2!1ses!2ssv!4v1750368121702!5m2!1ses!2ssv"
-                    style="border: 0"
-                    allowfullscreen=""
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                  ></iframe>
+                  <div class="col-12">
+                    <div class="ratio ratio-16x9 rounded border shadow-sm">
+                      <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3875.976488015573!2d-89.20404782493385!3d13.719873286668602!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f6330845876a2ed%3A0x627ae6cb30d216cf!2sAuditorio%20Miguel%20Marmol!5e0!3m2!1ses!2ssv!4v1750368121702!5m2!1ses!2ssv"
+                        style="border: 0"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                      ></iframe>
+                    </div>
+                  </div>
                 </div>
               </div>
 
+              <!-- Botones de acción -->
               <div class="row align-items-center">
                 <div class="col-12">
                   <div class="doctor-submit text-end">
                     <button type="button" (click)="save()" class="btn btn-primary submit-form me-2">
-                      Guardar
+                      <i class="feather icon-save me-1"></i> Guardar cita
                     </button>
                   </div>
                 </div>

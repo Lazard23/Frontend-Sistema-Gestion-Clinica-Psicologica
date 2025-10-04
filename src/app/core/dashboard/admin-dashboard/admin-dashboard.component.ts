@@ -1,5 +1,8 @@
 import { Component, ViewChild } from '@angular/core';
 import { routes } from 'src/app/shared/routes/routes';
+import { ReportService } from '../../../core/dashboard/service/report.service';
+import { ApexNoData } from 'ng-apexcharts';
+
 import {
   ApexAxisChartSeries,
   ApexChart,
@@ -61,6 +64,7 @@ export type ChartOptions = {
   annotations: ApexAnnotations | any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   toolbar: any | any;
+  noData?: ApexNoData;
 };
 
 interface data {
@@ -224,7 +228,7 @@ export class AdminDashboardComponent {
     return Object.keys(this.appointments_by_month);
   }
 
-  constructor(public data : DataService,public dashboardService: DashboardService,) {
+  constructor(public data : DataService,public dashboardService: DashboardService,private reportService: ReportService) {
     this.chartOptionsOne = {
       chart: {
         height: 230,
@@ -371,6 +375,7 @@ export class AdminDashboardComponent {
     };
     this.recentPatients = this.data.recentPatients;
     this.upcomingAppointments = this.data.upcomingAppointments;
+
   }
 
   ngOnInit(): void {
@@ -407,17 +412,22 @@ export class AdminDashboardComponent {
           const now   = new Date();
           const month = now.getMonth() + 1;
           this.dashboardService.dashboardDoctor({ year: this.selectedValue }).subscribe((resp: any) => {
-            this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);
-            this.updateAppointmentsBySchoolChart(resp?.appointments_by_school_month ?? []);
-            // Gráfico de modalidad
-            this.updateModalityPieFromAPI(resp?.appointments_by_modality_month ?? []);
+            this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);            // Gráfico de modalidad
+            this.updateModalityBarFromAPI(resp?.appointments_by_modality_month ?? []); //citas atendidas por modalidad (en linea o presencial)
             // Gráfico de género
             this.updateGenderPieFromAPI(resp?.gender_stats);
             // Gráfico de frecuencia por mes
             this.updateDoctorFrequencyArea(resp?.appointments_frequency_year ?? []);
           });
         }
-      
+
+        //FUNCIONARIO
+        if (this.user.roles.includes('Funcionario') || this.user.permissions.includes('funcionario_dashboard')) {
+          this.dashboardService.dashboardFuncionario().subscribe((resp: any) => {
+            console.log("Datos de funcionario:", resp);
+            this.updateFuncionarioAppointmentsChart(resp.appointments_stats);
+          });
+        }
 
     // Mejorar la gráfica chartOptionsOne: por mes y tipo área, con datos de ejemplo
     this.chartOptionsOne = {
@@ -510,8 +520,11 @@ export class AdminDashboardComponent {
     };
   }
 
-  dashboardAdminYear(){
+  descargarExcel() {
+    this.reportService.descargarExcel();   // 👈 aquí llamamos al servicio
+  }
 
+  dashboardAdminYear(){
     let data = {
       year: this.selectedValue,
     }
@@ -973,19 +986,6 @@ export class AdminDashboardComponent {
     };
   }
 
-
-  //función para actualizar el gráfico de citas atendidas por escuela en el mes actual
-  private updateAppointmentsBySchoolChart(rows: Array<{ escuela: string; total_citas_atendidas: number }>): void {
-    const categories = rows.map(r => r.escuela);
-    const values     = rows.map(r => Number(r.total_citas_atendidas) || 0);
-
-    this.chartOptionsBarFacultades = {
-      ...this.chartOptionsBarFacultades,
-      series: [{ name: "Citas atendidas", data: values }],
-      xaxis: { ...(this.chartOptionsBarFacultades.xaxis || {}), categories },
-    };
-  }
-
   // Función para actualizar el gráfico de citas por facultad
     private updateAppointmentsBySchoolTotals(
       rows: Array<{ escuela: string; total_citas_atendidas: number }> = []
@@ -1042,154 +1042,191 @@ export class AdminDashboardComponent {
         pendientes[index] = item.citas_pendientes || 0;
       });
 
-      this.chartOptionsBarAreaEstudiante = {
+      this.chartOptionsBarEstudiante = {
+        ...this.chartOptionsBarEstudiante,
         series: [
-          {
-            name: 'Citas atendidas',
-            data: atendidas,
-            color: '#00E396'
-          },
-          {
-            name: 'Citas pendientes',
-            data: pendientes,
-            color: '#FF4560'
-          }
+          { name: 'Citas atendidas', data: atendidas, color: '#00E396' },
+          { name: 'Citas pendientes', data: pendientes, color: '#FF4560' }
         ],
-        chart: {
-          height: 400,
-          type: 'area',
-        },
-        title: {
-          text: 'Citas por mes (estudiante)'
-        },
-        xaxis: {
-          categories: meses
-        },
-        legend: {
-          show: true,
-          position: 'top'
-        },
-        dataLabels: {
-          enabled: false
-        },
-        stroke: {
-          curve: 'smooth',
-          width: 2
-        },
-        fill: {
-          type: 'gradient',
-          gradient: {
-            shadeIntensity: 1,
-            opacityFrom: 0.4,
-            opacityTo: 0.9,
-            stops: [0, 90, 100]
-          }
-        }
+        xaxis: { ...(this.chartOptionsBarEstudiante?.xaxis || {}), categories: meses }
       };
     }
 
+  
+    // Función para FUNCIONARIO de citas pendientes vs atendidas por mes en el año actual
+    private updateFuncionarioAppointmentsChart(data: any[]): void {
+      const meses = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+      ];
+
+      const atendidas = Array(12).fill(0);
+      const pendientes = Array(12).fill(0);
+
+      data.forEach(item => {
+        const index = item.mes - 1;
+        atendidas[index] = item.citas_atendidas || 0;
+        pendientes[index] = item.citas_pendientes || 0;
+      });
+
+      this.chartOptionsBarFuncionario = {
+        ...this.chartOptionsBarFuncionario,
+        series: [
+          { name: 'Citas atendidas', data: atendidas, color: '#00E396' },
+          { name: 'Citas pendientes', data: pendientes, color: '#FF4560' }
+        ],
+        xaxis: { ...(this.chartOptionsBarFuncionario?.xaxis || {}), categories: meses }
+      };
+    }
 
   //Función para actualizar el gráfico de citas por mes
-  private updateAppointmentsByMonthChart(data: any[]): void {
-    const meses = [
-      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-    ];
+  private updateAppointmentsByMonthChart(data: any[] = []): void {
+  const meses = [
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+  ];
 
-    const seriesData = Array(12).fill(0);
+  // inicializa siempre con 0
+  const seriesData = Array(12).fill(0);
 
+  if (Array.isArray(data)) {
     data.forEach(item => {
-      const index = item.mes_num - 1;
-      seriesData[index] = item.total_citas;
-    });
-
-    this.chartOptionsBarArea = {
-      series: [
-        {
-          name: "Total de citas atendidas",
-          data: seriesData
-        }
-      ],
-      chart: {
-        height: 400,
-        type: "area",
-        /*toolbar: {
-          show: false // Descomentar si se desea ocultar la barra de herramientas
-        }*/
-      },
-      title: {
-        text: "Frecuencia de citas por mes"
-      },
-      xaxis: {
-        categories: meses
+      if (item && typeof item.mes_num === 'number' && item.mes_num >= 1 && item.mes_num <= 12) {
+        const index = item.mes_num - 1;
+        seriesData[index] = item.total_citas ?? 0; // usa 0 si es null/undefined
       }
-    };
+    });
   }
 
+  this.chartOptionsBarArea = {
+    series: [
+      {
+        name: "Total de citas atendidas",
+        data: seriesData
+      }
+    ],
+    chart: {
+      height: 400,
+      type: "area",
+    },
+    title: {
+      text: "Frecuencia de citas por mes"
+    },
+    xaxis: {
+      categories: meses
+    }
+  };
+}
+
+
   // Función para actualizar el gráfico de citas atendidas por mes para psicologo por modalidad
-  private updateModalityPieFromAPI(rows: ModalityRow[]): void {
+  // Gráfico de barras para citas por modalidad (psicólogos)
+private updateModalityBarFromAPI(rows: ModalityRow[]): void {
+    // 🔹 Filtrar filas que no queremos (ej: "AMBAS")
+    const filtered = (rows || []).filter(r => {
+      const val = (r.modalidad || "").trim().toUpperCase();
+      return val !== "AMBAS";   // 👈 descarta AMBAS
+    });
+
+    if (filtered.length === 0) {
+      // Cuando no hay datos después de filtrar
+      this.chartOptionsBarHorizontalmodalidad = {
+        series: [],
+        chart: {
+          type: 'bar',
+          height: 200,
+          toolbar: { show: false }
+        },
+        noData: {
+          text: "NO HAY DATOS",
+          align: 'center',
+          verticalAlign: 'middle',
+          style: {
+            color: '#999999',
+            fontSize: '16px',
+            fontFamily: 'Arial'
+          }
+        }
+      };
+      return;
+    }
+
+    // Ordenamiento (presencial primero, luego en línea)
     const rank = (s: string) => {
       const k = s.trim().toLowerCase();
       if (k === 'presencial') return 0;
       if (k === 'en línea' || k === 'en linea' || k === 'online') return 1;
       return 2;
     };
-    const sorted = [...rows].sort((a, b) => {
+    const sorted = [...filtered].sort((a, b) => {
       const ra = rank(a.modalidad), rb = rank(b.modalidad);
       return ra !== rb ? ra - rb : a.modalidad.localeCompare(b.modalidad);
     });
 
-    const labels = sorted.map(r => r.modalidad);
-    const series = sorted.map(r => Number(r.total_citas) || 0);
+    const categories = sorted.map(r => r.modalidad);
+    const data = sorted.map(r => Number(r.total_citas) || 0);
 
-    // Colores fijos por etiqueta (opcional)
+    // Colores
     const colorMap: Record<string, string> = {
       PRESENCIAL: '#008FFB',
-      AMBAS: '#00E396',
       EN_LINEA: '#FEB019',
       'EN LÍNEA': '#FEB019'
     };
 
-    this.chartOptionsPieModality = {
-      ...this.chartOptionsPieModality,
-      // actualiza lo que cambia
-      labels,
-      series,
+    this.chartOptionsBarHorizontalmodalidad = {
+      series: [{ name: "Consultas", data }],
       chart: {
-        ...this.chartOptionsPieModality.chart,
-        type: 'pie',
-        height: 350
+        type: 'bar',
+        height: 200,
+        toolbar: { show: false }
       },
-      legend: { position: 'right' },
-      dataLabels: {
-        enabled: true,
-        formatter: (val: number) => `${val.toFixed(1)}%`
+      plotOptions: {
+        bar: {
+          horizontal: true,
+          columnWidth: "55%",
+          endingShape: "rounded"
+        }
       },
-      colors: labels.map(lbl => colorMap[(lbl || '').toUpperCase().trim()] ?? '#9E9E9E')
+      dataLabels: { enabled: true },
+      colors: categories.map(lbl => colorMap[(lbl || '').toUpperCase().trim()] ?? '#9E9E9E'),
+      xaxis: { categories },
+      title: { text: "Citas por modalidad", align: 'center' },
+      legend: { show: false },
+      noData: {
+        text: "NO HAY DATOS",
+        align: 'center',
+        verticalAlign: 'middle',
+        style: { color: '#999999', fontSize: '16px', fontFamily: 'Arial' }
+      }
     };
   }
+
 
   // Función para actualizar el gráfico de género de pacientes para psicologo
   private updateGenderPieFromAPI(g?: { male: number; female: number } | null): void {
-    const labels = ['Femenino', 'Masculino'];
-    const series = [g?.female ?? 0, g?.male ?? 0];
+    const male = g?.male ?? 0;
+    const female = g?.female ?? 0;
 
-    this.chartOptionsPieGender = {
-      ...this.chartOptionsPieGender,
-      labels,
-      series,
-      chart: { ...this.chartOptionsPieGender.chart, type: 'pie', height: 350 },
-      legend: { position: 'right' },
-      dataLabels: {
-        enabled: true,
-        formatter: (val: number) => `${val.toFixed(1)}%`
+    this.chartOptionsBarHorizontal = {
+      series: [{
+        name: "Pacientes",
+        data: [male, female]
+      }],
+      chart: {
+        type: "bar",
+        height: 200,
+        toolbar: { show: false }
       },
-      // Colores sugeridos: Femenino (rosa), Masculino (azul)
-      colors: ['#E91E63', '#2E37A4']
+      plotOptions: {
+        bar: { horizontal: true }
+      },
+      title: { text: "Pacientes por género" },
+      xaxis: { categories: ["Masculino", "Femenino"] },
+      colors: ['#2E37A4', '#E91E63'],
+      dataLabels: { enabled: true },
+      grid: { show: true }
     };
   }
-
-
 
   // Gráfico 4: Gráfico de areas para frecuencia de pacientes atendidos por mes
   public chartOptionsBarArea: Partial<ChartOptions> = {
@@ -1276,21 +1313,6 @@ export class AdminDashboardComponent {
     responsive: [{ breakpoint: 480, options: { chart: { width: 200 }, legend: { position: 'bottom' } } }]
   };
 
-
-  // gráfico de barras agrupadas para citas atendidas por facultad psicologo
-  public chartOptionsBarFacultades: Partial<ChartOptionsFacultades> = {
-    series: [{ name: "Citas atendidas", data: [] }],
-    chart: { height: 350, type: "bar", toolbar: { show: false } },
-    colors: ["#008FFB", "#00E396", "#FEB019", "#FF4560", "#775DD0", "#546E7A", "#26a69a"],
-    plotOptions: { bar: { columnWidth: "45%", distributed: true } },
-    dataLabels: { enabled: false },
-    legend: { show: false },
-    grid: { show: false },
-    xaxis: { categories: [] },
-    yaxis: { title: { text: "Cantidad de citas atendidas" } },
-  };
-
-
   //Gráfico de área para la frecuencia de citas por mes para psicologos 06.08.2025
   public chartOptionsAreaMeses: Partial<ChartOptionsAreaMeses> = {
     series: [
@@ -1312,6 +1334,76 @@ export class AdminDashboardComponent {
     xaxis:  { type: 'category', categories: ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'] },
     yaxis:  { title: { text: 'Citas' }, opposite: false },
     legend: { position: 'top', horizontalAlign: 'left' },
+  };
+
+  // Grafico para estudiante de citas atendidas vs pendientes por mes en el año actual
+  public chartOptionsBarEstudiante: Partial<ChartOptions> = {
+    series: [
+      { name: 'Citas atendidas', data: [] },
+      { name: 'Citas pendientes', data: [] }
+    ],
+    annotations: { points: [] },
+    chart: { height: 350, type: 'bar' },
+    plotOptions: { bar: { columnWidth: '50%', endingShape: 'rounded' } },
+    dataLabels: { enabled: false },
+    stroke: { width: 2 },
+    grid: { row: { colors: ['#fff', '#f2f2f2'] } },
+    xaxis: {
+      categories: [
+        'Enero','Febrero','Marzo','Abril','Mayo','Junio',
+        'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
+      ],
+      tickPlacement: 'on',
+      labels: { rotate: -45 }
+    },
+    yaxis: { title: { text: 'Citas' } },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: 'horizontal',
+        shadeIntensity: 0.25,
+        inverseColors: true,
+        opacityFrom: 0.85,
+        opacityTo: 0.85,
+        stops: [50, 0, 100]
+      }
+    }
+  };
+
+  //función para actualizar el gráfico de citas por modalidad (presencial y en línea)
+    public chartOptionsBarFuncionario: Partial<ChartOptions> = {
+    series: [
+      { name: 'Citas atendidas', data: [] },
+      { name: 'Citas pendientes', data: [] }
+    ],
+    annotations: { points: [] },
+    chart: { height: 350, type: 'bar' },
+    plotOptions: { bar: { columnWidth: '50%', endingShape: 'rounded' } },
+    dataLabels: { enabled: false },
+    stroke: { width: 2 },
+    grid: { row: { colors: ['#fff', '#f2f2f2'] } },
+    xaxis: {
+      categories: [
+        'Enero','Febrero','Marzo','Abril','Mayo','Junio',
+        'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
+      ],
+      tickPlacement: 'on',
+      labels: { rotate: -45 }
+    },
+    yaxis: { title: { text: 'Citas' } },
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shade: 'light',
+        type: 'horizontal',
+        shadeIntensity: 0.25,
+        inverseColors: true,
+        opacityFrom: 0.85,
+        opacityTo: 0.85,
+        stops: [50, 0, 100]
+      }
+    }
   };
 };
   
