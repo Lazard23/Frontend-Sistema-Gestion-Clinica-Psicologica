@@ -283,6 +283,22 @@ export class AddAppointmentsComponent {
     );
   }
 
+  checkMandatoryUpdate(): boolean {
+    console.log('checkkk');
+    const pendingUpdate = localStorage.getItem('pending_subject_update');
+    console.log('pending', pendingUpdate);
+    if (pendingUpdate === 'true') {
+      // Limpiar las materias actuales para forzar nueva selección
+      this.subjects = [];
+      this.last_user_subjects = [];
+      this.academic_cycle = 0;
+
+      return true;
+    }
+
+    return false;
+  }
+
   onCycleChange(): void {
     console.log('Ciclo académico seleccionado:', this.academic_cycle);
   }
