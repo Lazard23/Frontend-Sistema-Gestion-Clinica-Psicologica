@@ -110,7 +110,6 @@ export class AddAppointmentsComponent {
     } else if (this.user.roles.some((r: string) => r.toLocaleLowerCase().includes('estudiante'))) {
       this.PATIENT_IS_STUDENT = true;
     }
-
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
@@ -130,6 +129,22 @@ export class AddAppointmentsComponent {
         this.setPatientData(this.user.id || this.user.carnet);
       }
     });
+  }
+
+  checkMandatoryUpdate(): boolean {
+    console.log('checkkk');
+    const pendingUpdate = localStorage.getItem('pending_subject_update');
+    console.log('pending', pendingUpdate);
+    if (pendingUpdate === 'true') {
+      // Limpiar las materias actuales para forzar nueva selección
+      this.subjects = [];
+      this.last_user_subjects = [];
+      this.academic_cycle = 0;
+
+      return true;
+    }
+
+    return false;
   }
 
   setCurrentDateTime(): void {
@@ -165,6 +180,10 @@ export class AddAppointmentsComponent {
   setPatientData(patient_identifier: Number | string): void {
     if (!patient_identifier) {
       this.text_validation = 'Ingrese un carnet del estudiante';
+      return;
+    }
+
+    if (this.checkMandatoryUpdate()) {
       return;
     }
 
