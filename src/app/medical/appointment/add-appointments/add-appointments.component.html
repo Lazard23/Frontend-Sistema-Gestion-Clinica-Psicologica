@@ -89,6 +89,24 @@
                     </div>
                   </div>
                   <div class="col-12 col-md-6 col-xl-3">
+                  <div class="form-group local-forms">
+                    <label>
+                      Psicólogo
+                      <span class="login-danger">*</span>
+                    </label>
+                    <mat-select
+                      [(ngModel)]="DOCTOR_SELECTED"
+                      [ngModelOptions]="{ standalone: true }"
+                      class="form-control select"
+                      placeholder="Seleccionar psicólogo"
+                    >
+                      <mat-option *ngFor="let doctor of DOCTORS" [value]="doctor">
+                        {{ doctor.doctor.full_name }}
+                      </mat-option>
+                    </mat-select>
+                  </div>
+                </div>
+                  <div class="col-12 col-md-6 col-xl-3">
                     <div class="form-group local-forms">
                       <label class="fw-semibold">
                         Modalidad a ser atendido:

@@ -64,11 +64,11 @@ export class AddAppointmentsComponent {
   patient_id?: number;
   PATIENT_IS_STUDENT: boolean = false;
 
-  // Nuevas propiedades para mostrar todos los horarios
+  // Propiedades para mostrar todos los horarios
   showAllSchedules: boolean = false;
   selectedDoctorSchedules: any = null;
 
-  // Nuevas propiedades para rastrear el horario seleccionado
+  // Propiedades para rastrear el horario seleccionado
   selectedSegment: any = null;
   selectedSchedule: any = null;
 
@@ -90,8 +90,6 @@ export class AddAppointmentsComponent {
     this.user = this.authService.user;
     this.setCurrentDateTime(); // Se ejecuta solo una vez al iniciar
 
-    console.log('USUARIO LOGEADO', this.user);
-
     if (
       this.user.roles.includes('Super-Admin') ||
       this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
@@ -101,7 +99,6 @@ export class AddAppointmentsComponent {
       // Funcionalidad para cargar pacientes
       this.staffService.listUsers().subscribe({
         next: (resp: any) => {
-          console.log('BUSCARR p', resp);
           // Ajusta según cómo viene tu backend:
           this.patients = resp.users?.data || [];
         },
@@ -111,6 +108,30 @@ export class AddAppointmentsComponent {
       this.PATIENT_IS_STUDENT = true;
     }
 
+    // Cargar doctores al inicio y transformar el formato
+  this.appointmentService.listDoctors().subscribe({
+    next: (resp: any) => {
+      const rawDoctors = resp.users?.data || resp.users || [];
+      // Transformar al formato esperado
+      this.DOCTORS = rawDoctors.map((doctor: any) => ({
+        doctor: {
+          id: doctor.id,
+          full_name: doctor.full_name,
+          name: doctor.name,
+          surname: doctor.surname,
+          email: doctor.email,
+          specialitie: doctor.specialitie || { id: null, name: 'No especificada' },
+          room: doctor.room || { id: null, name: 'No disponible', link: null }
+        },
+        segments: [] // Sin horarios específicos hasta que se use un filtro
+      }));
+      //console.log("Doctores transformados:", this.DOCTORS);
+    },
+    error: (err) => {
+      console.error('Error cargando doctores al inicio', err);
+    }
+  });
+
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
@@ -118,7 +139,6 @@ export class AddAppointmentsComponent {
     });
     this.appointmentService.listDegreePrograms().subscribe((resp: any) => {
       this.degreePrograms = resp.degreePrograms;
-      console.log('Las carreras son: ', this.degreePrograms);
     });
 
     //lógica de obtener patient_id/carnet
@@ -130,6 +150,35 @@ export class AddAppointmentsComponent {
         this.setPatientData(this.user.id || this.user.carnet);
       }
     });
+  }
+
+  /**
+   * Valida si la fecha y hora seleccionadas son válidas.
+   * Regresa true si la cita es futura (mínimo 30 min después del momento actual)
+   */
+  private isAppointmentValid(date: any, hourSegment: any): boolean {
+    try {
+      if (!date || !hourSegment) return false;
+
+      // Combinar la fecha seleccionada y el inicio del horario seleccionado
+      const selectedDate = new Date(date);
+      const now = new Date();
+
+      const start =
+        hourSegment.format_segment?.hour_start || hourSegment.format_segment?.format_hour_start;
+      if (!start) return false;
+
+      const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+      selectedDate.setHours(h, m, 0, 0);
+
+      // Margen de 30 minutos
+      const nowWithMargin = new Date(now.getTime() + 30 * 60000);
+
+      return selectedDate.getTime() >= nowWithMargin.getTime();
+    } catch (e) {
+      console.error('Error en validación de cita:', e);
+      return false;
+    }
   }
 
   setCurrentDateTime(): void {
@@ -180,8 +229,6 @@ export class AddAppointmentsComponent {
         this.name = '';
         this.surname = '';
         this.text_validation = ''; // Limpiar mensajes anteriores
-
-        console.log('MATERIAS', resp);
 
         if (resp.message) {
           this.text_validation = 'No hay usuarios con ese carnet';
@@ -234,7 +281,6 @@ export class AddAppointmentsComponent {
 
   onCycleChange(): void {
     console.log('Ciclo académico seleccionado:', this.academic_cycle);
-    // Aquí puedes agregar la lógica que se ejecutará cuando cambie el ciclo
   }
 
   onDegreeProgramChange(): void {
@@ -339,7 +385,7 @@ export class AddAppointmentsComponent {
   }
 
   async save() {
-    // Validaciones fusionadas
+    // Validaciones
     if (!this.DOCTOR_SELECTED && !this.selectedDoctorSchedules) {
       this.notification.showWarning('Debe seleccionar un doctor.');
       return;
@@ -357,6 +403,13 @@ export class AddAppointmentsComponent {
 
     if (!this.patient_id_to_insert) {
       this.notification.showError('Debe asociar un paciente a la cita.');
+      return;
+    }
+
+    if (!this.isAppointmentValid(this.date_appointment, this.selected_segment_hour)) {
+      this.notification.showWarning(
+        'No puede registrar una cita en un horario pasado o dentro de los próximos 30 minutos.'
+      );
       return;
     }
 
@@ -464,7 +517,7 @@ export class AddAppointmentsComponent {
     );
   }
 
-  // Nuevo método específico para limpiar después del éxito
+  // Método específico para limpiar después del éxito
   clearFormAfterSuccess(): void {
     // Siempre limpiar datos de la cita y horarios
     this.date_appointment = null;
@@ -529,22 +582,26 @@ export class AddAppointmentsComponent {
       specialitie_id: this.specialitie_id
     };
 
-    console.log('se envia:', data);
     this.appointmentService.listFilter(data).subscribe(
       (resp: any) => {
         console.log(resp);
 
-        if (!resp.doctors || resp.doctors.length === 0) {
-          //this.DOCTORS = []; // Limpiar listado
-          //this.DOCTOR_SELECTED = null;
-          this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
-          return;
-        }
+        if (resp.doctors) {
+          const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+          resp.doctors.forEach((doctor: any) => {
+            doctor.segments = doctor.segments.filter((segment: any) => {
+              const segDate = new Date(this.date_appointment);
+              const start =
+                segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+              if (!start) return false;
 
-        // Si hay resultados
-        //console.log('DOCTORES GET', resp.doctors);
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
+              const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+              segDate.setHours(h, m, 0, 0);
+              return segDate.getTime() >= nowWithMargin.getTime();
+            });
+          });
+          this.DOCTORS = resp.doctors;
+        }
       },
       (error) => {
         console.error('Error al filtrar doctores:', error);
@@ -572,15 +629,22 @@ export class AddAppointmentsComponent {
 
     this.appointmentService.listFilterDay(data).subscribe(
       (resp: any) => {
-        if (!resp.doctors || resp.doctors.length === 0) {
-          //this.DOCTORS = [];
-          //this.DOCTOR_SELECTED = null;
-          this.text_validation = 'No hay horarios disponibles para esa fecha.';
-          return;
-        }
+        if (resp.doctors) {
+          const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+          resp.doctors.forEach((doctor: any) => {
+            doctor.segments = doctor.segments.filter((segment: any) => {
+              const segDate = new Date(this.date_appointment);
+              const start =
+                segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+              if (!start) return false;
 
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
+              const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+              segDate.setHours(h, m, 0, 0);
+              return segDate.getTime() >= nowWithMargin.getTime();
+            });
+          });
+          this.DOCTORS = resp.doctors;
+        }
       },
       (error: any) => {
         console.error('Error al filtrar doctores:', error);
@@ -589,16 +653,67 @@ export class AddAppointmentsComponent {
     );
   }
 
+   filtroDoctor() {
+  this.clearAll();
+  this.activeFilter = 'doctor';
+  this.text_validation = '';
+
+  if (!this.date_appointment || !this.specialitie_id || !this.DOCTOR_SELECTED) {
+    this.text_validation = 'Debe seleccionar fecha, especialidad y un psicólogo.';
+    return;
+  }
+
+  const data = {
+    date_appointment: this.date_appointment,
+    specialitie_id: this.specialitie_id,
+    doctor_id: this.DOCTOR_SELECTED.doctor.id
+  };
+
+   this.appointmentService.listFilterByDoctor(data).subscribe(
+    (resp: any) => {
+      if (resp.doctor) {
+        const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+
+        const doctor = resp.doctor;
+        // Filtrar horarios pasados
+        doctor.segments = doctor.segments.filter((segment: any) => {
+          const segDate = new Date(this.date_appointment);
+          const start =
+            segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+          if (!start) return false;
+
+          const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+          segDate.setHours(h, m, 0, 0);
+          return segDate.getTime() >= nowWithMargin.getTime();
+        });
+
+        this.DOCTORS = [doctor];
+      } else {
+        this.DOCTORS = [];
+        this.text_validation = 'No se encontraron horarios disponibles para este psicólogo.';
+      }
+    },
+    (error) => {
+      console.error('Error al filtrar por doctor:', error);
+      this.text_validation = 'Ocurrió un error al buscar disponibilidad del psicólogo.';
+    }
+  );
+}
+
   countDisponibilidad(DOCTOR: any) {
-    let SEGMENTS = [];
-    SEGMENTS = DOCTOR.segments.filter((item: any) => !item.is_appointment);
-    return SEGMENTS.length;
+    // Verificar si tiene segments y si es un array
+  if (!DOCTOR.segments || !Array.isArray(DOCTOR.segments)) {
+    return 0;
+  }
+  
+  let SEGMENTS = DOCTOR.segments.filter((item: any) => !item.is_appointment);
+  return SEGMENTS.length;
   }
 
   showSegment(DOCTOR: any) {
     this.clearSelection();
     this.DOCTOR_SELECTED = DOCTOR;
-    this.showAllSchedules = false; // de rikelmy
+    this.showAllSchedules = false;
   }
 
   filterPatient() {
