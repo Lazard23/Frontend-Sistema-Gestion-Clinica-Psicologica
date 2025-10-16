@@ -77,6 +77,57 @@ export class HeaderComponent implements OnInit {
     // Guardar en localStorage que necesita actualizar materias
     localStorage.setItem('pending_subject_update', 'true');
     localStorage.setItem('cycle_end_notification', JSON.stringify(notification));
+
+    // Mostrar modal obligatorio si es estudiante
+    if (this.user.roles?.includes('Estudiante')) {
+      this.showMandatoryUpdateModal(notification);
+    }
+  }
+
+  showMandatoryUpdateModal(notification: any): void {
+    // Crear modal dinámicamente
+    const modal = document.createElement('div');
+    modal.className = 'modal fade show';
+    modal.style.display = 'block';
+    modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+    modal.innerHTML = `
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header bg-warning">
+            <h5 class="modal-title">¡Actualización Obligatoria de Materias!</h5>
+          </div>
+          <div class="modal-body">
+            <p>${
+              notification.mensaje ||
+              'El ciclo académico ha finalizado. Debes actualizar tus materias para continuar.'
+            }</p>
+            <p><strong>No podrás agendar nuevas citas hasta que actualices tus materias.</strong></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="updateSubjectsBtn">
+              Actualizar Materias Ahora
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+
+    // Agregar evento al botón
+    document.getElementById('updateSubjectsBtn')?.addEventListener('click', () => {
+      this.router.navigate([this.routes.profile]);
+      this.removeModal(modal);
+    });
+
+    // Prevenir que el modal se cierre
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
   }
 
   removeModal(modal: any): void {
@@ -89,6 +140,7 @@ export class HeaderComponent implements OnInit {
     if (pendingUpdate === 'true' && this.user.roles?.includes('Estudiante')) {
       const notification = localStorage.getItem('cycle_end_notification');
       const notificationData = notification ? JSON.parse(notification) : null;
+      this.showMandatoryUpdateModal(notificationData);
     }
   }
 

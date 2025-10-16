@@ -104,6 +104,7 @@ export class AuthService {
       if (!auth.user.subjects_updated_for_cycle) {
         console.log('logeado, seteando:');
         localStorage.setItem('pending_subject_update', 'true');
+        localStorage.setItem('cycle_end_notification', JSON.stringify({ message: 'si' }));
       }
       return true;
     }

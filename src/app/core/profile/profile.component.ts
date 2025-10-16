@@ -77,7 +77,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.academic_cycle = 0;
 
       // Mostrar alerta
-      this.showMandatoryUpdateAlert();
+      setTimeout(() => {
+        this.showMandatoryUpdateAlert();
+      }, 1000);
     }
   }
 
