@@ -99,11 +99,16 @@ export class AuthService {
       localStorage.setItem('token', auth.access_token);
       localStorage.setItem('user', JSON.stringify(auth.user));
       localStorage.setItem('authenticated', 'true');
+      console.log('logeado, seteando user', auth.user);
+
+      if (!auth.user.subjects_updated_for_cycle) {
+        console.log('logeado, seteando:');
+        localStorage.setItem('pending_subject_update', 'true');
+      }
       return true;
     }
     return false;
   }
-
   // Cerrar sesión
   logout() {
     localStorage.removeItem('token');
