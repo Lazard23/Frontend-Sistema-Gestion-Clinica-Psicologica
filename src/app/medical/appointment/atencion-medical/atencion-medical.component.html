@@ -155,7 +155,7 @@
                         <div class="row">
                           <div class="col-12 mb-3">
                             <button type="button" class="btn btn-success btn-sm" (click)="addMedicamento()"
-                              [disabled]="!name_medical || !uso">
+                              >
                               <i class="feather icon-plus"></i>
                               Agregar Medicamento
                             </button>
@@ -165,7 +165,6 @@
                             <div class="form-group local-forms">
                               <label>
                                 Nombre del medicamento
-                                <span class="login-danger">*</span>
                               </label>
                               <input class="form-control" [(ngModel)]="name_medical" name="name_medical" type="text" />
                             </div>
@@ -174,7 +173,6 @@
                             <div class="form-group local-forms">
                               <label>
                                 Indicaciones de Uso
-                                <span class="login-danger">*</span>
                               </label>
                               <textarea class="form-control" [(ngModel)]="uso" name="uso" rows="2"></textarea>
                             </div>
@@ -256,7 +254,7 @@
                         type="button"
                         (click)="save()"
                         class="btn btn-primary submit-form"
-                        [disabled]="!description || medical.length === 0"
+                        
                       >
                         <i class="feather icon-save"></i>
                         Guardar Atención

@@ -75,6 +75,11 @@ export class AddAppointmentsComponent {
   // Propiedad para controlar el tipo de filtro activo
   activeFilter: string = '';
 
+  psychologists: any[] = [];
+  selectedPsychologist: any = null;
+  showPsychologistFilter: boolean = false;
+  originalDoctors: any[] = [];
+
   constructor(
     public appointmentService: AppointmentService,
     public authService: AuthService,
@@ -108,29 +113,8 @@ export class AddAppointmentsComponent {
       this.PATIENT_IS_STUDENT = true;
     }
 
-    // Cargar doctores al inicio y transformar el formato
-  this.appointmentService.listDoctors().subscribe({
-    next: (resp: any) => {
-      const rawDoctors = resp.users?.data || resp.users || [];
-      // Transformar al formato esperado
-      this.DOCTORS = rawDoctors.map((doctor: any) => ({
-        doctor: {
-          id: doctor.id,
-          full_name: doctor.full_name,
-          name: doctor.name,
-          surname: doctor.surname,
-          email: doctor.email,
-          specialitie: doctor.specialitie || { id: null, name: 'No especificada' },
-          room: doctor.room || { id: null, name: 'No disponible', link: null }
-        },
-        segments: [] // Sin horarios específicos hasta que se use un filtro
-      }));
-      //console.log("Doctores transformados:", this.DOCTORS);
-    },
-    error: (err) => {
-      console.error('Error cargando doctores al inicio', err);
-    }
-  });
+    //Cargar los psicologos
+    this.loadPsychologists();
 
     //Initial data for selects
     this.appointmentService.listConfig().subscribe((resp: any) => {
@@ -151,6 +135,84 @@ export class AddAppointmentsComponent {
       }
     });
   }
+
+ loadPsychologists() {
+  this.appointmentService.listDoctors().subscribe(
+    (resp: any) => {
+      if (resp && resp.users && resp.users.data && Array.isArray(resp.users.data)) {
+        this.psychologists = resp.users.data;
+      } else if (resp && resp.data && Array.isArray(resp.data)) {
+        this.psychologists = resp.data;
+      } else if (resp && Array.isArray(resp)) {
+        this.psychologists = resp;
+      } else if (resp && resp.users && Array.isArray(resp.users)) {
+        this.psychologists = resp.users;
+      } else {
+        this.psychologists = [];
+      }
+    },
+    (error) => {
+      this.notification.showError('Error al cargar la lista de psicólogos');
+      this.psychologists = [];
+    }
+  );
+}
+
+  applyPsychologistFilter() {
+  if (!this.originalDoctors || !Array.isArray(this.originalDoctors) || this.originalDoctors.length === 0) {
+    return;
+  }
+
+  if (this.selectedPsychologist) {
+    this.clearSelection(); 
+    // Filtrar los doctores para mostrar solo el seleccionado
+    const filteredDoctors = this.originalDoctors.filter((doctor: any) => 
+      doctor.doctor && doctor.doctor.id === this.selectedPsychologist.id
+    );
+    
+    if (filteredDoctors.length === 0) {
+      this.notification.showInfo('El psicólogo seleccionado no tiene disponibilidad para los criterios buscados');
+    } else {
+      this.DOCTORS = filteredDoctors;
+      this.notification.showSuccess(`Mostrando disponibilidad de ${this.selectedPsychologist.full_name}`);
+    }
+  } else {
+    // Si no hay psicólogo seleccionado, recargar los datos originales
+    this.reloadOriginalData();
+  }
+}
+
+  // Método para recargar los datos
+  reloadOriginalData() {
+    if (this.originalDoctors.length > 0) {
+    this.DOCTORS = [...this.originalDoctors];
+    this.notification.showInfo('Mostrando todos los psicólogos disponibles');
+  } else {
+    if (this.activeFilter === 'hour') {
+      this.filtro();
+    } else if (this.activeFilter === 'day') {
+      this.filtroDay();
+    }
+    }
+  }
+
+  // Método para limpiar el filtro de psicólogo
+  clearPsychologistFilter() {
+    this.selectedPsychologist = null;
+    this.notification.showInfo('Filtro de psicólogo removido');
+    this.reloadOriginalData();
+  }
+
+  // Método para verificar disponibilidad de un psicólogo
+hasAvailability(psychologistId: number): boolean {
+  const doctorsToCheck = this.originalDoctors.length > 0 ? this.originalDoctors : this.DOCTORS;
+  if (!doctorsToCheck || !Array.isArray(doctorsToCheck) || doctorsToCheck.length === 0) {
+    return false;
+  }
+  return doctorsToCheck.some((doctor: any) => {
+    return doctor.doctor && doctor.doctor.id === psychologistId;
+  });
+}
 
   /**
    * Valida si la fecha y hora seleccionadas son válidas.
@@ -180,6 +242,31 @@ export class AddAppointmentsComponent {
       return false;
     }
   }
+
+  // Método para limpiar la selección cuando cambia la fecha
+  onDateChange() {
+  this.clearTimeSelection();
+  this.clearDoctorsData();
+}
+
+// Método para limpiar solo la selección de horarios
+clearTimeSelection() {
+  this.selected_segment_hour = null;
+  this.selectedSegment = null;
+  this.selectedSchedule = null;
+  this.hour = null; // También limpia la selección de hora
+}
+
+// Método para limpiar datos de doctores
+clearDoctorsData() {
+  this.DOCTORS = [];
+  this.originalDoctors = [];
+  this.DOCTOR_SELECTED = null;
+  this.selectedDoctorSchedules = null;
+  this.showAllSchedules = false;
+  this.showPsychologistFilter = false;
+  this.activeFilter = '';
+}
 
   setCurrentDateTime(): void {
     const now = new Date();
@@ -218,8 +305,6 @@ export class AddAppointmentsComponent {
     }
 
     this.patient_id_to_seacrh = patient_identifier;
-    console.log('patient_identifier', patient_identifier);
-
     this.appointmentService.listSubjects(patient_identifier).subscribe(
       (resp: any) => {
         // Limpiar datos antes de cargar nuevos
@@ -268,8 +353,6 @@ export class AddAppointmentsComponent {
         this.mobile = resp.user.mobile;
         this.email = resp.user.email;
         this.direction = resp.user.address;
-
-        console.log('a actualizar es: ', this.patient_id_to_insert);
       },
       (error) => {
         this.text_validation = 'Ocurrió un error al buscar usuario con el id proporcionado.';
@@ -299,7 +382,6 @@ export class AddAppointmentsComponent {
 
   addSubject(): void {
     const subject = this.actual_subject;
-    console.log('actual subject', subject);
     const exists = this.subjects.some((s) => s.code === subject.code);
 
     if (subject && this.subjects.length < 5 && !exists) {
@@ -500,8 +582,6 @@ export class AddAppointmentsComponent {
       };
     }
 
-    console.log('LA CITA SE AREGARA CON: ', data);
-
     this.appointmentService.registerAppointment(data).subscribe(
       (resp: any) => {
         console.log(resp);
@@ -529,8 +609,11 @@ export class AddAppointmentsComponent {
     // Limpiar selecciones de doctores y horarios
     this.clearSelection();
     this.DOCTORS = [];
+     this.originalDoctors = [];
     this.activeFilter = '';
     this.text_validation = '';
+    this.selectedPsychologist = null;
+    this.showPsychologistFilter = false;
 
     if (this.IS_DOCTOR) {
       // Si es psicólogo, limpiar también datos del paciente
@@ -563,8 +646,11 @@ export class AddAppointmentsComponent {
     this.subjectsAvailable = [];
     this.PATIENT_IS_STUDENT = false;
   }
+
   filtro() {
-    this.clearAll();
+    //this.clearAll();
+    this.clearTimeSelection();
+    this.clearDoctorsData();
     this.activeFilter = 'hour';
     //this.clearSelection();
     this.text_validation = ''; // Limpiar mensajes previos
@@ -584,9 +670,7 @@ export class AddAppointmentsComponent {
 
     this.appointmentService.listFilter(data).subscribe(
       (resp: any) => {
-        console.log(resp);
-
-        if (resp.doctors) {
+        if (resp.doctors && resp.doctors.length > 0) {
           const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
           resp.doctors.forEach((doctor: any) => {
             doctor.segments = doctor.segments.filter((segment: any) => {
@@ -600,12 +684,19 @@ export class AddAppointmentsComponent {
               return segDate.getTime() >= nowWithMargin.getTime();
             });
           });
-          this.DOCTORS = resp.doctors;
+        this.originalDoctors = [...resp.doctors];
+        this.DOCTORS = resp.doctors;
+        this.showPsychologistFilter = true;
+        this.notification.showSuccess('Horarios disponibles. Puede filtrar por psicólogo si lo desea.');
+      } else {
+        this.showPsychologistFilter = false;
+        this.originalDoctors = [];
         }
       },
       (error) => {
-        console.error('Error al filtrar doctores:', error);
         this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+        this.showPsychologistFilter = false;
+        this.originalDoctors = [];
       }
     );
   }
@@ -613,7 +704,9 @@ export class AddAppointmentsComponent {
   // obtener todos los horarios del día
   filtroDay() {
     //this.clearSelection();
-    this.clearAll();
+    //this.clearAll();
+    this.clearTimeSelection();
+    this.clearDoctorsData();
     this.activeFilter = 'day';
     this.text_validation = '';
 
@@ -629,7 +722,7 @@ export class AddAppointmentsComponent {
 
     this.appointmentService.listFilterDay(data).subscribe(
       (resp: any) => {
-        if (resp.doctors) {
+        if (resp.doctors && resp.doctors.length > 0) {
           const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
           resp.doctors.forEach((doctor: any) => {
             doctor.segments = doctor.segments.filter((segment: any) => {
@@ -643,62 +736,22 @@ export class AddAppointmentsComponent {
               return segDate.getTime() >= nowWithMargin.getTime();
             });
           });
-          this.DOCTORS = resp.doctors;
+        this.originalDoctors = [...resp.doctors];
+        this.DOCTORS = resp.doctors;
+        this.showPsychologistFilter = true;
+        this.notification.showSuccess('Horarios disponibles. Puede filtrar por psicólogo si lo desea.');
+      } else {
+        this.showPsychologistFilter = false;
+        this.originalDoctors = [];
         }
       },
       (error: any) => {
-        console.error('Error al filtrar doctores:', error);
         this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+        this.showPsychologistFilter = false;
+        this.originalDoctors = [];
       }
     );
   }
-
-   filtroDoctor() {
-  this.clearAll();
-  this.activeFilter = 'doctor';
-  this.text_validation = '';
-
-  if (!this.date_appointment || !this.specialitie_id || !this.DOCTOR_SELECTED) {
-    this.text_validation = 'Debe seleccionar fecha, especialidad y un psicólogo.';
-    return;
-  }
-
-  const data = {
-    date_appointment: this.date_appointment,
-    specialitie_id: this.specialitie_id,
-    doctor_id: this.DOCTOR_SELECTED.doctor.id
-  };
-
-   this.appointmentService.listFilterByDoctor(data).subscribe(
-    (resp: any) => {
-      if (resp.doctor) {
-        const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
-
-        const doctor = resp.doctor;
-        // Filtrar horarios pasados
-        doctor.segments = doctor.segments.filter((segment: any) => {
-          const segDate = new Date(this.date_appointment);
-          const start =
-            segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
-          if (!start) return false;
-
-          const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
-          segDate.setHours(h, m, 0, 0);
-          return segDate.getTime() >= nowWithMargin.getTime();
-        });
-
-        this.DOCTORS = [doctor];
-      } else {
-        this.DOCTORS = [];
-        this.text_validation = 'No se encontraron horarios disponibles para este psicólogo.';
-      }
-    },
-    (error) => {
-      console.error('Error al filtrar por doctor:', error);
-      this.text_validation = 'Ocurrió un error al buscar disponibilidad del psicólogo.';
-    }
-  );
-}
 
   countDisponibilidad(DOCTOR: any) {
     // Verificar si tiene segments y si es un array
@@ -718,7 +771,6 @@ export class AddAppointmentsComponent {
 
   filterPatient() {
     this.appointmentService.listPatient(this.student_id + '').subscribe((resp: any) => {
-      console.log(resp);
       if (resp.message == 403) {
         this.name = '';
         this.surname = '';
@@ -752,15 +804,16 @@ export class AddAppointmentsComponent {
       console.log('selected', selectedPatient.role);
 
       this.patient_id_to_seacrh = selectedPatient.id;
-
-      console.log('Paciente seleccionado:', selectedPatient);
     }
   }
 
   clearAll(): void {
     this.clearSelection();
     this.DOCTORS = [];
+    this.originalDoctors = [];
     this.activeFilter = '';
+    this.selectedPsychologist = null;
+    this.showPsychologistFilter = false;
 
     // Solo limpiar datos del paciente si es un psicólogo (IS_DOCTOR = true)
     if (this.IS_DOCTOR) {

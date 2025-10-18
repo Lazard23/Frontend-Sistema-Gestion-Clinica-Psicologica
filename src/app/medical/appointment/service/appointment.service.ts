@@ -126,16 +126,9 @@ export class AppointmentService {
     let URL = URL_SERVICIOS + '/appointmet-attention/' + appointmet_id;
     return this.http.get(URL, { headers: headers });
   }
-
-  listFilterByDoctor(data: any) {
-  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-  let URL = URL_SERVICIOS + '/appointmet/filter-doctor';
-  return this.http.post(URL, data, { headers: headers });
-  }
-
   listDoctors() {
-  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-  let URL = URL_SERVICIOS + '/doctors';
-  return this.http.get(URL, { headers: headers });
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors';
+    return this.http.get(URL, { headers: headers });
   }
 }
