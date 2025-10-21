@@ -15,6 +15,18 @@ export class AppointmentService {
     public staffService: StaffService
   ) {}
 
+  uploadEnrollmentPdf(file: File): Observable<any> {
+    const formData = new FormData();
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+
+    formData.append('enrollment_pdf', file, file.name);
+    let URL = URL_SERVICIOS;
+
+    return this.http.post(`${URL}/students/upload-enrollment-receipt`, formData, {
+      headers: headers
+    });
+  }
+
   listDegreePrograms() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/degreePrograms';
@@ -137,14 +149,14 @@ export class AppointmentService {
   }
 
   listFilterByDoctor(data: any) {
-  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-  let URL = URL_SERVICIOS + '/appointmet/filter-doctor';
-  return this.http.post(URL, data, { headers: headers });
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/appointmet/filter-doctor';
+    return this.http.post(URL, data, { headers: headers });
   }
 
   listDoctors() {
-  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-  let URL = URL_SERVICIOS + '/doctors';
-  return this.http.get(URL, { headers: headers });
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors';
+    return this.http.get(URL, { headers: headers });
   }
 }

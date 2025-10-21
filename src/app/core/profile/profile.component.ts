@@ -33,6 +33,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
   mandatoryUpdate: boolean = false;
   showMandatoryAlert: boolean = false;
 
+  public selectedFile: File | null = null;
+  public isProcessingPdf = false; // Para mostrar un spinner si lo deseas
+
   constructor(
     private authService: AuthService,
     private appointmentService: AppointmentService,
@@ -82,7 +85,86 @@ export class ProfileComponent implements OnInit, OnDestroy {
       }, 1000);
     }
   }
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file && file.type === 'application/pdf') {
+      this.selectedFile = file;
+    } else {
+      this.selectedFile = null;
+      this.notification.showWarning('Por favor, selecciona un archivo en formato PDF.');
+    }
+  }
+  uploadPdf(): void {
+    if (!this.selectedFile) {
+      this.notification.showError('No has seleccionado ningún archivo.');
+      return;
+    }
 
+    this.isProcessingPdf = true; // Opcional: para feedback visual
+    this.notification.showInfo('Procesando comprobante... Espere, por favor');
+
+    this.appointmentService.uploadEnrollmentPdf(this.selectedFile).subscribe({
+      next: (resp) => {
+        if (resp.success) {
+          this.notification.showSuccess('¡Comprobante procesado exitosamente!');
+          this.autofillForm(resp.data);
+        } else {
+          this.notification.showError(resp.message || 'Error al procesar el PDF.');
+        }
+        this.isProcessingPdf = false;
+      },
+      error: (err) => {
+        console.error('Error al subir el PDF:', err);
+        this.notification.showError(err.error.message || 'Error en el servidor. Intenta de nuevo.');
+        this.isProcessingPdf = false;
+      }
+    });
+  }
+
+  private autofillForm(data: any): void {
+    console.log('Datos extraídos:', data);
+
+    // 1. Rellenar Modalidad
+    if (data.modality_name?.toLowerCase() === 'distancia') {
+      this.modality = 1; // 1 = En línea
+    } else {
+      this.modality = 2; // 2 = Presencial
+    }
+
+    // 2. Rellenar Carrera
+    const foundCareer = this.degreePrograms.find(
+      (dp: any) => dp.name.toLowerCase() === data.career_name?.toLowerCase()
+    );
+    if (foundCareer) {
+      this.degree_program_id = foundCareer.id;
+      this.onDegreeProgramChange(); // Carga las materias disponibles para esa carrera
+    } else {
+      this.notification.showWarning(
+        `La carrera "${data.career_name}" del PDF no se encontró en la base de datos.`
+      );
+    }
+
+    // 4. Rellenar Materias
+    if (data.subjects && data.subjects.length > 0) {
+      this.subjects = []; // Limpiamos las materias actuales
+
+      // Esperamos un momento para que 'subjectsAvailable' se cargue tras 'onDegreeProgramChange()'
+      setTimeout(() => {
+        data.subjects.forEach((pdfSubject: any) => {
+          const foundSubject = this.subjectsAvailable.find(
+            (availableSubj: any) => availableSubj.code === pdfSubject.code
+          );
+          if (foundSubject) {
+            this.subjects.push(foundSubject);
+          } else {
+            console.warn(
+              `La materia con código ${pdfSubject.code} no se encontró en las materias disponibles para la carrera seleccionada.`
+            );
+          }
+        });
+      }, 1000); // 1 segundo de espera
+    }
+  }
   showMandatoryUpdateAlert(): void {
     this.clearExistingModals();
 
