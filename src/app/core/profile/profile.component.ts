@@ -5,6 +5,7 @@ import { AuthService } from 'src/app/shared/auth/auth.service';
 import { AppointmentService } from 'src/app/medical/appointment/service/appointment.service';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-profile',
@@ -42,6 +43,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private notification: NotificationService,
     private router: Router
   ) {}
+
+  pdfData: any = null;
 
   ngOnInit(): void {
     this.user = this.authService.user;
@@ -94,31 +97,41 @@ export class ProfileComponent implements OnInit, OnDestroy {
       this.notification.showWarning('Por favor, selecciona un archivo en formato PDF.');
     }
   }
-  uploadPdf(): void {
+  async uploadPdf(): Promise<any> {
     if (!this.selectedFile) {
       this.notification.showError('No has seleccionado ningún archivo.');
-      return;
+      return null;
     }
 
-    this.isProcessingPdf = true; // Opcional: para feedback visual
-    this.notification.showInfo('Procesando comprobante... Espere, por favor');
+    try {
+      this.isProcessingPdf = true;
+      this.notification.showInfo('Procesando comprobante... Espere, por favor');
 
-    this.appointmentService.uploadEnrollmentPdf(this.selectedFile).subscribe({
-      next: (resp) => {
-        if (resp.success) {
-          this.notification.showSuccess('¡Comprobante procesado exitosamente!');
-          this.autofillForm(resp.data);
-        } else {
-          this.notification.showError(resp.message || 'Error al procesar el PDF.');
-        }
-        this.isProcessingPdf = false;
-      },
-      error: (err) => {
-        console.error('Error al subir el PDF:', err);
-        this.notification.showError(err.error.message || 'Error en el servidor. Intenta de nuevo.');
-        this.isProcessingPdf = false;
+      // Esperamos la respuesta del backend
+      const resp = await lastValueFrom(
+        this.appointmentService.uploadEnrollmentPdf(this.selectedFile)
+      );
+
+      this.isProcessingPdf = false;
+
+      if (resp.success) {
+        this.notification.showSuccess('¡Comprobante procesado exitosamente!');
+        this.pdfData = resp.data;
+        console.log('Datos extraídos:', resp.data);
+        return resp.data; // ✅ devolvemos los datos
+      } else {
+        this.notification.showError(resp.message || 'Error al procesar el PDF.');
+        this.pdfData = null;
+        return null;
       }
-    });
+    } catch (err: any) {
+      this.isProcessingPdf = false;
+      console.error('Error al subir el PDF:', err);
+      this.notification.showError(err.error?.message || 'Error en el servidor. Intenta de nuevo.');
+      this.pdfData = null;
+
+      return null;
+    }
   }
 
   private autofillForm(data: any): void {
@@ -330,6 +343,20 @@ export class ProfileComponent implements OnInit, OnDestroy {
     if (!this.academic_cycle) {
       this.notification.showWarning('Debe ingresar el ciclo actual en el que se encuentra.');
       return;
+    }
+
+    if (this.isStudent) {
+      // ✅ Espera a que uploadPdf() termine y guarde los datos
+      const pdfResult = await this.uploadPdf();
+
+      console.log('esto ex', this.pdfData);
+
+      if (!pdfResult || !pdfResult.isDateValid) {
+        this.notification.showError(
+          'El comprobante que ha subido no es válido o está fuera del ciclo activo.'
+        );
+        return;
+      }
     }
 
     // Datos generales

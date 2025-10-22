@@ -95,16 +95,15 @@
           <div class="row">
             <div class="col-md-12">
               <div class="card-box">
-                <h3 class="card-title">
-                  Materias inscritas
-                  <span *ngIf="mandatoryUpdate" class="badge bg-warning ms-2">NUEVO CICLO</span>
-                </h3>
-
-                <div class.="row py-3 my-3 border-top border-bottom">
+                <div class="row py-3 my-3 border-top border-bottom">
                   <div class="col-12 col-md-8">
+                    <h3 class="card-title">
+                      Verificacion de estudiante
+                      <span *ngIf="mandatoryUpdate" class="badge bg-warning ms-2">NUEVO CICLO</span>
+                    </h3>
+
                     <label class="form-label">
-                      <strong>¿Quieres rellenar los datos automáticamente?</strong>
-                      Sube tu comprobante de inscripción:
+                      <strong>Sube tu comprobante de inscripción:</strong>
                     </label>
                     <div class="input-group">
                       <input
@@ -113,22 +112,17 @@
                         (change)="onFileSelected($event)"
                         accept=".pdf"
                       />
-                      <button
-                        class="btn btn-outline-primary"
-                        type="button"
-                        (click)="uploadPdf()"
-                        [disabled]="!selectedFile"
-                      >
-                        <i class="fa fa-upload me-2"></i>
-                        Cargar y procesar
-                      </button>
                     </div>
                     <small class="form-text text-muted">
-                      El sistema leerá tu PDF y rellenará los campos de carrera, ciclo y materias
-                      por ti.
+                      El sistema leerá tu PDF y verificará si eres un estudiante activo.
                     </small>
                   </div>
                 </div>
+                <h3 class="card-title">
+                  Materias inscritas
+                  <span *ngIf="mandatoryUpdate" class="badge bg-warning ms-2">NUEVO CICLO</span>
+                </h3>
+
                 <div *ngIf="text_validation" class="alert alert-warning">
                   {{ text_validation }}
                 </div>
@@ -294,7 +288,7 @@
                             <i class="fa fa-check me-1"></i>
                             COMPLETAR ACTUALIZACIÓN
                           </span>
-                          <span *ngIf="!mandatoryUpdate">Guardar</span>
+                          <span *ngIf="!mandatoryUpdate && !selectedFile">Guardar</span>
                         </button>
                         <button
                           *ngIf="!mandatoryUpdate"
