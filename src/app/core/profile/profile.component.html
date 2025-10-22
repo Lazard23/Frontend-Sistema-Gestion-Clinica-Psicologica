@@ -1,160 +1,335 @@
+<!-- profile.component.html -->
 <div class="page-wrapper">
-    <div class="content">
-    
-        <div class="row">
-            <div class="col-sm-7 col-6">
-                <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a [routerLink]="routes.adminDashboard">Dashboard </a></li>
-                    <li class="breadcrumb-item"><i class="feather icon-chevron-right"></i></li>
-                    <li class="breadcrumb-item active">Mi perfil</li>
-                </ul>
-            </div>
-
-            <div class="col-sm-5 col-6 text-end m-b-30">
-                <a [routerLink]="routes.editProfile" class="btn btn-primary btn-rounded"><i class="fa fa-plus"></i> Edit Profile</a>
-            </div>
-        </div>
-        <div class="card-box profile-header">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="profile-view">
-                        <div class="profile-img-wrap">
-                            <div class="profile-img">
-                                <a href="javascript:void(0);"><img class="avatar" src="assets/img/doctor-03.jpg" alt=""></a>
-                            </div>
-                        </div>
-                        <div class="profile-basic">
-                            <div class="row">
-                                <div class="col-md-5">
-                                    <div class="profile-info-left">
-                                        <h3 class="user-name m-t-0 mb-0">Cristina Groves</h3>
-                                        <small class="text-muted">Gynecologist</small>
-                                        <div class="staff-id">Employee ID : DR-0001</div>
-                                        <div class="staff-msg"><a [routerLink]="routes.chat" class="btn btn-primary">Send Message</a></div>
-                                    </div>
-                                </div>
-                                <div class="col-md-7">
-                                    <ul class="personal-info">
-                                        <li>
-                                            <span class="title">Phone:</span>
-                                            <span class="text"><a href="">770-889-6484</a></span>
-                                        </li>
-                                        <li>
-                                            <span class="title">Email:</span>
-                                            <span class="text"><a href="">cristinagroves&#64;example.com</a></span>
-                                        </li>
-                                        <li>
-                                            <span class="title">Birthday:</span>
-                                            <span class="text">3rd March</span>
-                                        </li>
-                                        <li>
-                                            <span class="title">Address:</span>
-                                            <span class="text">714 Burwell Heights Road, Bridge City, TX, 77611</span>
-                                        </li>
-                                        <li>
-                                            <span class="title">Gender:</span>
-                                            <span class="text">Female</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>                        
-                </div>
-            </div>
-        </div>
-        <div class="profile-tabs">
-            <ul class="nav nav-tabs nav-tabs-bottom">
-                <li class="nav-item"><a class="nav-link active" href="#about-cont" data-bs-toggle="tab">About</a></li>
-                <li class="nav-item"><a class="nav-link" href="#bottom-tab2" data-bs-toggle="tab">Profile</a></li>
-                <li class="nav-item"><a class="nav-link" href="#bottom-tab3" data-bs-toggle="tab">Messages</a></li>
-            </ul>
-
-            <div class="tab-content">
-                <div class="tab-pane show active" id="about-cont">
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card-box">
-                    <h3 class="card-title">Education Informations</h3>
-                    <div class="experience-box">
-                        <ul class="experience-list">
-                            <li>
-                                <div class="experience-user">
-                                    <div class="before-circle"></div>
-                                </div>
-                                <div class="experience-content">
-                                    <div class="timeline-content">
-                                        <a href="#/" class="name">International College of Medical Science (UG)</a>
-                                        <div>MBBS</div>
-                                        <span class="time">2001 - 2003</span>
-                                    </div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="experience-user">
-                                    <div class="before-circle"></div>
-                                </div>
-                                <div class="experience-content">
-                                    <div class="timeline-content">
-                                        <a href="#/" class="name">International College of Medical Science (PG)</a>
-                                        <div>MD - Obstetrics & Gynaecology</div>
-                                        <span class="time">1997 - 2001</span>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="card-box ">
-                    <h3 class="card-title">Experience</h3>
-                    <div class="experience-box">
-                        <ul class="experience-list">
-                            <li>
-                                <div class="experience-user">
-                                    <div class="before-circle"></div>
-                                </div>
-                                <div class="experience-content">
-                                    <div class="timeline-content">
-                                        <a href="#/" class="name">Consultant Gynecologist</a>
-                                        <span class="time">Jan 2014 - Present (4 years 8 months)</span>
-                                    </div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="experience-user">
-                                    <div class="before-circle"></div>
-                                </div>
-                                <div class="experience-content">
-                                    <div class="timeline-content">
-                                        <a href="#/" class="name">Consultant Gynecologist</a>
-                                        <span class="time">Jan 2009 - Present (6 years 1 month)</span>
-                                    </div>
-                                </div>
-                            </li>
-                            <li>
-                                <div class="experience-user">
-                                    <div class="before-circle"></div>
-                                </div>
-                                <div class="experience-content">
-                                    <div class="timeline-content">
-                                        <a href="#/" class="name">Consultant Gynecologist</a>
-                                        <span class="time">Jan 2004 - Present (5 years 2 months)</span>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-                </div>
-                <div class="tab-pane" id="bottom-tab2">
-                    Tab content 2
-                </div>
-                <div class="tab-pane" id="bottom-tab3">
-                    Tab content 3
-                </div>
-            </div>
-        </div>
+  <div class="content">
+    <div class="row">
+      <div class="col-sm-7 col-6">
+        <ul class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a [routerLink]="routes.adminDashboard">Dashboard</a>
+          </li>
+          <li class="breadcrumb-item">
+            <i class="feather icon-chevron-right"></i>
+          </li>
+          <li class="breadcrumb-item active">Mi perfil</li>
+        </ul>
+      </div>
     </div>
+
+    <!-- Alerta de actualización obligatoria -->
+    <div
+      *ngIf="showMandatoryAlert && mandatoryUpdate"
+      class="alert alert-warning alert-dismissible fade show"
+      role="alert"
+    >
+      <div class="d-flex align-items-center">
+        <i class="fa fa-exclamation-triangle me-2 fs-4"></i>
+        <div>
+          <h5 class="alert-heading mb-1">¡Actualización Obligatoria!</h5>
+          <p class="mb-0">
+            El ciclo académico ha finalizado. Debes actualizar tus materias para poder agendar
+            nuevas citas.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-box profile-header">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="profile-view">
+            <div class="profile-basic">
+              <div class="row">
+                <div class="col-md-5">
+                  <div class="profile-info-left">
+                    <h3 class="user-name m-t-0 mb-0">{{ user?.name }}</h3>
+                    <small class="text-muted">{{ user?.role }}</small>
+                    <div class="staff-id">ID : {{ user?.id }}</div>
+                    <!-- Indicador de actualización pendiente -->
+                    <div *ngIf="mandatoryUpdate" class="mt-2">
+                      <span class="badge bg-danger">
+                        <i class="fa fa-exclamation-circle me-1"></i>
+                        Actualización Pendiente
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-7">
+                  <ul class="personal-info">
+                    <li>
+                      <span class="title">Teléfono:</span>
+                      <span class="text">{{ user?.phone || 'N/A' }}</span>
+                    </li>
+                    <li>
+                      <span class="title">Email:</span>
+                      <span class="text">{{ user?.email }}</span>
+                    </li>
+                    <li>
+                      <span class="title">Dirección:</span>
+                      <span class="text">{{ user?.address || 'No registrada' }}</span>
+                    </li>
+                    <li>
+                      <span class="title">Género:</span>
+                      <span class="text">{{ user?.gender || 'No especificado' }}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-tabs">
+      <ul class="nav nav-tabs nav-tabs-bottom">
+        <li class="nav-item">
+          <a class="nav-link active" href="#about-cont" data-bs-toggle="tab">
+            Información académica
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- SOLO ESTUDIANTES -->
+        <div class="tab-pane show active" id="about-cont" *ngIf="isStudent">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card-box">
+                <div class="row py-3 my-3 border-top border-bottom">
+                  <div class="col-12 col-md-8">
+                    <h3 class="card-title">
+                      Verificacion de estudiante
+                      <span *ngIf="mandatoryUpdate" class="badge bg-warning ms-2">NUEVO CICLO</span>
+                    </h3>
+
+                    <label class="form-label">
+                      <strong>Sube tu comprobante de inscripción:</strong>
+                    </label>
+                    <div class="input-group">
+                      <input
+                        type="file"
+                        class="form-control"
+                        (change)="onFileSelected($event)"
+                        accept=".pdf"
+                      />
+                    </div>
+                    <small class="form-text text-muted">
+                      El sistema leerá tu PDF y verificará si eres un estudiante activo.
+                    </small>
+                  </div>
+                </div>
+                <h3 class="card-title">
+                  Materias inscritas
+                  <span *ngIf="mandatoryUpdate" class="badge bg-warning ms-2">NUEVO CICLO</span>
+                </h3>
+
+                <div *ngIf="text_validation" class="alert alert-warning">
+                  {{ text_validation }}
+                </div>
+
+                <!-- Mensaje de validación -->
+                <div *ngIf="text_validation" class="alert alert-warning">
+                  {{ text_validation }}
+                </div>
+
+                <div class="row align-items-center py-4">
+                  <div class="col-12 py-4">
+                    <h4>Estudios:</h4>
+                  </div>
+
+                  <!-- Resto del formulario se mantiene igual -->
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>
+                        Modalidad en la que estudia:
+                        <span class="login-danger">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="modality"
+                        name="modality"
+                        class="form-control select"
+                        placeholder="Seleccione una modalidad"
+                      >
+                        <mat-option [value]="1">En línea</mat-option>
+                        <mat-option [value]="2">Presencial</mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>
+                        Escuela donde está inscrito:
+                        <span class="login-danger">*</span>
+                      </label>
+                      <mat-select
+                        [(ngModel)]="degree_program_id"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="form-control select"
+                        placeholder="Seleccione su facultad"
+                        (selectionChange)="onDegreeProgramChange()"
+                      >
+                        <mat-option *ngFor="let data of degreePrograms" [value]="data.id">
+                          {{ data.name }}
+                        </mat-option>
+                      </mat-select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>
+                        Ciclo Académico:
+                        <span class="login-danger">*</span>
+                      </label>
+                      <select
+                        class="form-control select"
+                        name="academic_cycle"
+                        [(ngModel)]="academic_cycle"
+                        (change)="onCycleChange()"
+                      >
+                        <option value="" disabled selected>Seleccione el ciclo</option>
+                        <option *ngFor="let cycle of cycles" [ngValue]="cycle">
+                          {{ cycle }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Resto del formulario de materias se mantiene igual -->
+                  <div class="col-12 col-md-6 col-xl-6">
+                    <div class="form-group local-forms">
+                      <label>
+                        Materias que cursa actualmente:
+                        <span class="login-danger">*</span>
+                      </label>
+
+                      <div class="d-flex">
+                        <mat-select
+                          [(ngModel)]="actual_subject"
+                          [ngModelOptions]="{ standalone: true }"
+                          class="form-control select me-2"
+                          placeholder="Seleccione una materia"
+                        >
+                          <mat-option *ngFor="let subj of subjectsAvailable" [value]="subj">
+                            {{ subj.code }} - {{ subj.name }}
+                          </mat-option>
+                        </mat-select>
+
+                        <button
+                          type="button"
+                          (click)="addSubject()"
+                          class="btn btn-primary"
+                          [disabled]="subjects.length >= 5 || !actual_subject"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div class="mt-2">
+                        <span
+                          *ngFor="let subject of subjects; let i = index"
+                          class="badge bg-secondary me-1"
+                        >
+                          {{ subject.code }}
+                          <button
+                            type="button"
+                            class="btn-close btn-close-white btn-sm ms-2"
+                            aria-label="Eliminar"
+                            (click)="removeSubject(i)"
+                          ></button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tabla de materias -->
+                  <div *ngIf="subjects && subjects.length > 0" class="table-responsive">
+                    <h4 class="card-title">Ciclo académico: {{ academic_cycle }}</h4>
+
+                    <table class="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Código</th>
+                          <th>Nombre</th>
+                          <th>Modalidad</th>
+                          <th>Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let s of subjects; let i = index">
+                          <td>{{ s.code }}</td>
+                          <td>{{ s.name }}</td>
+                          <td>{{ s.modality_id === 1 ? 'En linea' : 'presencial' }}</td>
+                          <td>
+                            <button
+                              type="button"
+                              class="btn btn-danger btn-sm"
+                              (click)="removeSubject(i)"
+                            >
+                              <i class="fa fa-trash"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="row align-items-center">
+                    <div class="col-12">
+                      <div class="doctor-submit text-end">
+                        <button
+                          type="button"
+                          (click)="save()"
+                          class="btn btn-primary submit-form me-2"
+                          [class.btn-success]="mandatoryUpdate"
+                        >
+                          <span *ngIf="mandatoryUpdate">
+                            <i class="fa fa-check me-1"></i>
+                            COMPLETAR ACTUALIZACIÓN
+                          </span>
+                          <span *ngIf="!mandatoryUpdate && !selectedFile">Guardar</span>
+                        </button>
+                        <button
+                          *ngIf="!mandatoryUpdate"
+                          type="button"
+                          class="btn btn-secondary"
+                          [routerLink]="routes.adminDashboard"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SI NO ES ESTUDIANTE -->
+        <div *ngIf="!isStudent" class="tab-pane show active" id="about-cont">
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card-box">
+                <h3 class="card-title">Información personal</h3>
+                <p>
+                  <strong>Nombre:</strong>
+                  {{ user?.name }}
+                </p>
+                <p>
+                  <strong>Email:</strong>
+                  {{ user?.email }}
+                </p>
+                <p>
+                  <strong>Rol:</strong>
+                  {{ user?.role }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

@@ -24,18 +24,30 @@
             <!-- Botones de navegación superior -->
             <div class="navigation-buttons mb-4">
               <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" (click)="goBack()"
-                  title="Volver a la página anterior">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="goBack()"
+                  title="Volver a la página anterior"
+                >
                   <i class="feather icon-arrow-left"></i>
                   Volver
                 </button>
-                <button type="button" class="btn btn-outline-primary btn-sm" (click)="goToMedicalRecord()"
-                  title="Ver expediente completo del paciente">
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="goToMedicalRecord()"
+                  title="Ver expediente completo del paciente"
+                >
                   <i class="feather icon-user"></i>
                   Ver Expediente
                 </button>
-                <button type="button" class="btn btn-outline-info btn-sm" (click)="goToAppointmentsList()"
-                  title="Ir a la lista de citas">
+                <button
+                  type="button"
+                  class="btn btn-outline-info btn-sm"
+                  (click)="goToAppointmentsList()"
+                  title="Ir a la lista de citas"
+                >
                   <i class="feather icon-calendar"></i>
                   Lista de Citas
                 </button>
@@ -51,9 +63,15 @@
               <div class="personal-info-box p-3 mb-4 me-2">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                   <h5 class="section-title mb-0">Datos Personales</h5>
-                  <button type="button" class="btn btn-sm btn-outline-secondary toggle-btn"
-                    (click)="showPersonal = !showPersonal">
-                    <i class="feather" [ngClass]="showPersonal ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary toggle-btn"
+                    (click)="showPersonal = !showPersonal"
+                  >
+                    <i
+                      class="feather"
+                      [ngClass]="showPersonal ? 'icon-chevron-up' : 'icon-chevron-down'"
+                    ></i>
                   </button>
                 </div>
 
@@ -61,75 +79,123 @@
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Nombres</label>
-                      <input class="form-control" [(ngModel)]="name" name="name" type="text" readonly />
+                      <input
+                        class="form-control"
+                        [(ngModel)]="name"
+                        name="name"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Apellidos</label>
-                      <input class="form-control" [(ngModel)]="surname" name="surname" type="text" readonly />
+                      <input
+                        class="form-control"
+                        [(ngModel)]="surname"
+                        name="surname"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
 
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Carnet</label>
-                      <input class="form-control" [(ngModel)]="carnet" name="carnet" type="text" readonly />
+                      <input
+                        class="form-control"
+                        [(ngModel)]="carnet"
+                        name="carnet"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
 
                   <div class="col-12 col-md-6 col-xl-6">
                     <div class="form-group local-forms">
                       <label>Correo</label>
-                      <input class="form-control" [(ngModel)]="email" name="email" type="email" readonly />
+                      <input
+                        class="form-control"
+                        [(ngModel)]="email"
+                        name="email"
+                        type="email"
+                        readonly
+                      />
                     </div>
                   </div>
                   <div class="col-12 col-md-6 col-xl-6">
                     <div class="form-group local-forms">
                       <label>Fecha de nacimiento</label>
-                      <input class="form-control datetimepicker" [(ngModel)]="birth_date" name="birth_date" type="text"
-                        matInput [matDatepicker]="picker" readonly />
+                      <input
+                        class="form-control datetimepicker"
+                        [(ngModel)]="birth_date"
+                        name="birth_date"
+                        type="text"
+                        matInput
+                        [matDatepicker]="picker"
+                        readonly
+                      />
                       <mat-datepicker #picker></mat-datepicker>
                     </div>
                   </div>
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Edad</label>
-                      <input 
-                        class="form-control" 
-                        [value]="getAgeText()" 
-                        type="text" 
-                        readonly 
-                    />
+                      <input class="form-control" [value]="getAgeText()" type="text" readonly />
                     </div>
                   </div>
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Género</label>
-                      <input class="form-control" [value]="gender == 1 ? 'Masculino' : 'Femenino'" type="text"
-                        readonly />
+                      <input
+                        class="form-control"
+                        [value]="gender == 1 ? 'Masculino' : 'Femenino'"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
 
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Rol</label>
-                      <input class="form-control" [(ngModel)]="rolName" name="text" type="rol" readonly />
+                      <input
+                        class="form-control"
+                        [(ngModel)]="rolName"
+                        name="text"
+                        type="rol"
+                        readonly
+                      />
                     </div>
                   </div>
 
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Teléfono</label>
-                      <input class="form-control" [(ngModel)]="mobile" name="mobile" type="text" readonly />
+                      <input
+                        class="form-control"
+                        [(ngModel)]="mobile"
+                        name="mobile"
+                        type="text"
+                        readonly
+                      />
                     </div>
                   </div>
 
                   <div class="col-12 col-sm-12">
                     <div class="form-group local-forms">
                       <label>Dirección</label>
-                      <textarea class="form-control" [(ngModel)]="address" name="address" rows="3" cols="30"
-                        readonly></textarea>
+                      <textarea
+                        class="form-control"
+                        [(ngModel)]="address"
+                        name="address"
+                        rows="3"
+                        cols="30"
+                        readonly
+                      ></textarea>
                     </div>
                   </div>
                 </div>
@@ -142,9 +208,15 @@
                     <i class="feather icon-clock text-info me-2"></i>
                     Historial de Atenciones ({{ patientHistory.length }})
                   </h5>
-                  <button type="button" class="btn btn-sm btn-outline-secondary toggle-btn"
-                    (click)="showHistory = !showHistory">
-                    <i class="feather" [ngClass]="showHistory ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary toggle-btn"
+                    (click)="showHistory = !showHistory"
+                  >
+                    <i
+                      class="feather"
+                      [ngClass]="showHistory ? 'icon-chevron-up' : 'icon-chevron-down'"
+                    ></i>
                   </button>
                 </div>
 
@@ -156,9 +228,15 @@
                   </div>
 
                   <div class="history-timeline" *ngIf="!loadingHistory">
-                    <div class="history-item mb-3" *ngFor="let item of patientHistory; let i = index">
+                    <div
+                      class="history-item mb-3"
+                      *ngFor="let item of patientHistory; let i = index"
+                    >
                       <div class="card shadow-sm">
-                        <div class="card-header bg-light cursor-pointer" (click)="viewHistoryDetails(item)">
+                        <div
+                          class="card-header bg-light cursor-pointer"
+                          (click)="viewHistoryDetails(item)"
+                        >
                           <div class="d-flex justify-content-between align-items-center">
                             <div>
                               <h6 class="mb-1">
@@ -174,9 +252,14 @@
                               </small>
                             </div>
                             <button type="button" class="btn btn-sm btn-outline-primary">
-                              <i class="feather" 
-                                [ngClass]="isHistoryItemExpanded(item) ? 'icon-chevron-up' : 'icon-chevron-down'">
-                              </i>
+                              <i
+                                class="feather"
+                                [ngClass]="
+                                  isHistoryItemExpanded(item)
+                                    ? 'icon-chevron-up'
+                                    : 'icon-chevron-down'
+                                "
+                              ></i>
                             </button>
                           </div>
                         </div>
@@ -200,8 +283,13 @@
                               Receta Médica:
                             </label>
                             <div class="table-responsive">
-                              <table class="table table-sm table-bordered" 
-                                *ngIf="item.receta_medica && item.receta_medica.length > 0; else noMedications">
+                              <table
+                                class="table table-sm table-bordered"
+                                *ngIf="
+                                  item.receta_medica && item.receta_medica.length > 0;
+                                  else noMedications
+                                "
+                              >
                                 <thead class="table-light">
                                   <tr>
                                     <th width="5%">#</th>
@@ -212,7 +300,9 @@
                                 <tbody>
                                   <tr *ngFor="let med of item.receta_medica; let j = index">
                                     <td>{{ j + 1 }}</td>
-                                    <td><strong>{{ med.name_medical }}</strong></td>
+                                    <td>
+                                      <strong>{{ med.name_medical }}</strong>
+                                    </td>
                                     <td>{{ med.uso }}</td>
                                   </tr>
                                 </tbody>
@@ -243,8 +333,14 @@
                         Motivo de la consulta
                         <span class="login-danger">*</span>
                       </label>
-                      <textarea class="form-control" [(ngModel)]="description" name="description" rows="4" cols="30"
-                        placeholder="Describe el motivo de la consulta..."></textarea>
+                      <textarea
+                        class="form-control"
+                        [(ngModel)]="description"
+                        name="description"
+                        rows="4"
+                        cols="30"
+                        placeholder="Describe el motivo de la consulta..."
+                      ></textarea>
                     </div>
                   </div>
                 </div>
@@ -261,8 +357,11 @@
                       <div class="medication-form">
                         <div class="row">
                           <div class="col-12 mb-3">
-                            <button type="button" class="btn btn-success btn-sm" (click)="addMedicamento()"
-                              >
+                            <button
+                              type="button"
+                              class="btn btn-success btn-sm"
+                              (click)="addMedicamento()"
+                            >
                               <i class="feather icon-plus"></i>
                               Agregar Medicamento
                             </button>
@@ -270,18 +369,24 @@
 
                           <div class="col-12">
                             <div class="form-group local-forms">
-                              <label>
-                                Nombre del medicamento
-                              </label>
-                              <input class="form-control" [(ngModel)]="name_medical" name="name_medical" type="text" />
+                              <label>Nombre del medicamento</label>
+                              <input
+                                class="form-control"
+                                [(ngModel)]="name_medical"
+                                name="name_medical"
+                                type="text"
+                              />
                             </div>
                           </div>
                           <div class="col-12">
                             <div class="form-group local-forms">
-                              <label>
-                                Indicaciones de Uso
-                              </label>
-                              <textarea class="form-control" [(ngModel)]="uso" name="uso" rows="2"></textarea>
+                              <label>Indicaciones de Uso</label>
+                              <textarea
+                                class="form-control"
+                                [(ngModel)]="uso"
+                                name="uso"
+                                rows="2"
+                              ></textarea>
                             </div>
                           </div>
                         </div>
@@ -292,7 +397,10 @@
                       <div class="medications-list">
                         <h6 class="mb-2">Medicamentos Recetados ({{ medical.length }})</h6>
                         <div class="table-responsive">
-                          <table class="table table-bordered table-sm" *ngIf="medical.length > 0; else noMedications">
+                          <table
+                            class="table table-bordered table-sm"
+                            *ngIf="medical.length > 0; else noMedications"
+                          >
                             <thead class="table-light">
                               <tr>
                                 <th width="5%">#</th>
@@ -309,8 +417,12 @@
                                   <small class="text-muted">{{ item.uso }}</small>
                                 </td>
                                 <td class="text-center">
-                                  <button type="button" class="btn btn-outline-danger btn-sm" (click)="deleteMedical(i)"
-                                    title="Eliminar medicamento">
+                                  <button
+                                    type="button"
+                                    class="btn btn-outline-danger btn-sm"
+                                    (click)="deleteMedical(i)"
+                                    title="Eliminar medicamento"
+                                  >
                                     <i class="feather icon-trash-2"></i>
                                   </button>
                                 </td>
@@ -320,10 +432,14 @@
 
                           <ng-template #noMedications>
                             <div class="alert alert-info text-center">
-                              <i class="feather icon-info mb-2 d-block" style="font-size: 1.5rem;"></i>
+                              <i
+                                class="feather icon-info mb-2 d-block"
+                                style="font-size: 1.5rem"
+                              ></i>
                               <p class="mb-0">No se han agregado medicamentos</p>
-                              <small class="text-muted">Complete los campos de arriba y haga clic en "Agregar
-                                Medicamento"</small>
+                              <small class="text-muted">
+                                Complete los campos de arriba y haga clic en "Agregar Medicamento"
+                              </small>
                             </div>
                           </ng-template>
                         </div>
@@ -340,8 +456,12 @@
                           <i class="feather icon-alert-triangle me-2"></i>
                           <strong>!</strong>
                           {{ text_validation }}.
-                          <button type="button" class="btn-close" (click)="text_validation = ''"
-                            aria-label="Close"></button>
+                          <button
+                            type="button"
+                            class="btn-close"
+                            (click)="text_validation = ''"
+                            aria-label="Close"
+                          ></button>
                         </div>
                       </div>
                     </div>
@@ -349,20 +469,11 @@
 
                   <div class="col-12">
                     <div class="doctor-submit text-end">
-                      <button
-                        type="button"
-                        class="btn btn-secondary me-2"
-                        (click)="goBack()"
-                      >
+                      <button type="button" class="btn btn-secondary me-2" (click)="goBack()">
                         <i class="feather icon-arrow-left"></i>
                         Cancelar
                       </button>
-                      <button
-                        type="button"
-                        (click)="save()"
-                        class="btn btn-primary submit-form"
-                        
-                      >
+                      <button type="button" (click)="save()" class="btn btn-primary submit-form">
                         <i class="feather icon-save"></i>
                         Guardar Atención
                       </button>

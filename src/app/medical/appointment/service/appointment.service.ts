@@ -14,6 +14,18 @@ export class AppointmentService {
     public staffService: StaffService
   ) {}
 
+  uploadEnrollmentPdf(file: File): Observable<any> {
+    const formData = new FormData();
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+
+    formData.append('enrollment_pdf', file, file.name);
+    let URL = URL_SERVICIOS;
+
+    return this.http.post(`${URL}/students/upload-enrollment-receipt`, formData, {
+      headers: headers
+    });
+  }
+
   listDegreePrograms() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/degreePrograms';
@@ -114,6 +126,15 @@ export class AppointmentService {
   }
   //
 
+  storeSubjects(data: any) {
+    console.log('Token usado:', this.authService.token);
+    let headers = new HttpHeaders({
+      Authorization: 'Bearer ' + this.authService.token
+    });
+    let URL = URL_SERVICIOS + '/students/subjects';
+    return this.http.post(URL, data, { headers: headers });
+  }
+
   registerAttention(data: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointmet-attention';
@@ -132,7 +153,7 @@ export class AppointmentService {
   }
 
   getPatientAttentionHistory(patient_id: any) {
-  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointment-attention/patient-history/' + patient_id;
     return this.http.get(URL, { headers: headers });
   }

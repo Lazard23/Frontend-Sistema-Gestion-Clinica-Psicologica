@@ -1,59 +1,169 @@
 <div class="page-wrapper">
-  <!-- Page Content -->
   <div class="content container-fluid">
-    <!-- Page Header -->
     <div class="page-header">
       <div class="row">
         <div class="col-sm-12">
           <ul class="breadcrumb">
-            <li class="breadcrumb-item"><a [routerLink]="routes.adminDashboard">Dashboard</a></li>
-            <li class="breadcrumb-item"><i class="feather icon-chevron-right"></i></li>
-            <li class="breadcrumb-item active">Settings</li>
+            <li class="breadcrumb-item">
+              <a [routerLink]="routes.adminDashboard">Dashboard</a>
+            </li>
+            <li class="breadcrumb-item">
+              <i class="feather icon-chevron-right"></i>
+            </li>
+            <li class="breadcrumb-item active">Configuración de Ciclos Académicos</li>
           </ul>
         </div>
       </div>
     </div>
-    <!-- /Page Header -->
-
-    <div class="settings-menu-links">
-      <ul class="nav nav-tabs menu-tabs">
-        <li class="nav-item active">
-          <a class="nav-link" [routerLink]="routes.settings">General Settings</a>
-        </li>
-      </ul>
-    </div>
 
     <div class="row">
-      <div class="form-group">
-        <label>
-          Escoja el ciclo actual que se encuentra la ues.
-          <span class="star-red">*</span>
-        </label>
-        <select
-          class="form-control select"
-          [(ngModel)]="cycleType"
-          [ngModelOptions]="{ standalone: true }"
-        >
-          <option value="" disabled>Select type</option>
-          <option value="EVEN">Par (Ciclo I)</option>
-          <option value="ODD">Impar (Ciclo II)</option>
-        </select>
+      <!-- Formulario principal -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Configurar Ciclo Académico</h5>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>
+                Tipo de Ciclo
+                <span class="star-red">*</span>
+              </label>
+              <select class="form-control select" [(ngModel)]="cycleType" [disabled]="isLoading">
+                <option value="" disabled>Seleccionar tipo</option>
+                <option value="ODD">Impar (Ciclo I)</option>
+                <option value="EVEN">Par (Ciclo II)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>
+                Fecha de Inicio
+                <span class="star-red">*</span>
+              </label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="startDate"
+                [disabled]="isLoading"
+              />
+            </div>
+
+            <div class="form-group">
+              <label>
+                Fecha de Fin
+                <span class="star-red">*</span>
+              </label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="endDate"
+                [disabled]="isLoading"
+              />
+            </div>
+
+            <div class="settings-btns mt-3">
+              <button
+                type="button"
+                class="btn btn-primary btn-rounded me-2"
+                (click)="updateCycleSettings()"
+                [disabled]="isLoading"
+              >
+                {{ isLoading ? 'Procesando...' : 'Crear nuevo ciclo' }}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="form-group mb-0">
-        <div class="settings-btns">
-          <button
-            type="button"
-            class="border-0 btn btn-primary btn-gradient-primary btn-rounded"
-            (click)="updateCycleSettings()"
-          >
-            Actualizar
-          </button>
-          &nbsp;&nbsp;
-          <button type="button" class="btn btn-secondary btn-rounded">Cancel</button>
+      <!-- Historial -->
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Historial de Ciclos</h5>
+          </div>
+          <div class="card-body">
+            <div *ngIf="cyclesHistory.length > 0; else noCycles">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let cycle of cyclesHistory">
+                    <td>{{ getCycleTypeName(cycle.cycle_type) }}</td>
+                    <td>{{ cycle.start_date | date : 'dd/MM/yyyy' }}</td>
+                    <td>{{ cycle.end_date | date : 'dd/MM/yyyy' }}</td>
+                    <td>
+                      <span
+                        class="badge"
+                        [ngClass]="{
+                          'bg-success': cycle.is_active,
+                          'bg-secondary': !cycle.is_active
+                        }"
+                      >
+                        {{ cycle.is_active ? 'Activo' : 'Inactivo' }}
+                      </span>
+                    </td>
+                    <td>
+                      <button class="btn btn-sm btn-warning me-2" (click)="openModalEdit(cycle)">
+                        <i class="fa fa-edit"></i>
+                      </button>
+                      <button class="btn btn-sm btn-danger" (click)="confirmDeleteCycle(cycle)">
+                        <i class="fa fa-trash"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noCycles>
+              <div class="alert alert-info mb-0">No hay ciclos académicos registrados.</div>
+            </ng-template>
+          </div>
         </div>
       </div>
     </div>
   </div>
-  <!-- /Page Content -->
+
+  <!-- Modal Angular tipo "calendario" -->
+  <div
+    class="modal fade show d-block custom-modal-backdrop"
+    tabindex="-1"
+    role="dialog"
+    *ngIf="isModalOpen"
+  >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content custom-modal">
+        <div class="modal-header">
+          <h3 class="modal-title">Editar Fechas del Ciclo</h3>
+          <button
+            type="button"
+            class="btn-close"
+            (click)="closeModal()"
+            aria-label="Cerrar"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Fecha de inicio</label>
+            <input type="date" class="form-control" [(ngModel)]="editCycle.start_date" />
+          </div>
+          <div class="form-group mt-3">
+            <label>Fecha de fin</label>
+            <input type="date" class="form-control" [(ngModel)]="editCycle.end_date" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" (click)="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" (click)="confirmUpdateCycle()">Guardar Cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
