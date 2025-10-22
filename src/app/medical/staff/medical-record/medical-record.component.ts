@@ -50,7 +50,7 @@ export class MedicalRecordComponent {
   showPersonal: boolean = true;
   showFamily: boolean = true;
   showAppointments: boolean = true;
-  showNewAppointment: boolean = false; 
+  showNewAppointment: boolean = false;
 
   // Variables para grupo familiar
   public familyMembers: FamilyMember[] = [];
@@ -102,7 +102,6 @@ export class MedicalRecordComponent {
 
     //Info de usuario
     this.staffService.showUser(this.staff_id).subscribe((resp: any) => {
-
       this.patient_id = resp.user.id;
       this.patient_carnet = resp.user.carnet;
       this.staff_selected = resp.user;
@@ -120,7 +119,7 @@ export class MedicalRecordComponent {
       // Calcular la edad después de asignar la fecha de nacimiento
       this.age = this.calculateAge(this.staff_selected.birth_date);
 
-       // Cargar miembros familiares existentes
+      // Cargar miembros familiares existentes
       if (this.staff_selected.family_members && this.staff_selected.family_members.length > 0) {
         this.familyMembers = this.staff_selected.family_members.map((member: any) => ({
           id: member.id,
@@ -149,6 +148,63 @@ export class MedicalRecordComponent {
     return `${year}-${month}-${day}`;
   }
 
+  /**
+   * Valida si la fecha y hora seleccionadas son válidas.
+   * Regresa true si la cita es futura (mínimo 30 min después del momento actual)
+   */
+  private isAppointmentValid(date: any, hourSegment: any): boolean {
+    try {
+      if (!date || !hourSegment) return false;
+      const [year, month, day] = date.split('-').map((x: string) => parseInt(x, 10));
+      const selectedDate = new Date(year, month - 1, day, 0, 0, 0);
+
+      // Obtener hora de inicio del segmento
+      const start =
+        hourSegment.format_segment?.hour_start || hourSegment.format_segment?.format_hour_start;
+      if (!start) return false;
+
+      const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+      selectedDate.setHours(h, m, 0, 0);
+
+      const now = new Date();
+      const nowWithMargin = new Date(now.getTime() + 30 * 60000);
+
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const selectedDayStart = new Date(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        selectedDate.getDate()
+      );
+
+      if (selectedDayStart.getTime() > todayStart.getTime()) {
+        return true;
+      }
+
+      return selectedDate.getTime() >= nowWithMargin.getTime();
+    } catch (e) {
+      console.error('Error en validación de cita:', e);
+      return false;
+    }
+  }
+
+  onDateChange() {
+  this.clearTimeSelection();
+  this.clearDoctorsData();
+}
+
+// Método para limpiar solo la selección de horarios
+clearTimeSelection() {
+  this.selected_segment_hour = null;
+  this.DOCTOR_SELECTED = null;
+}
+
+// Método para limpiar datos de doctores
+clearDoctorsData() {
+  this.DOCTORS = [];
+  this.text_validation = '';
+  this.activeFilter = '';
+}
+
   showNewAppointmentForm(): void {
     this.showNewAppointment = true;
     this.clearAppointmentForm();
@@ -160,13 +216,14 @@ export class MedicalRecordComponent {
   }
 
   filtro(): void {
-    this.DOCTORS = [];
-    this.DOCTOR_SELECTED = null;
+    this.clearTimeSelection();
+    this.clearDoctorsData();
     this.activeFilter = 'hour';
     this.text_validation = '';
 
     if (!this.date_appointment || !this.hour || !this.specialitie_id) {
-      this.text_validation = 'Debe seleccionar fecha, hora y especialidad para buscar disponibilidad.';
+      this.text_validation =
+        'Debe seleccionar fecha, hora y especialidad para buscar disponibilidad.';
       return;
     }
 
@@ -183,8 +240,48 @@ export class MedicalRecordComponent {
           return;
         }
 
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
+        const [year, month, day] = this.date_appointment.split('-').map(Number);
+        const selectedDate = new Date(year, month - 1, day, 0, 0, 0); // local time
+
+        const now = new Date();
+        const nowWithMargin = new Date(now.getTime() + 30 * 60000);
+
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const selectedDayStart = new Date(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate()
+        );
+
+        resp.doctors.forEach((doctor: any) => {
+          doctor.segments = doctor.segments.filter((segment: any) => {
+            const start =
+              segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+
+            if (!start) return false;
+
+            const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+            const segDate = new Date(selectedDate);
+            segDate.setHours(h, m, 0, 0);
+
+            if (selectedDayStart.getTime() > todayStart.getTime()) {
+              return true;
+            }
+
+            return segDate.getTime() >= nowWithMargin.getTime();
+          });
+        });
+
+        const validDoctors = resp.doctors.filter(
+          (doctor: any) => doctor.segments && doctor.segments.length > 0
+        );
+
+        if (validDoctors.length > 0) {
+          this.DOCTORS = validDoctors;
+          this.text_validation = '';
+        } else {
+          this.text_validation = 'No hay horarios disponibles válidos para esa fecha.';
+        }
       },
       (error) => {
         this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
@@ -193,8 +290,8 @@ export class MedicalRecordComponent {
   }
 
   filtroDay(): void {
-    this.DOCTORS = [];
-    this.DOCTOR_SELECTED = null;
+    this.clearTimeSelection();
+    this.clearDoctorsData();
     this.activeFilter = 'day';
     this.text_validation = '';
 
@@ -214,9 +311,48 @@ export class MedicalRecordComponent {
           this.text_validation = 'No hay horarios disponibles para esa fecha.';
           return;
         }
+        const [year, month, day] = this.date_appointment.split('-').map(Number);
+        const selectedDate = new Date(year, month - 1, day, 0, 0, 0); // local time
 
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
+        const now = new Date();
+        const nowWithMargin = new Date(now.getTime() + 30 * 60000);
+
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const selectedDayStart = new Date(
+          selectedDate.getFullYear(),
+          selectedDate.getMonth(),
+          selectedDate.getDate()
+        );
+
+        resp.doctors.forEach((doctor: any) => {
+          doctor.segments = doctor.segments.filter((segment: any) => {
+            const start =
+              segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+
+            if (!start) return false;
+
+            const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+            const segDate = new Date(selectedDate);
+            segDate.setHours(h, m, 0, 0);
+
+            if (selectedDayStart.getTime() > todayStart.getTime()) {
+              return true;
+            }
+
+            return segDate.getTime() >= nowWithMargin.getTime();
+          });
+        });
+
+        const validDoctors = resp.doctors.filter(
+          (doctor: any) => doctor.segments && doctor.segments.length > 0
+        );
+
+        if (validDoctors.length > 0) {
+          this.DOCTORS = validDoctors;
+          this.text_validation = '';
+        } else {
+          this.text_validation = 'No hay horarios disponibles válidos para esa fecha.';
+        }
       },
       (error: any) => {
         this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
@@ -244,12 +380,9 @@ export class MedicalRecordComponent {
     this.hour = null;
     this.specialitie_id = null;
     this.appointment_modality = 1;
-    this.DOCTORS = [];
-    this.DOCTOR_SELECTED = null;
-    this.selected_segment_hour = null;
-    this.text_validation = '';
+    this.clearDoctorsData(); 
+    this.clearTimeSelection(); 
     this.activeFilter = '';
-    this.clearAppointmentSelection();
   }
 
   // Método para obtener las clases CSS de los botones de horario
@@ -286,15 +419,24 @@ export class MedicalRecordComponent {
       return;
     }
 
+    if (!this.isAppointmentValid(this.date_appointment, this.selected_segment_hour)) {
+      this.notificationService.showWarning(
+        'No puede registrar una cita en un horario pasado o dentro de los próximos 30 minutos.'
+      );
+      return;
+    }
+
     // Preparar mensaje de confirmación
     const doctorName = this.DOCTOR_SELECTED.doctor.full_name;
     const selectedTime = `${this.selected_segment_hour.format_segment.format_hour_start} - ${this.selected_segment_hour.format_segment.format_hour_end}`;
-    const confirmMessage = `¿Está seguro que quiere registrar la cita con el psicólogo ${doctorName} para el ${this.formatDate(this.date_appointment)} a las ${selectedTime}?`;
+    const confirmMessage = `¿Está seguro que quiere registrar la cita con el psicólogo ${doctorName} para el ${this.formatDate(
+      this.date_appointment
+    )} a las ${selectedTime}?`;
 
     // Mostrar modal de confirmación
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '450px',
-      data: { 
+      data: {
         message: confirmMessage,
         title: 'Confirmar registro de cita'
       },
@@ -355,15 +497,15 @@ export class MedicalRecordComponent {
 
     const today = new Date();
     const birth = new Date(birthDate);
-    
+
     let age = today.getFullYear() - birth.getFullYear();
     const monthDifference = today.getMonth() - birth.getMonth();
-    
+
     // Si aún no ha cumplido años este año, restar 1
     if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birth.getDate())) {
       age--;
     }
-    
+
     return age;
   }
 
@@ -428,7 +570,7 @@ export class MedicalRecordComponent {
     // Mostrar modal de confirmación
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
-      data: { 
+      data: {
         message: confirmMessage,
         title: `Confirmar ${actionText} miembro familiar`
       },
@@ -470,7 +612,7 @@ export class MedicalRecordComponent {
     // Mostrar modal de confirmación
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
-      data: { 
+      data: {
         message: confirmMessage,
         title: 'Confirmar eliminación'
       },
@@ -484,7 +626,7 @@ export class MedicalRecordComponent {
     if (result) {
       this.familyMembers.splice(index, 1);
       this.notificationService.showSuccess('Miembro familiar eliminado correctamente');
-      
+
       // Guardar cambios en el backend
       this.updateFamilyMembers();
     }
@@ -501,7 +643,7 @@ export class MedicalRecordComponent {
   // Método para actualizar miembros familiares en el backend
   private updateFamilyMembers(): void {
     let formData = new FormData();
-    
+
     // Datos básicos del usuario (requeridos para el endpoint de update)
     formData.append('name', this.name);
     formData.append('surname', this.surname);
