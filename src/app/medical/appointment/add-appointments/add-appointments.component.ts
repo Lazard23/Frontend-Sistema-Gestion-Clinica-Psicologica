@@ -254,7 +254,6 @@ clearTimeSelection() {
   this.selected_segment_hour = null;
   this.selectedSegment = null;
   this.selectedSchedule = null;
-  this.hour = null; // También limpia la selección de hora
 }
 
 // Método para limpiar datos de doctores
