@@ -120,6 +120,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
         console.log('Datos extraídos:', resp.data);
         return resp.data; // ✅ devolvemos los datos
       } else {
+        console.log('error pdf', resp);
         this.notification.showError(resp.message || 'Error al procesar el PDF.');
         this.pdfData = null;
         return null;

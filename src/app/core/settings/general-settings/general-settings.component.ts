@@ -168,6 +168,6 @@ export class GeneralSettingsComponent implements OnInit {
   }
 
   getCycleTypeName(type: string): string {
-    return type === 'EVEN' ? 'Par (Ciclo I)' : 'Impar (Ciclo II)';
+    return type === 'EVEN' ? 'Par (Ciclo II)' : 'Impar (Ciclo I)';
   }
 }
