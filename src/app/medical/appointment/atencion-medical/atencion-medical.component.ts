@@ -17,6 +17,7 @@ export class AtencionMedicalComponent {
   carnet: string = '';
   email: string = '';
   birth_date: string = '';
+  age: number = 0;
   gender: number = 1;
   rolName: string = '';
   address: string = '';
@@ -36,6 +37,12 @@ export class AtencionMedicalComponent {
   public appointment_attention_selected: any;
 
   showPersonal: boolean = true;
+  showHistory: boolean = true;
+
+  // Variables para el historial de recetas
+  public patientHistory: any[] = [];
+  public loadingHistory: boolean = false;
+  public selectedHistoryItem: any = null;
 
   constructor(
     public appointmentService: AppointmentService,
@@ -66,6 +73,10 @@ export class AtencionMedicalComponent {
       this.rolName = this.appointment_selected.patient.role_name;
       this.address = this.appointment_selected.patient.address;
 
+      // Calcular la edad después de asignar la fecha de nacimiento
+      this.age = this.calculateAge(this.appointment_selected.patient.birth_date);
+
+      this.loadPatientHistory(this.appointment_selected.patient_id);
     });
 
     this.appointmentService.showAppointmentAttention(this.appointment_id).subscribe((resp: any) => {
@@ -73,6 +84,62 @@ export class AtencionMedicalComponent {
       this.medical = this.appointment_attention_selected.receta_medica;
       this.description = this.appointment_attention_selected.description;
     });
+  }
+
+  // Método para calcular la edad
+  calculateAge(birthDate: string): number {
+    if (!birthDate) {
+      return 0;
+    }
+
+    const today = new Date();
+    const birth = new Date(birthDate);
+    
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDifference = today.getMonth() - birth.getMonth();
+    
+    // Si aún no ha cumplido años este año, restar 1
+    if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    
+    return age;
+  }
+
+  // Método auxiliar para obtener el texto de la edad
+  getAgeText(): string {
+    if (this.age === 0) {
+      return 'No disponible';
+    } else if (this.age === 1) {
+      return `${this.age} año`;
+    } else {
+      return `${this.age} años`;
+    }
+  }
+
+  loadPatientHistory(patient_id: any): void {
+    this.loadingHistory = true;
+    this.appointmentService.getPatientAttentionHistory(patient_id).subscribe({
+      next: (resp: any) => {
+        this.patientHistory = resp.attentions.filter(
+          (attention: any) => attention.appointment_id !== this.appointment_id
+        );
+        this.loadingHistory = false;
+      },
+      error: (error) => {
+        console.error('Error al cargar historial:', error);
+        this.loadingHistory = false;
+        this.notificationService.showError('Error al cargar el historial del paciente');
+      }
+    });
+  }
+
+  viewHistoryDetails(item: any): void {
+    this.selectedHistoryItem = this.selectedHistoryItem?.id === item.id ? null : item;
+  }
+
+  isHistoryItemExpanded(item: any): boolean {
+    return this.selectedHistoryItem?.id === item.id;
   }
 
   addMedicamento() {
@@ -113,11 +180,11 @@ export class AtencionMedicalComponent {
 
   async save(): Promise<void> {
     if (!this.description || this.medical.lenght == 0) {
-      this.text_validation = 'ES NECESARIO INGRESAR EL DIAGNOSTICO Y UNA RECETA MEDICA';
+      this.text_validation = 'ES NECESARIO INGRESAR UN DIAGNOSTICO';
       return;
     }
 
-    const confirmMessage = `¿Está seguro que desea guardar la información de la atención médica para ${this.name} ${this.surname}?\n\nDiagnóstico: ${this.description}\nMedicamentos: ${this.medical.length}`;
+    const confirmMessage = `¿Está seguro que desea guardar la información de la atención médica para ${this.name} ${this.surname}?\n\nMotivo de consulta: ${this.description}\nMedicamentos: ${this.medical.length}`;
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '450px',
@@ -144,6 +211,7 @@ export class AtencionMedicalComponent {
     this.appointmentService.registerAttention(data).subscribe((resp: any) => {
       this.notificationService.showSuccess('Se guardó la información de la atención médica');
       this.text_validation = '';
+      this.loadPatientHistory(this.appointment_selected.patient_id);
     });
   }
 

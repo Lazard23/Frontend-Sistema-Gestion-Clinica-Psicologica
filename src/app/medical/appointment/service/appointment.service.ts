@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { URL_SERVICIOS } from 'src/app/config/config';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { StaffService } from '../../staff/service/staff.service';
-import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -129,6 +128,12 @@ export class AppointmentService {
   listDoctors() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/doctors';
+    return this.http.get(URL, { headers: headers });
+  }
+
+  getPatientAttentionHistory(patient_id: any) {
+  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/appointment-attention/patient-history/' + patient_id;
     return this.http.get(URL, { headers: headers });
   }
 }

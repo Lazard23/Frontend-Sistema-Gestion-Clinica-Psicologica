@@ -474,7 +474,7 @@ clearDoctorsData() {
     }
 
     if (!this.selected_segment_hour) {
-      this.notification.showWarning('Debe seleccionar una fecha de la cita.');
+      this.notification.showWarning('Debe seleccionar un horario para la cita.');
       return;
     }
 

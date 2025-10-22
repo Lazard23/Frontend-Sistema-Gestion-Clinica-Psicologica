@@ -92,7 +92,17 @@
                       <mat-datepicker #picker></mat-datepicker>
                     </div>
                   </div>
-
+                  <div class="col-12 col-md-6 col-xl-4">
+                    <div class="form-group local-forms">
+                      <label>Edad</label>
+                      <input 
+                        class="form-control" 
+                        [value]="getAgeText()" 
+                        type="text" 
+                        readonly 
+                    />
+                    </div>
+                  </div>
                   <div class="col-12 col-md-6 col-xl-4">
                     <div class="form-group local-forms">
                       <label>Género</label>
@@ -125,6 +135,103 @@
                 </div>
               </div>
 
+              <!-- Historial de Atenciones Previas -->
+              <div class="history-info-box p-3 mb-4 me-2" *ngIf="patientHistory.length > 0">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h5 class="section-title mb-0">
+                    <i class="feather icon-clock text-info me-2"></i>
+                    Historial de Atenciones ({{ patientHistory.length }})
+                  </h5>
+                  <button type="button" class="btn btn-sm btn-outline-secondary toggle-btn"
+                    (click)="showHistory = !showHistory">
+                    <i class="feather" [ngClass]="showHistory ? 'icon-chevron-up' : 'icon-chevron-down'"></i>
+                  </button>
+                </div>
+
+                <div *ngIf="showHistory">
+                  <div *ngIf="loadingHistory" class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Cargando...</span>
+                    </div>
+                  </div>
+
+                  <div class="history-timeline" *ngIf="!loadingHistory">
+                    <div class="history-item mb-3" *ngFor="let item of patientHistory; let i = index">
+                      <div class="card shadow-sm">
+                        <div class="card-header bg-light cursor-pointer" (click)="viewHistoryDetails(item)">
+                          <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                              <h6 class="mb-1">
+                                <i class="feather icon-calendar text-primary me-2"></i>
+                                {{ item.created_at }}
+                              </h6>
+                              <small class="text-muted">
+                                <i class="feather icon-user me-1"></i>
+                                Atendido por: {{ item.doctor_name }}
+                                <span class="mx-2">|</span>
+                                <i class="feather icon-activity me-1"></i>
+                                {{ item.speciality_name }}
+                              </small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary">
+                              <i class="feather" 
+                                [ngClass]="isHistoryItemExpanded(item) ? 'icon-chevron-up' : 'icon-chevron-down'">
+                              </i>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="card-body" *ngIf="isHistoryItemExpanded(item)">
+                          <!-- Motivo de consulta -->
+                          <div class="mb-3">
+                            <label class="form-label fw-bold">
+                              <i class="feather icon-file-text text-info me-2"></i>
+                              Motivo de la consulta:
+                            </label>
+                            <div class="alert alert-info mb-0">
+                              {{ item.description }}
+                            </div>
+                          </div>
+
+                          <!-- Receta Médica -->
+                          <div>
+                            <label class="form-label fw-bold">
+                              <i class="feather icon-heart text-danger me-2"></i>
+                              Receta Médica:
+                            </label>
+                            <div class="table-responsive">
+                              <table class="table table-sm table-bordered" 
+                                *ngIf="item.receta_medica && item.receta_medica.length > 0; else noMedications">
+                                <thead class="table-light">
+                                  <tr>
+                                    <th width="5%">#</th>
+                                    <th width="35%">Medicamento</th>
+                                    <th>Indicaciones de Uso</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let med of item.receta_medica; let j = index">
+                                    <td>{{ j + 1 }}</td>
+                                    <td><strong>{{ med.name_medical }}</strong></td>
+                                    <td>{{ med.uso }}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                              <ng-template #noMedications>
+                                <div class="alert alert-warning mb-0">
+                                  <i class="feather icon-alert-triangle me-2"></i>
+                                  No se registraron medicamentos en esta atención
+                                </div>
+                              </ng-template>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="medical-info-box p-3 mb-4 me-2">
                 <div class="row align-items-center">
                   <div class="col-12 col-sm-12">
@@ -146,7 +253,7 @@
                 <div class="medications-section">
                   <h6 class="mb-3">
                     <i class="feather icon-heart text-danger me-2"></i>
-                    Receta Médica
+                    Receta Médica (Opcional)
                   </h6>
 
                   <div class="row align-items-center">
