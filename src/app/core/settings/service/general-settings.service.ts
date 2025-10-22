@@ -29,4 +29,17 @@ export class GeneralSettintsService {
     let URL = URL_SERVICIOS + '/academic-cycles';
     return this.http.get(URL, { headers: headers });
   }
+
+  updateCycle(id: number, data: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/academic-cycles';
+    return this.http.put(`${URL}/${id}`, data, { headers: headers });
+  }
+
+  deleteCycle(id: number) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/academic-cycles';
+
+    return this.http.delete(`${URL}/${id}`, { headers: headers });
+  }
 }
