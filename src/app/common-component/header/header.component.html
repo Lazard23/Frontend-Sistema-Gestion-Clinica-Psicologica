@@ -91,7 +91,7 @@
       </div>
     </li>
     <li class="nav-item">
-      <a [routerLink]="routes.settings" class="hasnotifications nav-link">
+      <a [routerLink]="routes.settings" class="hasnotifications nav-link" *ngIf="IS_DOCTOR">
         <img src="assets/img/icons/setting-icon-01.svg" alt="" />
       </a>
     </li>
