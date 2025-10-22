@@ -67,8 +67,25 @@ export class GeneralSettingsComponent implements OnInit {
         this.isLoading = false;
       },
       error: (err) => {
-        Swal.fire('Error', 'No se pudo configurar el ciclo.', 'error');
         this.isLoading = false;
+        let errorMessage = 'No se pudo configurar el ciclo académico.';
+
+        // 1️⃣ Si Laravel devuelve 'message' (casos de validaciones personalizadas)
+        if (err.error?.message) {
+          errorMessage = err.error.message;
+        }
+
+        // 2️⃣ Si Laravel devuelve errores de validación (422 con 'errors')
+        else if (err.error?.errors) {
+          const allErrors = Object.values(err.error.errors).flat();
+          errorMessage = allErrors.join('<br>'); // Muestra cada error en una nueva línea
+        }
+
+        Swal.fire({
+          title: 'Error',
+          html: errorMessage,
+          icon: 'error'
+        });
       }
     });
   }
@@ -103,7 +120,21 @@ export class GeneralSettingsComponent implements OnInit {
         this.closeModal();
       },
       error: (err) => {
-        Swal.fire('Error', 'No se pudo actualizar el ciclo.', 'error');
+        let errorMessage = 'No se pudo actualizar el ciclo.';
+
+        if (err.error?.message) {
+          errorMessage = err.error.message;
+        } else if (err.error?.errors) {
+          const allErrors = Object.values(err.error.errors).flat();
+          errorMessage = allErrors.join('<br>');
+        }
+
+        Swal.fire({
+          title: 'Error',
+          html: errorMessage,
+          icon: 'error'
+        });
+
         console.error(err);
       }
     });
