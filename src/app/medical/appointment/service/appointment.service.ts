@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { URL_SERVICIOS } from 'src/app/config/config';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { StaffService } from '../../staff/service/staff.service';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +15,7 @@ export class AppointmentService {
     public staffService: StaffService
   ) {}
 
-  uploadEnrollmentPdf(file: File): Observable<any> {
+  uploadEnrollmentPdf(file: File) {
     const formData = new FormData();
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
 

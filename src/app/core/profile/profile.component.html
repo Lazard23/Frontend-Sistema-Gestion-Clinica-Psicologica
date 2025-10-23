@@ -112,6 +112,15 @@
                         (change)="onFileSelected($event)"
                         accept=".pdf"
                       />
+                      <div *ngIf="isProcessingPdf" class="alert alert-info mt-2">
+                        <i class="fa fa-spinner fa-spin me-2"></i>
+                        Procesando comprobante de inscripción...
+                      </div>
+
+                      <div *ngIf="pdfData && pdfData.materias" class="alert alert-success mt-2">
+                        <i class="fa fa-check-circle me-2"></i>
+                        Comprobante válido. Se detectaron {{ pdfData.materias.length }} materias.
+                      </div>
                     </div>
                     <small class="form-text text-muted">
                       El sistema leerá tu PDF y verificará si eres un estudiante activo.
@@ -260,7 +269,7 @@
                         <tr *ngFor="let s of subjects; let i = index">
                           <td>{{ s.code }}</td>
                           <td>{{ s.name }}</td>
-                          <td>{{ s.modality_id === 1 ? 'En linea' : 'presencial' }}</td>
+                          <td>{{ modality === 1 ? 'En linea' : 'presencial' }}</td>
                           <td>
                             <button
                               type="button"

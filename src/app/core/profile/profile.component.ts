@@ -45,6 +45,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   ) {}
 
   pdfData: any = null;
+  pdfResult: any = null;
 
   ngOnInit(): void {
     this.user = this.authService.user;
@@ -88,97 +89,112 @@ export class ProfileComponent implements OnInit, OnDestroy {
       }, 1000);
     }
   }
-  onFileSelected(event: any): void {
+  async onFileSelected(event: any) {
     const file: File = event.target.files[0];
     if (file && file.type === 'application/pdf') {
       this.selectedFile = file;
+      this.uploadPdf();
     } else {
       this.selectedFile = null;
       this.notification.showWarning('Por favor, selecciona un archivo en formato PDF.');
     }
   }
-  async uploadPdf(): Promise<any> {
+
+  uploadPdf(): void {
     if (!this.selectedFile) {
       this.notification.showError('No has seleccionado ningún archivo.');
-      return null;
+      return;
     }
 
-    try {
-      this.isProcessingPdf = true;
-      this.notification.showInfo('Procesando comprobante... Espere, por favor');
+    this.isProcessingPdf = true;
+    this.notification.showInfo('Procesando comprobante... Espere, por favor');
 
-      // Esperamos la respuesta del backend
-      const resp = await lastValueFrom(
-        this.appointmentService.uploadEnrollmentPdf(this.selectedFile)
-      );
+    this.appointmentService.uploadEnrollmentPdf(this.selectedFile).subscribe({
+      next: (resp: any) => {
+        this.isProcessingPdf = false;
+        console.log('Respuesta del servidor al subir PDF:', resp);
 
-      this.isProcessingPdf = false;
+        if (resp.success && !resp.data.isDateValid) {
+          this.notification.showError('El comprobante está fuera del ciclo activo.');
+          this.pdfData = null;
+          this.pdfResult = resp.data;
+          return;
+        }
 
-      if (resp.success) {
         this.notification.showSuccess('¡Comprobante procesado exitosamente!');
         this.pdfData = resp.data;
-        console.log('Datos extraídos:', resp.data);
-        return resp.data; // ✅ devolvemos los datos
-      } else {
-        console.log('error pdf', resp);
-        this.notification.showError(resp.message || 'Error al procesar el PDF.');
+        this.autofillFormFromPdf(resp.data);
+        this.pdfResult = resp.data;
+      },
+      error: (err) => {
+        this.isProcessingPdf = false;
+        console.error('Error al subir el PDF:', err);
+        this.notification.showError(
+          err.error?.message || 'Error en el servidor. Intenta de nuevo.'
+        );
         this.pdfData = null;
-        return null;
+        this.pdfResult = null;
       }
-    } catch (err: any) {
-      this.isProcessingPdf = false;
-      console.error('Error al subir el PDF:', err);
-      this.notification.showError(err.error?.message || 'Error en el servidor. Intenta de nuevo.');
-      this.pdfData = null;
-
-      return null;
-    }
+    });
   }
+  /**
+   * Autocompletar formulario con datos del PDF
+   */
+  private autofillFormFromPdf(data: any): void {
+    console.log('Autocompletando formulario con:', data);
 
-  private autofillForm(data: any): void {
-    console.log('Datos extraídos:', data);
-
-    // 1. Rellenar Modalidad
-    if (data.modality_name?.toLowerCase() === 'distancia') {
-      this.modality = 1; // 1 = En línea
-    } else {
-      this.modality = 2; // 2 = Presencial
+    // 1️⃣ Rellenar Modalidad
+    if (data.modalidad?.toLowerCase() === 'distancia') {
+      this.modality = 1; // En línea
+    } else if (data.modalidad?.toLowerCase() === 'presencial') {
+      this.modality = 2; // Presencial
     }
 
-    // 2. Rellenar Carrera
-    const foundCareer = this.degreePrograms.find(
-      (dp: any) => dp.name.toLowerCase() === data.career_name?.toLowerCase()
+    // 2️⃣ Rellenar Carrera
+    const foundCareer = this.degreePrograms.find((dp: any) =>
+      dp.name.toLowerCase().includes(data.carrera?.toLowerCase())
     );
+
+    console.log('Carrera encontrada:', foundCareer);
+    console.log('Carrera del PDF:', data.carrera);
     if (foundCareer) {
       this.degree_program_id = foundCareer.id;
-      this.onDegreeProgramChange(); // Carga las materias disponibles para esa carrera
+      this.onDegreeProgramChange(); // Cargar materias disponibles
     } else {
       this.notification.showWarning(
-        `La carrera "${data.career_name}" del PDF no se encontró en la base de datos.`
+        `La carrera "${data.carrera}" del PDF no se encontró en la base de datos.`
       );
     }
 
-    // 4. Rellenar Materias
-    if (data.subjects && data.subjects.length > 0) {
-      this.subjects = []; // Limpiamos las materias actuales
-
-      // Esperamos un momento para que 'subjectsAvailable' se cargue tras 'onDegreeProgramChange()'
+    // 3️⃣ Rellenar Materias
+    if (data.materias && data.materias.length > 0) {
+      // Esperar a que se carguen las materias disponibles
       setTimeout(() => {
-        data.subjects.forEach((pdfSubject: any) => {
+        this.subjects = [];
+
+        data.materias.forEach((pdfSubject: any) => {
           const foundSubject = this.subjectsAvailable.find(
             (availableSubj: any) => availableSubj.code === pdfSubject.code
           );
+
           if (foundSubject) {
             this.subjects.push(foundSubject);
           } else {
             console.warn(
-              `La materia con código ${pdfSubject.code} no se encontró en las materias disponibles para la carrera seleccionada.`
+              `La materia ${pdfSubject.code} - ${pdfSubject.name} no se encontró en la base de datos`
             );
           }
         });
-      }, 1000); // 1 segundo de espera
+
+        if (this.subjects.length > 0) {
+          this.notification.showSuccess(
+            `Se cargaron ${this.subjects.length} materias automáticamente`
+          );
+        }
+      }, 1000);
     }
   }
+
   showMandatoryUpdateAlert(): void {
     this.clearExistingModals();
 
@@ -348,11 +364,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     if (this.isStudent) {
       // ✅ Espera a que uploadPdf() termine y guarde los datos
-      const pdfResult = await this.uploadPdf();
 
       console.log('esto ex', this.pdfData);
 
-      if (!pdfResult || !pdfResult.isDateValid) {
+      if (!this.pdfResult || !this.pdfResult.isDateValid) {
         this.notification.showError(
           'El comprobante que ha subido no es válido o está fuera del ciclo activo.'
         );
