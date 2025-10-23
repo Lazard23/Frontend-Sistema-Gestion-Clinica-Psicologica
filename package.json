@@ -38,7 +38,7 @@
     "laravel-echo": "^2.2.0",
     "lightgallery": "^2.7.1",
     "luxon": "^3.7.1",
-    "ng-apexcharts": "1.7.7",
+    "ng-apexcharts": "^1.7.7",
     "ng-circle-progress": "^1.7.1",
     "ngx-bootstrap": "^12.0.0",
     "ngx-countup": "^13.1.0",

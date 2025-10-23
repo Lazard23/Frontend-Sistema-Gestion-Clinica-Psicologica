@@ -30,7 +30,8 @@
               "rgbcolor",
               "apexcharts",
               "core-js",
-              "raf"
+              "raf",
+              "file-saver"
             ],
             "outputPath": "dist/preclinic-angular",
             "index": "src/index.html",
