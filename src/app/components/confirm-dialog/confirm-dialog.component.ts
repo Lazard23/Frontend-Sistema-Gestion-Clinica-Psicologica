@@ -3,6 +3,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 export interface ConfirmDialogData {
   message: string;
+  title?: string; 
 }
 
 @Component({
@@ -22,5 +23,10 @@ export class ConfirmDialogComponent {
 
   onYesClick(): void {
     this.dialogRef.close(true);
+  }
+
+  // Método para obtener el título
+  getTitle(): string {
+    return this.data.title || 'Confirmar registro de cita'; // Título por defecto
   }
 }

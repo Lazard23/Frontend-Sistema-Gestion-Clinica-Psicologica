@@ -51,4 +51,12 @@ export class DashboardService {
     const URL = URL_SERVICIOS + '/dashboard/paciente';
     return this.http.get(URL, { headers });
   }
+
+    dashboardFuncionario() {
+    const headers = new HttpHeaders({
+      Authorization: 'Bearer ' + this.authService.token
+    });
+    const URL = URL_SERVICIOS + '/dashboard/funcionario';
+    return this.http.get(URL, { headers });
+  }
 }

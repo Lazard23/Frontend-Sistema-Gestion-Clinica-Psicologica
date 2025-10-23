@@ -133,6 +133,9 @@ export class routes {
   public static get patientDashboard(): string {
     return this.baseUrl + '/dashboard/patient-dashboard';
   }
+  public static get funcionarioDashboard(): string {
+    return this.baseUrl + '/dashboard/funcionario-dashboard';
+  }
   public static get addDepartment(): string {
     return this.baseUrl + '/specialities/register';
   }

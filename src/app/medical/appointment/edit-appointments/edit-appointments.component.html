@@ -19,6 +19,40 @@
       <div class="col-sm-12">
         <div class="card">
           <div class="card-body">
+            <!-- Botones de navegación superior -->
+            <div class="navigation-buttons mb-4">
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="goBack()"
+                  title="Volver a la página anterior"
+                >
+                  <i class="feather icon-arrow-left"></i>
+                  Volver
+                </button>
+                <button
+                  *ngIf="IS_DOCTOR"
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="goToMedicalRecord()"
+                  title="Ver expediente completo del paciente"
+                >
+                  <i class="feather icon-user"></i>
+                  Ver Expediente
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-info btn-sm"
+                  (click)="goToAppointmentsList()"
+                  title="Ir a la lista de citas"
+                >
+                  <i class="feather icon-calendar"></i>
+                  Lista de Citas
+                </button>
+              </div>
+            </div>
             <form>
               <div class="row align-items-center">
                 <div class="col-12">
@@ -103,8 +137,50 @@
                 <!-- Botones para ambos tipos de filtro -->
                 <div class="col-12 col-md-6 col-xl-3">
                   <div class="form-group local-forms">
-                    <button class="btn btn-sm btn-primary me-2" (click)="filtro()">Ver cupos por hora</button>
-                    <button class="btn btn-sm btn-info" (click)="filtroDay()">Ver todos los cupos del día</button>
+                    <button class="btn btn-sm btn-primary me-2" (click)="filtro()">
+                      Ver cupos por hora
+                    </button>
+                    <button class="btn btn-sm btn-info" (click)="filtroDay()">
+                      Ver todos los cupos del día
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <!-- Filtro por Psicólogo - Se muestra después de cargar disponibilidad -->
+              <div
+                class="col-12 col-md-6 col-xl-4"
+                *ngIf="showPsychologistFilter && DOCTORS && DOCTORS.length > 0"
+              >
+                <div class="form-group local-forms">
+                  <label class="fw-semibold">
+                    <i class="feather icon-filter me-1"></i>
+                    Filtrar por psicólogo
+                  </label>
+                  <div class="input-group">
+                    <select
+                      class="form-select"
+                      [(ngModel)]="selectedPsychologist"
+                      [ngModelOptions]="{ standalone: true }"
+                      (change)="applyPsychologistFilter()"
+                    >
+                      <option [ngValue]="null">Todos los psicólogos</option>
+                      <option
+                        *ngFor="let psychologist of psychologists"
+                        [ngValue]="psychologist"
+                        [disabled]="!hasAvailability(psychologist.id)"
+                      >
+                        {{ psychologist.full_name }}
+                        <span *ngIf="!hasAvailability(psychologist.id)">(Sin disponibilidad)</span>
+                      </option>
+                    </select>
+                    <button
+                      *ngIf="selectedPsychologist"
+                      class="btn btn-outline-secondary"
+                      type="button"
+                      (click)="clearPsychologistFilter()"
+                    >
+                      <i class="feather icon-x"></i>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -144,24 +220,44 @@
                         </tr>
                       </thead>
                       <tbody>
-                        <ng-container *ngFor="let DOCTOR of DOCTORS">
-                          <tr>
-                            <td>{{ DOCTOR.doctor.full_name }}</td>
-                            <td>{{ countDisponibilidad(DOCTOR) }}</td>
-                            <td>{{ DOCTOR.doctor.room?.name || 'No disponible' }}</td>
-                            <td>
-                              <button class="btn btn-primary btn-sm me-1" (click)="showSegment(DOCTOR)">
-                                Ver horarios
-                              </button>
-                              
-                            </td>
-                          </tr>
-                        </ng-container>
+                        <ng-container *ngIf="DOCTORS && DOCTORS.length > 0">
+                            <tr *ngFor="let DOCTOR of DOCTORS"
+                                [class.table-primary]="selectedPsychologist && DOCTOR.doctor.id === selectedPsychologist.id">
+                              <td class="fw-semibold">
+                                {{ DOCTOR.doctor.full_name }}
+                                <span *ngIf="selectedPsychologist && DOCTOR.doctor.id === selectedPsychologist.id" 
+                                      class="badge bg-success ms-1">
+                                  <i class="feather icon-filter me-1"></i>Seleccionado
+                                </span>
+                              </td>
+                              <td>
+                                <span *ngIf="countDisponibilidad(DOCTOR) > 0" 
+                                      class="badge bg-success">
+                                  {{ countDisponibilidad(DOCTOR) }} disponibles
+                                </span>
+                                <span *ngIf="countDisponibilidad(DOCTOR) === 0" 
+                                      class="badge bg-secondary">
+                                  0 disponibles
+                                </span>
+                              </td>
+                              <td>{{ DOCTOR.doctor.room?.name || 'No asignada' }}</td>
+                              <td>
+                                <button
+                                  class="btn btn-outline-primary btn-sm me-1"
+                                  (click)="showSegment(DOCTOR)"
+                                  [disabled]="countDisponibilidad(DOCTOR) === 0"
+                                >
+                                  <i class="feather icon-eye me-1"></i> 
+                                  {{ countDisponibilidad(DOCTOR) === 0 ? 'Sin horarios' : 'Ver horarios' }}
+                                </button>
+                              </td>
+                            </tr>
+                          </ng-container>
                       </tbody>
                     </table>
                   </div>
                 </div>
-                
+
                 <!-- Panel de horarios (se muestra cuando se selecciona un doctor) -->
                 <div class="col-4" *ngIf="DOCTOR_SELECTED && !showAllSchedules">
                   <div class="card">
@@ -170,12 +266,17 @@
                     </div>
                     <div class="card-body">
                       <div class="time-slots">
-                        <div *ngFor="let SEGMENT of DOCTOR_SELECTED.segments" class="time-slot mb-2">
+                        <div
+                          *ngFor="let SEGMENT of DOCTOR_SELECTED.segments"
+                          class="time-slot mb-2"
+                        >
                           <button
                             [class]="getSegmentButtonClass(SEGMENT)"
                             [disabled]="SEGMENT.is_appointment"
-                            (click)="!SEGMENT.is_appointment && selectSegment(SEGMENT)">
-                            {{ SEGMENT.format_segment.format_hour_start }} - {{ SEGMENT.format_segment.format_hour_end }}
+                            (click)="!SEGMENT.is_appointment && selectSegment(SEGMENT)"
+                          >
+                            {{ SEGMENT.format_segment.format_hour_start }} -
+                            {{ SEGMENT.format_segment.format_hour_end }}
                             <span *ngIf="isSegmentSelected(SEGMENT)" class="selected-tick">✓</span>
                           </button>
                         </div>
@@ -183,7 +284,7 @@
                     </div>
                   </div>
                 </div>
-                
+
                 <!-- Panel para ver todos los horarios de un psicólogo -->
                 <div class="col-4" *ngIf="showAllSchedules && selectedDoctorSchedules">
                   <div class="card">
@@ -193,13 +294,20 @@
                     </div>
                     <div class="card-body">
                       <div class="time-slots">
-                        <div *ngFor="let schedule of selectedDoctorSchedules.schedules" class="time-slot mb-2">
+                        <div
+                          *ngFor="let schedule of selectedDoctorSchedules.schedules"
+                          class="time-slot mb-2"
+                        >
                           <button
                             [class]="getScheduleButtonClass(schedule)"
                             [disabled]="schedule.is_appointment"
-                            (click)="!schedule.is_appointment && selectSchedule(schedule)">
-                            {{ schedule.format_segment.format_hour_start }} - {{ schedule.format_segment.format_hour_end }}
-                            <span *ngIf="isScheduleSelected(schedule)" class="selected-tick">✓</span>
+                            (click)="!schedule.is_appointment && selectSchedule(schedule)"
+                          >
+                            {{ schedule.format_segment.format_hour_start }} -
+                            {{ schedule.format_segment.format_hour_end }}
+                            <span *ngIf="isScheduleSelected(schedule)" class="selected-tick">
+                              ✓
+                            </span>
                           </button>
                         </div>
                       </div>

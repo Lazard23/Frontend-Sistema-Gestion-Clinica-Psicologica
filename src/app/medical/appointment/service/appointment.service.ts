@@ -88,7 +88,7 @@ export class AppointmentService {
     return this.http.post(URL, data, { headers: headers });
   }
 
-  // Nuevo método para obtener todos los horarios del día
+  // Método para obtener todos los horarios del día
   listFilterDay(data: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
     let URL = URL_SERVICIOS + '/appointmet/filter-day';
@@ -125,5 +125,15 @@ export class AppointmentService {
     let URL = URL_SERVICIOS + '/appointmet-attention/' + appointmet_id;
     return this.http.get(URL, { headers: headers });
   }
+  listDoctors() {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors';
+    return this.http.get(URL, { headers: headers });
+  }
 
+  getPatientAttentionHistory(patient_id: any) {
+  let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/appointment-attention/patient-history/' + patient_id;
+    return this.http.get(URL, { headers: headers });
+  }
 }

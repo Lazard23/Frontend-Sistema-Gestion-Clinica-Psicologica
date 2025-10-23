@@ -242,7 +242,7 @@ export class DataService {
               base: routes.adminDashboard,
               permision: 'admin_dashboard',
               show_nav: true
-            },
+            }/*,
             {
               menuValue: 'Doctor Dashboard',
               route: routes.doctorDashboard,
@@ -256,7 +256,14 @@ export class DataService {
               base: routes.patientDashboard,
               permision: 'patient_dashboard',
               show_nav: true
-            }
+            },
+            {
+              menuValue: 'Funcionario Dashboard',
+              route: routes.funcionarioDashboard,
+              base: routes.funcionarioDashboard,
+              permision: 'funcionario_dashboard',
+              show_nav: true
+            }*/
           ]
         },
         {

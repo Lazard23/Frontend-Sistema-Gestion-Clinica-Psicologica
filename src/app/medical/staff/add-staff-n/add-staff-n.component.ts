@@ -2,6 +2,8 @@ import { Component, ViewChild } from '@angular/core';
 import { StaffService } from '../service/staff.service';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { NgForm } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 
 // Interface para los miembros de la familia
 interface FamilyMember {
@@ -46,12 +48,11 @@ export class AddStaffNComponent {
   public editingMemberIndex: number = -1;
   public showFamilySection: boolean = true;
 
-  constructor(public staffService: StaffService, public notificationService: NotificationService) {}
+  constructor(public staffService: StaffService, public notificationService: NotificationService, private dialog: MatDialog) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
     this.staffService.listConfig().subscribe((resp: any) => {
-      console.log(resp);
       this.roles = resp.roles;
     });
   }
@@ -123,8 +124,25 @@ export class AddStaffNComponent {
     this.isAddingMember = true;
   }
 
-  deleteFamilyMember(index: number): void {
-    if (confirm('¿Está seguro que desea eliminar este miembro familiar?')) {
+  async deleteFamilyMember(index: number): Promise<void> {
+    const memberName = this.familyMembers[index].name;
+    const confirmMessage = `¿Está seguro que desea eliminar a "${memberName}" de la lista de miembros familiares?`;
+
+    // Mostrar modal de confirmación
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: { 
+        message: confirmMessage,
+        title: 'Confirmar eliminación'
+      },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    // Si el usuario confirma, eliminar el miembro
+    if (result) {
       this.familyMembers.splice(index, 1);
       this.notificationService.showSuccess('Miembro familiar eliminado correctamente');
     }
@@ -138,9 +156,8 @@ export class AddStaffNComponent {
     return this.editingMemberIndex >= 0 ? 'Editar Miembro Familiar' : 'Agregar Miembro Familiar';
   }
 
-  save() {
+  async save() {
     if (this.password !== this.password_confirmation) {
-      // Marcar ambos campos como touched para mostrar el error
       this.patientForm.controls['password'].markAsTouched();
       this.patientForm.controls['password_confirmation'].markAsTouched();
       this.scrollToFirstInvalidControl();
@@ -152,7 +169,51 @@ export class AddStaffNComponent {
       this.scrollToFirstInvalidControl();
       return;
     }
-    console.log('Miembros familiares a enviar:', this.familyMembers);
+
+    //Validar rol seleccionado
+  if (this.selectedValue === -1) {
+    this.notificationService.showWarning('Debe seleccionar un rol antes de continuar.');
+    const roleControl = this.patientForm.controls['selectedValue'];
+    if (roleControl) {
+      roleControl.markAsTouched();
+    }
+    this.scrollToFirstInvalidControl();
+    return;
+  }
+
+    // Preparar mensaje de confirmación
+    const selectedRole = this.roles.find((role: any) => role.id === this.selectedValue);
+    const roleName = selectedRole?.name || '';
+    const familyMembersCount = this.familyMembers.length;
+    
+    let confirmMessage = `¿Está seguro que desea registrar al paciente ${this.name} ${this.surname} con el rol de ${roleName}?`;
+    
+    if (familyMembersCount > 0) {
+      confirmMessage += `\n\nSe registrarán ${familyMembersCount} miembro(s) familiar(es).`;
+    }
+
+    // Mostrar modal de confirmación
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '450px',
+      data: { message: confirmMessage,
+              title: 'Confirmar registro de paciente'
+          },
+      panelClass: 'custom-confirm-dialog'
+    });
+
+    // Esperar la respuesta del diálogo
+    const result = await dialogRef.afterClosed().toPromise();
+
+    // Si el usuario cancela, no proceder con el registro
+    if (!result) {
+      return;
+    }
+
+    // Proceder con el registro
+    this.registerPatient();
+  }
+
+  private registerPatient(): void {
 
     let formData = new FormData();
     formData.append('name', this.name);
@@ -170,7 +231,7 @@ export class AddStaffNComponent {
       formData.append('carnet', '');
     }
 
-    // CAMBIO: Enviar cada miembro familiar como campos separados de FormData
+    //Enviar cada miembro familiar como campos separados de FormData
   if (this.familyMembers.length > 0) {
     this.familyMembers.forEach((member, index) => {
       formData.append(`family_members[${index}][name]`, member.name);
@@ -178,24 +239,21 @@ export class AddStaffNComponent {
       formData.append(`family_members[${index}][occupation]`, member.occupation);
       formData.append(`family_members[${index}][relationship]`, member.relationship || '');
     });
-    console.log(`Se agregaron ${this.familyMembers.length} miembros familiares al FormData`);
   }
 
-  // DEBUG: Mostrar todo lo que se está enviando
-  console.log('FormData entries:');
-  for (let [key, value] of (formData as any).entries()) {
-  console.log(key, value);
-}
-
     this.staffService.registerUser(formData).subscribe((resp: any) => {
-      console.log('Respuesta del servidor:', resp);
-
       if (resp.message == 403) {
         this.notificationService.showError(resp.message_text);
       } else {
-        this.notificationService.showSuccess('El usuario ha sido registrado correctamente');
+        const familyMembersCount = this.familyMembers.length;
+        let successMessage = 'El usuario ha sido registrado correctamente';
+        
+        if (familyMembersCount > 0) {
+          successMessage += ` junto con ${familyMembersCount} miembro(s) familiar(es)`;
+        }
 
-        this.resetForm(); // si deseas limpiar el formulario
+        this.notificationService.showSuccess(successMessage);
+        this.resetForm();
       }
     });
   }

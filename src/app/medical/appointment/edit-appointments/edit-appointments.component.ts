@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { AppointmentService } from '../service/appointment.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { MatDialog } from '@angular/material/dialog';
+import { AuthService } from 'src/app/shared/auth/auth.service';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-edit-appointments',
@@ -40,13 +42,22 @@ export class EditAppointmentsComponent {
   selectedSegment: any = null;
   selectedSchedule: any = null;
 
-  activeFilter: string = ''
+  activeFilter: string = '';
+  IS_DOCTOR: boolean = false;
+
+  psychologists: any[] = [];
+  selectedPsychologist: any = null;
+  showPsychologistFilter: boolean = false;
+  originalDoctors: any[] = [];
 
   constructor(
     public appointmentService: AppointmentService,
     public activedRoute: ActivatedRoute,
     private notification: NotificationService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private router: Router,
+    private location: Location,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -56,6 +67,17 @@ export class EditAppointmentsComponent {
       console.log(resp);
       this.appointment_id = resp.id;
     });
+
+    const user = this.authService.user;
+
+    if (
+      user.roles.includes('Super-Admin') ||
+      user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
+    ) {
+      this.IS_DOCTOR = true;
+    }
+
+    this.loadPsychologists();
 
     this.appointmentService.listConfig().subscribe((resp: any) => {
       this.hours = resp.hours;
@@ -80,6 +102,115 @@ export class EditAppointmentsComponent {
         this.appointment_modality = resp.appointment.modality_id;
         this.DOCTOR_SELECTED = { doctor: resp.appointment.doctor };
       });
+    });
+  }
+
+    /**
+   * Valida que la cita no sea en el pasado ni dentro de los próximos 30 min.
+   */
+  private isAppointmentValid(date: any, hourSegment: any): boolean {
+    try {
+      if (!date || !hourSegment) return false;
+
+      const selectedDate = new Date(date);
+      const now = new Date();
+
+      // Obtener hora de inicio
+      const start =
+        hourSegment.format_segment?.hour_start ||
+        hourSegment.format_segment?.format_hour_start;
+
+      if (!start) return false;
+
+      const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+      selectedDate.setHours(h, m, 0, 0);
+
+      // margen de 30 minutos
+      const nowWithMargin = new Date(now.getTime() + 30 * 60000);
+      return selectedDate.getTime() >= nowWithMargin.getTime();
+    } catch (e) {
+      console.error('Error en validación de cita:', e);
+      return false;
+    }
+  }
+
+   // Método para cargar psicólogos
+  loadPsychologists() {
+    this.appointmentService.listDoctors().subscribe(
+      (resp: any) => {
+        if (resp && resp.users && resp.users.data && Array.isArray(resp.users.data)) {
+          this.psychologists = resp.users.data;
+        } else if (resp && resp.data && Array.isArray(resp.data)) {
+          this.psychologists = resp.data;
+        } else if (resp && Array.isArray(resp)) {
+          this.psychologists = resp;
+        } else if (resp && resp.users && Array.isArray(resp.users)) {
+          this.psychologists = resp.users;
+        } else {
+          this.psychologists = [];
+        }
+      },
+      (error) => {
+        this.notification.showError('Error al cargar la lista de psicólogos');
+        this.psychologists = [];
+      }
+    );
+  }
+
+  // Método para aplicar el filtro de psicólogo
+  applyPsychologistFilter() {
+    if (!this.originalDoctors || !Array.isArray(this.originalDoctors) || this.originalDoctors.length === 0) {
+      return;
+    }
+
+    if (this.selectedPsychologist) {
+      this.clearSelection(); 
+      // Filtrar los doctores para mostrar solo el seleccionado
+      const filteredDoctors = this.originalDoctors.filter((doctor: any) => 
+        doctor.doctor && doctor.doctor.id === this.selectedPsychologist.id
+      );
+      
+      if (filteredDoctors.length === 0) {
+        this.notification.showInfo('El psicólogo seleccionado no tiene disponibilidad para los criterios buscados');
+      } else {
+        this.DOCTORS = filteredDoctors;
+        this.notification.showSuccess(`Mostrando disponibilidad de ${this.selectedPsychologist.full_name}`);
+      }
+    } else {
+      // Si no hay psicólogo seleccionado, recargar los datos originales
+      this.reloadOriginalData();
+    }
+  }
+
+  // Método para recargar los datos originales
+  reloadOriginalData() {
+    if (this.originalDoctors.length > 0) {
+      this.DOCTORS = [...this.originalDoctors];
+      this.notification.showInfo('Mostrando todos los psicólogos disponibles');
+    } else {
+      if (this.activeFilter === 'hour') {
+        this.filtro();
+      } else if (this.activeFilter === 'day') {
+        this.filtroDay();
+      }
+    }
+  }
+
+  // Método para limpiar el filtro de psicólogo
+  clearPsychologistFilter() {
+    this.selectedPsychologist = null;
+    this.notification.showInfo('Filtro de psicólogo removido');
+    this.reloadOriginalData();
+  }
+
+  // Método para verificar disponibilidad de un psicólogo
+  hasAvailability(psychologistId: number): boolean {
+    const doctorsToCheck = this.originalDoctors.length > 0 ? this.originalDoctors : this.DOCTORS;
+    if (!doctorsToCheck || !Array.isArray(doctorsToCheck) || doctorsToCheck.length === 0) {
+      return false;
+    }
+    return doctorsToCheck.some((doctor: any) => {
+      return doctor.doctor && doctor.doctor.id === psychologistId;
     });
   }
 
@@ -207,6 +338,16 @@ export class EditAppointmentsComponent {
         return;
       }
     }
+
+    const segmentToValidate =
+      this.selected_segment_hour || this.appointment_selected.segment_hour;
+
+    if (!this.isAppointmentValid(this.date_appointment, segmentToValidate)) {
+      this.notification.showWarning(
+      'No puede registrar una cita en un horario pasado o dentro de los próximos 30 minutos.'
+    );
+      return;
+    }
     // || !this.selected_segment_hour
 
     // Obtener información para la confirmación
@@ -231,10 +372,12 @@ export class EditAppointmentsComponent {
     // Crear mensaje de confirmación
     const confirmMessage = `¿Está seguro que quiere actualizar la cita con el psicólogo ${doctorName} para el ${this.formatDate(this.date_appointment)} a las ${selectedTime}?`;
 
-    // Abrir diálogo de confirmación personalizado
+    // Abrir diálogo de confirmación
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '450px',
-      data: { message: confirmMessage },
+      data: { message: confirmMessage,
+        title: 'Confirmar actualizacion de cita'
+       },
       panelClass: 'custom-confirm-dialog'
     });
 
@@ -326,29 +469,34 @@ updateAppointmentInfo(updatedData: any) {
         console.log(resp);
         this.DOCTORS = resp.doctors;
 
-        if (!resp.doctors || resp.doctors.length === 0) {
-          //this.DOCTORS = []; // Limpiar listado
-          //this.DOCTOR_SELECTED = null;
-          this.text_validation = 'No hay horarios disponibles para esa fecha y hora.';
-          return;
+        if (resp.doctors && resp.doctors.length > 0) {
+          const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+          resp.doctors.forEach((doctor: any) => {
+            doctor.segments = doctor.segments.filter((segment: any) => {
+              const segDate = new Date(this.date_appointment);
+              const start =
+                segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+              if (!start) return false;
+
+              const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+              segDate.setHours(h, m, 0, 0);
+              return segDate.getTime() >= nowWithMargin.getTime();
+            });
+          });
+          this.originalDoctors = [...resp.doctors];
+          this.DOCTORS = resp.doctors;
+          this.showPsychologistFilter = true;
+          this.notification.showSuccess('Horarios disponibles. Puede filtrar por psicólogo si lo desea.');
+        } else {
+          this.showPsychologistFilter = false;
+          this.originalDoctors = [];
         }
-
-        // Si hay resultados
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
-
-        // this.DOCTORS.forEach((doctor:any) => {
-        //   if(doctor.doctor.id == this.appointment_selected.doctor_id){
-        //     let INDEX = doctor.segments.findIndex((item:any) => item.id == this.appointment_selected.doctor_schedule_join_hour_id)
-        //     if(INDEX != -1){
-        //       this.showSegment(doctor);
-        //     }
-        //   }
-        // });
       },
       (error) => {
         console.error('Error al filtrar doctores:', error);
         this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+        this.showPsychologistFilter = false;
+        this.originalDoctors = [];
       }
     );
   }
@@ -374,19 +522,34 @@ updateAppointmentInfo(updatedData: any) {
 
     this.appointmentService.listFilterDay(data).subscribe(
       (resp: any) => {
-        if (!resp.doctors || resp.doctors.length === 0) {
-          //this.DOCTORS = [];
-          //this.DOCTOR_SELECTED = null;
-          this.text_validation = 'No hay horarios disponibles para esa fecha.';
-          return;
-        }
+        if (resp.doctors && resp.doctors.length > 0) {
+          const nowWithMargin = new Date(new Date().getTime() + 30 * 60000);
+          resp.doctors.forEach((doctor: any) => {
+            doctor.segments = doctor.segments.filter((segment: any) => {
+              const segDate = new Date(this.date_appointment);
+              const start =
+                segment.format_segment?.hour_start || segment.format_segment?.format_hour_start;
+              if (!start) return false;
 
-        this.text_validation = '';
-        this.DOCTORS = resp.doctors;
+              const [h, m] = start.split(':').map((x: string) => parseInt(x, 10));
+              segDate.setHours(h, m, 0, 0);
+              return segDate.getTime() >= nowWithMargin.getTime();
+            });
+          });
+          this.originalDoctors = [...resp.doctors];
+          this.DOCTORS = resp.doctors;
+          this.showPsychologistFilter = true;
+          this.notification.showSuccess('Horarios disponibles. Puede filtrar por psicólogo si lo desea.');
+        } else {
+          this.showPsychologistFilter = false;
+          this.originalDoctors = [];
+        }
       },
       (error: any) => {
         console.error('Error al filtrar doctores:', error);
         this.text_validation = 'Ocurrió un error al buscar disponibilidad.';
+        this.showPsychologistFilter = false;
+        this.originalDoctors = [];
       }
     );
   }
@@ -425,5 +588,20 @@ updateAppointmentInfo(updatedData: any) {
         this.student_id = resp.n_document;
       }
     });
+  }
+  // Navegar al expediente del paciente
+  goToMedicalRecord(): void {
+    const patientId = this.appointment_selected.patient_id;
+    this.router.navigate(['/staffs/list-staff/medical-record/', patientId]);
+  }
+
+  // Volver a la página anterior
+  goBack(): void {
+    this.location.back();
+  }
+
+  // Ir a la lista de citas
+  goToAppointmentsList(): void {
+    this.router.navigate(['/appointment-m/list']);
   }
 }

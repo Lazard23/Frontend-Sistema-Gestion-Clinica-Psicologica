@@ -1,7 +1,7 @@
 .personal-info-box {
-  border: 1px solid #dcdcdc;
+  border: 1px solid #e0e6ed;
   border-radius: 8px;
-  background: #fdfdfd;
+  background-color: #f8f9fa;
 }
 
 .personal-info-box .section-title {
@@ -14,8 +14,9 @@
 }
 
 .medical-info-box {
-  border: 1px solid #dcdcdc;
+  border: 1px solid #e0e6ed;
   border-radius: 8px;
+  background-color: #fff;
 }
 
 .medical-info-box .section-title {
@@ -25,4 +26,113 @@
   border-bottom: 1px solid #eaeaea;
   padding-bottom: 5px;
   color: #444;
+}
+
+.navigation-buttons {
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.medications-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 2px solid #e9ecef;
+}
+
+.medication-form {
+  background-color: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.medications-list {
+  background-color: #fff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  height: 100%;
+}
+
+.section-title {
+  color: #495057;
+  font-weight: 600;
+}
+
+.toggle-btn {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  border-bottom: 2px solid #dee2e6;
+  font-size: 0.875rem;
+}
+
+.table td {
+  vertical-align: middle;
+  font-size: 0.875rem;
+}
+
+.history-info-box {
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.history-timeline {
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 10px;
+  
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+}
+
+.history-item {
+  .card {
+    transition: transform 0.2s, box-shadow 0.2s;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+    }
+  }
+  
+  .card-header {
+    cursor: pointer;
+    background-color: #f8f9fa !important;
+    
+    &:hover {
+      background-color: #e9ecef !important;
+    }
+  }
+}
+
+.cursor-pointer {
+  cursor: pointer;
 }
