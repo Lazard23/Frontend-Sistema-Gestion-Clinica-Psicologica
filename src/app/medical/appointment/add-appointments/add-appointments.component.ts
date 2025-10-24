@@ -262,7 +262,6 @@ export class AddAppointmentsComponent {
     this.selected_segment_hour = null;
     this.selectedSegment = null;
     this.selectedSchedule = null;
-    this.hour = null; // También limpia la selección de hora
   }
 
   // Método para limpiar datos de doctores
@@ -708,15 +707,25 @@ export class AddAppointmentsComponent {
               return segDate.getTime() >= nowWithMargin.getTime();
             });
           });
-          this.originalDoctors = [...resp.doctors];
-          this.DOCTORS = resp.doctors;
-          this.showPsychologistFilter = true;
-          this.notification.showSuccess(
-            'Horarios disponibles. Puede filtrar por psicólogo si lo desea.'
+          // Filtrar doctores que tengan al menos un segmento válido
+          const validDoctors = resp.doctors.filter(
+            (doctor: any) => doctor.segments && doctor.segments.length > 0
           );
-        } else {
-          this.showPsychologistFilter = false;
-          this.originalDoctors = [];
+
+          if (validDoctors.length > 0) {
+            this.originalDoctors = [...validDoctors];
+            this.DOCTORS = validDoctors;
+            this.showPsychologistFilter = true;
+            this.text_validation = '';
+            this.notification.showSuccess(
+              'Horarios disponibles. Puede filtrar por psicólogo si lo desea.'
+            );
+          } else {
+            this.text_validation = 'No hay horarios disponibles válidos para esta fecha y hora.';
+            this.showPsychologistFilter = false;
+            this.originalDoctors = [];
+            this.DOCTORS = [];
+          }
         }
       },
       (error) => {
@@ -762,15 +771,25 @@ export class AddAppointmentsComponent {
               return segDate.getTime() >= nowWithMargin.getTime();
             });
           });
-          this.originalDoctors = [...resp.doctors];
-          this.DOCTORS = resp.doctors;
-          this.showPsychologistFilter = true;
-          this.notification.showSuccess(
-            'Horarios disponibles. Puede filtrar por psicólogo si lo desea.'
+          // Filtrar doctores que tengan al menos un segmento válido
+          const validDoctors = resp.doctors.filter(
+            (doctor: any) => doctor.segments && doctor.segments.length > 0
           );
-        } else {
-          this.showPsychologistFilter = false;
-          this.originalDoctors = [];
+
+          if (validDoctors.length > 0) {
+            this.originalDoctors = [...validDoctors];
+            this.DOCTORS = validDoctors;
+            this.showPsychologistFilter = true;
+            this.text_validation = '';
+            this.notification.showSuccess(
+              'Horarios disponibles. Puede filtrar por psicólogo si lo desea.'
+            );
+          } else {
+            this.text_validation = 'No hay horarios disponibles válidos para esta fecha.';
+            this.showPsychologistFilter = false;
+            this.originalDoctors = [];
+            this.DOCTORS = [];
+          }
         }
       },
       (error: any) => {
