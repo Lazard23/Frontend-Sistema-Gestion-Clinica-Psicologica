@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { URL_SERVICIOS } from 'src/app/config/config';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { StaffService } from '../../staff/service/staff.service';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
