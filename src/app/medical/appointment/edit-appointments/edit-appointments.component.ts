@@ -404,7 +404,23 @@ export class EditAppointmentsComponent {
       } else {
         this.notification.showSuccess('La cita se actualizó con éxito');
         this.updateAppointmentInfo(data);
-        this.clearAll();
+        //this.clearAll();
+        this.DOCTORS = [];
+        this.selectedSegment = null;
+        this.selectedSchedule = null;
+        this.selected_segment_hour = null;
+        this.showAllSchedules = false;
+        this.selectedDoctorSchedules = null;
+        this.showPsychologistFilter = false;
+        this.selectedPsychologist = null;
+        this.originalDoctors = [];
+        this.activeFilter = '';
+        
+        // Mantener DOCTOR_SELECTED con los datos actualizados
+        if (this.DOCTOR_SELECTED && this.DOCTOR_SELECTED.doctor) {
+          // Actualizar DOCTOR_SELECTED con la información del appointment_selected actualizado
+          this.DOCTOR_SELECTED = { doctor: this.appointment_selected.doctor };
+        }
       }
     });
   }
@@ -424,11 +440,27 @@ updateAppointmentInfo(updatedData: any) {
     this.appointment_selected.segment_hour = {
       format_segment: {
         format_hour_start: this.selected_segment_hour.format_segment.format_hour_start,
-        format_hour_end: this.selected_segment_hour.format_segment.format_hour_end
+        format_hour_end: this.selected_segment_hour.format_segment.format_hour_end,
+        hour: this.selected_segment_hour.format_segment.hour
       }
     };
     
     this.appointment_selected.doctor_schedule_join_hour_id = this.selected_segment_hour.id;
+
+    const newHourStart = this.selected_segment_hour.format_segment.format_hour_start;
+    if (newHourStart) {
+      const hourValue = newHourStart.split(':')[0] + ':00';
+      const hourFound = this.hours.find((h: any) => 
+        h.name === hourValue || 
+        h.name?.includes(hourValue) ||
+        h.hour === hourValue ||
+        h.name === this.selected_segment_hour.format_segment.hour
+      );
+      
+      if (hourFound) {
+        this.hour = hourFound.id;
+      }
+    }
   }
 
   // Actualizar la especialidad
