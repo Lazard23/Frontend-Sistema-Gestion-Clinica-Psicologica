@@ -1,0 +1,162 @@
+<div class="page-wrapper">
+  <div class="content">
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a [routerLink]="routes.expenseReports">Reports </a></li>
+            <li class="breadcrumb-item"><i class="feather icon-chevron-right"></i></li>
+            <li class="breadcrumb-item active">Appointments Report</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-12">
+        <!-- Summary Charts -->
+        <div class="row mb-3">
+          <div class="col-12 col-lg-6">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title mb-2">Tendencia por fecha</h5>
+                <apx-chart
+                  [series]="trendSeries"
+                  [chart]="trendChartOptions"
+                  [xaxis]="trendXAxis"
+                  [yaxis]="trendYAxis"
+                  [dataLabels]="trendDataLabels"
+                  [stroke]="trendStroke"
+                  [grid]="trendGrid"
+                ></apx-chart>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title mb-2">Por estado</h5>
+                <apx-chart
+                  [series]="statusSeries"
+                  [chart]="statusChartOptions"
+                  [labels]="statusLabels"
+                  [legend]="statusLegend"
+                  [responsive]="statusResponsive"
+                ></apx-chart>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-3">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title mb-2">Por especialidad</h5>
+                <apx-chart
+                  [series]="specialitySeries"
+                  [chart]="specialityChartOptions"
+                  [labels]="specialityLabels"
+                  [legend]="specialityLegend"
+                ></apx-chart>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- /Summary Charts -->
+
+        <div class="card card-table show-entire">
+          <div class="card-body">
+            <div class="page-table-header mb-2">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="doctor-table-blk">
+                    <h3>Appointments Report</h3>
+                    <div class="doctor-search-blk">
+                      <div class="top-nav-search table-search-blk">
+                        <input
+                          class="form-control"
+                          placeholder="Search here"
+                          [(ngModel)]="searchDataValue"
+                          (ngModelChange)="searchData(searchDataValue)"
+                        />
+                        <a class="btn"><img src="assets/img/icons/search-normal.svg" alt="" /></a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto text-end float-end ms-auto download-grp">
+                  <a (click)="exportPDF()" title="Exportar PDF" class=" me-2" href="javascript:;">
+                    <img src="assets/img/icons/pdf-icon-02.svg" alt="PDF" />
+                  </a>
+                  <a (click)="exportCSV()" title="Exportar Excel" class=" me-2" href="javascript:;">
+                    <img src="assets/img/icons/pdf-icon-03.svg" alt="Excel" />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="staff-search-table">
+              <form>
+                <div class="row">
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label>Patient</label>
+                      <input class="form-control" type="text" (input)="onPatientChange($any($event.target).value)" />
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label>Doctor</label>
+                      <input class="form-control" type="text" (input)="onDoctorChange($any($event.target).value)" />
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label>From</label>
+                      <input class="form-control datetimepicker" type="text" matInput [matDatepicker]="picker1" [(ngModel)]="fromDate" (dateChange)="onFromDateChange($event.value)" [ngModelOptions]="{standalone:true}" />
+                      <mat-datepicker #picker1></mat-datepicker>
+                      <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6 col-xl-3">
+                    <div class="form-group local-forms">
+                      <label>To</label>
+                      <input class="form-control datetimepicker" type="text" matInput [matDatepicker]="picker2" [(ngModel)]="toDate" (dateChange)="onToDateChange($event.value)" [ngModelOptions]="{standalone:true}" />
+                      <mat-datepicker #picker2></mat-datepicker>
+                      <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="table-responsive">
+              <table matSort (matSortChange)="sortData($event)" class="table border-0 custom-table comman-table datatable mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th mat-sort-header="patient">Patient</th>
+                    <th mat-sort-header="doctor">Doctor</th>
+                    <th mat-sort-header="speciality">Speciality</th>
+                    <th mat-sort-header="date">Date</th>
+                    <th mat-sort-header="status">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let appt of appointmentReports">
+                    <td>{{ appt.id }}</td>
+                    <td>{{ appt.patient }}</td>
+                    <td>{{ appt.doctor }}</td>
+                    <td>{{ appt.speciality }}</td>
+                    <td>{{ appt.date }}</td>
+                    <td>{{ appt.status }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- pagination (re-using pattern) omit controls for brevity if needed -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

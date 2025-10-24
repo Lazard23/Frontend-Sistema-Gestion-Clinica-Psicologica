@@ -19,6 +19,13 @@ const routes: Routes = [
           (m) => m.InvoiceReportsModule
         ),
     },
+    {
+      path: 'appointment-reports',
+      loadChildren: () =>
+        import('./appointment-reports/appointment-reports.module').then(
+          (m) => m.AppointmentReportsModule
+        ),
+    },
   ]}
 ];
 
