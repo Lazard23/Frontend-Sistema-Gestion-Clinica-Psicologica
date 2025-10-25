@@ -112,6 +112,38 @@
     </div>
   </div>
 </div>
+
+<div
+  class="modal fade show d-block custom-modal-backdrop"
+  tabindex="-1"
+  role="dialog"
+  *ngIf="showSubjectUpdateModal"
+>
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content custom-modal">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title">¡Actualización Obligatoria de Materias!</h5>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          {{
+            cycleEndNotification?.mensaje ||
+              'El ciclo académico ha finalizado. Debes actualizar tus materias para continuar.'
+          }}
+        </p>
+        <p><strong>No podrás agendar nuevas citas hasta que actualices tus materias.</strong></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="goToProfileAndUpdateSubjects()">
+          Actualizar Materias Ahora
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!--
 <div class="notification-box">
   <div class="msg-sidebar notifications msg-noti">

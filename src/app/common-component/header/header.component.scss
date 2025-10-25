@@ -1,24 +1,29 @@
-.notification-message {
-  transition: background-color 0.2s ease, transform 0.15s ease;
-  cursor: pointer;
+/* Pega esto en tu archivo header.component.scss */
 
-  &:hover {
-    background-color: #eaf2ff; // un tono más marcado que el unread
-    transform: translateX(2px); // pequeño desplazamiento para sensación interactiva
+/* Oscurece el fondo detrás del modal */
+.custom-modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  z-index: 1050; // Asegura que esté por encima de todo
+}
+
+/* Estiliza el contenido del modal */
+.custom-modal {
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.25);
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* Animación al aparecer */
+@keyframes fadeInUp {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
   }
-}
-
-.unread {
-  background-color: #f5f9ff;
-  font-weight: bold;
-  border-left: 4px solid #007bff;
-}
-
-.badge {
-  position: absolute;
-  top: 8px;
-  right: 6px;
-  font-size: 0.75rem;
-  padding: 3px 6px;
-  border-radius: 50%;
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }

@@ -22,6 +22,11 @@ export class HeaderComponent implements OnInit {
 
   IS_DOCTOR: boolean = false;
 
+  // --- NUEVAS PROPIEDADES PARA EL MODAL ---
+  public showSubjectUpdateModal = false;
+  public cycleEndNotification: any = null;
+  // ----------------------------------------
+
   constructor(
     public router: Router,
     private sideBar: SideBarService,
@@ -80,68 +85,39 @@ export class HeaderComponent implements OnInit {
 
     // Mostrar modal obligatorio si es estudiante
     if (this.user.roles?.includes('Estudiante')) {
-      this.showMandatoryUpdateModal(notification);
+      // Usamos la nueva función
+      this.openSubjectUpdateModal(notification);
     }
-  }
-
-  showMandatoryUpdateModal(notification: any): void {
-    // Crear modal dinámicamente
-    const modal = document.createElement('div');
-    modal.className = 'modal fade show';
-    modal.style.display = 'block';
-    modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
-    modal.innerHTML = `
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header bg-warning">
-            <h5 class="modal-title">¡Actualización Obligatoria de Materias!</h5>
-          </div>
-          <div class="modal-body">
-            <p>${
-              notification.mensaje ||
-              'El ciclo académico ha finalizado. Debes actualizar tus materias para continuar.'
-            }</p>
-            <p><strong>No podrás agendar nuevas citas hasta que actualices tus materias.</strong></p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-primary" id="updateSubjectsBtn">
-              Actualizar Materias Ahora
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(modal);
-    document.body.style.overflow = 'hidden';
-
-    // Agregar evento al botón
-    document.getElementById('updateSubjectsBtn')?.addEventListener('click', () => {
-      this.router.navigate([this.routes.profile]);
-      this.removeModal(modal);
-    });
-
-    // Prevenir que el modal se cierre
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    });
-  }
-
-  removeModal(modal: any): void {
-    document.body.removeChild(modal);
-    document.body.style.overflow = 'auto';
   }
 
   checkPendingSubjectUpdate(): void {
     const pendingUpdate = localStorage.getItem('pending_subject_update');
     if (pendingUpdate === 'true' && this.user.roles?.includes('Estudiante')) {
       const notification = localStorage.getItem('cycle_end_notification');
-      const notificationData = notification ? JSON.parse(notification) : null;
-      this.showMandatoryUpdateModal(notificationData);
+      const notificationData = notification
+        ? JSON.parse(notification)
+        : {
+            // Objeto por defecto si no hay nada en localStorage
+            mensaje:
+              'El ciclo académico ha finalizado. Debes actualizar tus materias para continuar.'
+          };
+      this.openSubjectUpdateModal(notificationData);
     }
+  }
+
+  openSubjectUpdateModal(notification: any): void {
+    this.cycleEndNotification = notification;
+    this.showSubjectUpdateModal = true;
+    document.body.style.overflow = 'hidden'; // Congelar scroll de fondo
+  }
+
+  goToProfileAndUpdateSubjects(): void {
+    this.router.navigate([this.routes.profile]);
+    this.showSubjectUpdateModal = false;
+    document.body.style.overflow = 'auto';
+
+    // Opcional: Limpiar el flag aquí si la navegación al perfil implica que ya va a actualizar.
+    // localStorage.removeItem('pending_subject_update');
   }
 
   navigateToSubjectsUpdate(): void {
