@@ -12,14 +12,15 @@
                   <img src="assets/img/ues/logo-ues.png" alt="Logo UES" class="logo-img" />
                 </div>
                 <h2 class="mb-2 login-title">Iniciar sesión</h2>
-                <p class="text-muted mb-4">Accede con tus credenciales institucionales</p>
+                <p class="text-muted mb-4">Accede con tus credenciales institucionales por favor</p>
 
                 <!-- Form -->
                 <form [formGroup]="form" (ngSubmit)="loginFormSubmit()">
                   <!-- Email -->
                   <div class="form-group">
                     <label class="text-muted">
-                      Correo institucional <span class="login-danger">*</span>
+                      Correo institucional
+                      <span class="login-danger">*</span>
                     </label>
                     <input
                       class="form-control"
@@ -31,14 +32,17 @@
                     />
                     <div *ngIf="f['email'].touched && f['email'].invalid" class="invalid-feedback">
                       <div *ngIf="f['email'].errors?.['required']">Email es requerido.</div>
-                      <div *ngIf="f['email'].errors?.['email']">Por favor ingresa un email válido.</div>
+                      <div *ngIf="f['email'].errors?.['email']">
+                        Por favor ingresa un email válido.
+                      </div>
                     </div>
                   </div>
 
                   <!-- Password -->
                   <div class="form-group position-relative">
                     <label class="text-muted">
-                      Contraseña <span class="login-danger">*</span>
+                      Contraseña
+                      <span class="login-danger">*</span>
                     </label>
                     <input
                       class="form-control pass-input"
@@ -47,7 +51,10 @@
                       formControlName="password"
                       [ngClass]="{ 'is-invalid': f['password'].touched && f['password'].invalid }"
                     />
-                    <div *ngIf="f['password'].touched && f['password'].invalid" class="invalid-feedback">
+                    <div
+                      *ngIf="f['password'].touched && f['password'].invalid"
+                      class="invalid-feedback"
+                    >
                       <div *ngIf="f['password'].errors?.['required']">Contraseña es requerida.</div>
                     </div>
                     <span
@@ -65,7 +72,8 @@
                     </p>
                     <div class="form-group">
                       <label class="text-muted">
-                        Código<span class="login-danger">*</span>
+                        Código
+                        <span class="login-danger">*</span>
                       </label>
                       <input
                         class="form-control"
@@ -74,18 +82,22 @@
                         inputmode="numeric"
                         maxlength="6"
                         placeholder="Código de 6 dígitos"
-                        [ngClass]="{'is-invalid': f['otp'].touched && f['otp'].invalid}"
+                        [ngClass]="{ 'is-invalid': f['otp'].touched && f['otp'].invalid }"
                       />
                       <div *ngIf="f['otp'].touched && f['otp'].invalid" class="invalid-feedback">
                         <div *ngIf="f['otp'].errors?.['required']">El código es requerido.</div>
-                        <div *ngIf="f['otp'].errors?.['pattern']">Debe ser un código de 6 dígitos.</div>
+                        <div *ngIf="f['otp'].errors?.['pattern']">
+                          Debe ser un código de 6 dígitos.
+                        </div>
                       </div>
                     </div>
                     <!-- Reenviar OTP -->
                     <div class="text-end">
                       <small class="text-muted">
                         ¿No recibiste el código?
-                        <a (click)="resendOtp()" class="text-primary" style="cursor: pointer;">Reenviar</a>
+                        <a (click)="resendOtp()" class="text-primary" style="cursor: pointer">
+                          Reenviar
+                        </a>
                       </small>
                     </div>
                   </div>
@@ -97,7 +109,8 @@
                     *ngIf="ERROR"
                   >
                     <i class="fas fa-exclamation-circle me-2"></i>
-                    <strong>Error:</strong> {{ errorMessage }}
+                    <strong>Error:</strong>
+                    {{ errorMessage }}
                     <button type="button" class="btn-close" (click)="ERROR = false"></button>
                   </div>
 
