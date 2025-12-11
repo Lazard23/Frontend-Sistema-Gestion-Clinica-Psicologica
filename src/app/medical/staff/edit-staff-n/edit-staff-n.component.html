@@ -92,10 +92,13 @@
                     <input
                       class="form-control"
                       [(ngModel)]="carnet"
+                      (input)="carnet = carnet.toUpperCase()"
                       name="carnet"
                       type="text"
                       required
                       minlength="2"
+                      maxlength="7"
+                      pattern="^[A-Z]{2}[0-9]{5}$"
                       autocomplete="off"
                       #carnetModel="ngModel"
                     />
@@ -106,6 +109,12 @@
                       <div *ngIf="carnetModel.errors?.['required']">El carnet es obligatorio.</div>
                       <div *ngIf="carnetModel.errors?.['minlength']">
                         El carnet debe tener al menos 2 caracteres.
+                      </div>
+                      <div *ngIf="carnetModel.errors?.['maxlength']">
+                        El carnet debe tener máximo 7 caracteres.
+                      </div>
+                      <div *ngIf="carnetModel.errors?.['pattern']">
+                        El formato debe ser AB12345 (2 letras + 5 números).
                       </div>
                     </div>
                   </div>
@@ -142,9 +151,7 @@
                 <!-- Contraseña -->
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
-                    <label>
-                      Contraseña (dejar vacío si no desea cambiar)
-                    </label>
+                    <label>Contraseña (dejar vacío si no desea cambiar)</label>
                     <input
                       class="form-control"
                       [(ngModel)]="password"
@@ -167,9 +174,7 @@
                 <!-- Confirmar contraseña -->
                 <div class="col-12 col-md-6 col-xl-6">
                   <div class="form-group local-forms">
-                    <label>
-                      Confirmar contraseña
-                    </label>
+                    <label>Confirmar contraseña</label>
                     <input
                       class="form-control"
                       [(ngModel)]="password_confirmation"
@@ -178,9 +183,11 @@
                       #passwordConfirmModel="ngModel"
                     />
                     <div
-                      *ngIf="password &&
+                      *ngIf="
+                        password &&
                         passwordConfirmModel.touched &&
-                        password !== password_confirmation"
+                        password !== password_confirmation
+                      "
                       class="invalid-feedback d-block"
                     ></div>
                     <div
@@ -371,7 +378,8 @@
                           (click)="startAddingMember()"
                           *ngIf="!isAddingMember"
                         >
-                          <i class="feather icon-plus"></i> Agregar Miembro
+                          <i class="feather icon-plus"></i>
+                          Agregar Miembro
                         </button>
                         <button
                           type="button"
@@ -395,7 +403,10 @@
                         <div class="row">
                           <div class="col-12 col-md-6">
                             <div class="form-group local-forms">
-                              <label>Nombre Completo <span class="text-danger">*</span></label>
+                              <label>
+                                Nombre Completo
+                                <span class="text-danger">*</span>
+                              </label>
                               <input
                                 class="form-control"
                                 [(ngModel)]="newFamilyMember.name"
@@ -408,7 +419,10 @@
                           </div>
                           <div class="col-12 col-md-3">
                             <div class="form-group local-forms">
-                              <label>Edad <span class="text-danger">*</span></label>
+                              <label>
+                                Edad
+                                <span class="text-danger">*</span>
+                              </label>
                               <input
                                 class="form-control"
                                 [(ngModel)]="newFamilyMember.age"
@@ -445,7 +459,10 @@
                           </div>
                           <div class="col-12">
                             <div class="form-group local-forms">
-                              <label>Ocupación <span class="text-danger">*</span></label>
+                              <label>
+                                Ocupación
+                                <span class="text-danger">*</span>
+                              </label>
                               <input
                                 class="form-control"
                                 [(ngModel)]="newFamilyMember.occupation"
@@ -477,8 +494,14 @@
 
                       <!-- Lista de miembros familiares -->
                       <div class="family-members-list">
-                        <div *ngIf="familyMembers.length === 0 && !isAddingMember" class="alert alert-light text-center">
-                          <i class="feather icon-users mb-2 d-block" style="font-size: 2rem; color: #6c757d;"></i>
+                        <div
+                          *ngIf="familyMembers.length === 0 && !isAddingMember"
+                          class="alert alert-light text-center"
+                        >
+                          <i
+                            class="feather icon-users mb-2 d-block"
+                            style="font-size: 2rem; color: #6c757d"
+                          ></i>
                           <p class="mb-0">No hay miembros familiares registrados.</p>
                           <small class="text-muted">
                             <a href="javascript:void(0)" (click)="startAddingMember()">
@@ -504,14 +527,21 @@
                                 <td>{{ i + 1 }}</td>
                                 <td class="font-weight-bold">{{ member.name }}</td>
                                 <td>
-                                  {{ member.age }} 
-                                  <small class="text-muted">{{ member.age === 1 ? 'año' : 'años' }}</small>
+                                  {{ member.age }}
+                                  <small class="text-muted">
+                                    {{ member.age === 1 ? 'año' : 'años' }}
+                                  </small>
                                 </td>
                                 <td>
-                                  <span class="badge badge-outline-primary" *ngIf="member.relationship">
+                                  <span
+                                    class="badge badge-outline-primary"
+                                    *ngIf="member.relationship"
+                                  >
                                     {{ member.relationship }}
                                   </span>
-                                  <span class="text-muted" *ngIf="!member.relationship">No especificado</span>
+                                  <span class="text-muted" *ngIf="!member.relationship">
+                                    No especificado
+                                  </span>
                                 </td>
                                 <td>{{ member.occupation }}</td>
                                 <td class="text-center">
@@ -563,7 +593,9 @@
                 <!-- Botón de guardar -->
                 <div class="col-12 mt-4">
                   <div class="doctor-submit text-end">
-                    <button type="submit" class="btn btn-primary submit-form me-2">Actualizar Paciente</button>
+                    <button type="submit" class="btn btn-primary submit-form me-2">
+                      Actualizar Paciente
+                    </button>
                   </div>
                 </div>
               </div>
