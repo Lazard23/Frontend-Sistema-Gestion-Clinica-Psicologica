@@ -40,6 +40,7 @@
                       [(ngModel)]="name"
                       required
                       minlength="2"
+                      pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+"
                       #nameModel="ngModel"
                     />
                     <div
@@ -47,9 +48,8 @@
                       class="invalid-feedback d-block"
                     >
                       <div *ngIf="nameModel.errors?.['required']">El nombre es obligatorio.</div>
-                      <div *ngIf="nameModel.errors?.['minlength']">
-                        El nombre debe tener al menos 2 caracteres.
-                      </div>
+                      <div *ngIf="nameModel.errors?.['minlength']">Mínimo 2 caracteres.</div>
+                      <div *ngIf="nameModel.errors?.['pattern']">Solo se permiten letras.</div>
                     </div>
                   </div>
                 </div>
@@ -68,18 +68,16 @@
                       type="text"
                       required
                       minlength="2"
+                      pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+"
                       #surnameModel="ngModel"
                     />
                     <div
                       *ngIf="surnameModel.invalid && surnameModel.touched"
                       class="invalid-feedback d-block"
                     >
-                      <div *ngIf="surnameModel.errors?.['required']">
-                        Los apellidos son obligatorios.
-                      </div>
-                      <div *ngIf="surnameModel.errors?.['minlength']">
-                        Los apellidos deben tener al menos 2 caracteres.
-                      </div>
+                      <div *ngIf="surnameModel.errors?.['required']">El nombre es obligatorio.</div>
+                      <div *ngIf="surnameModel.errors?.['minlength']">Mínimo 2 caracteres.</div>
+                      <div *ngIf="surnameModel.errors?.['pattern']">Solo se permiten letras.</div>
                     </div>
                   </div>
                 </div>
