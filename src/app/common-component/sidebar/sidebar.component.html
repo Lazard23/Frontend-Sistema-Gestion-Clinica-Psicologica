@@ -1,4 +1,9 @@
-<div class="sidebar" id="sidebar" (mouseover)="miniSideBarMouseHover('over')" (mouseout)="miniSideBarMouseHover('out')">
+<div
+  class="sidebar"
+  id="sidebar"
+  (mouseover)="miniSideBarMouseHover('over')"
+  (mouseout)="miniSideBarMouseHover('out')"
+>
   <ng-scrollbar>
     <div id="sidebar-menu" class="sidebar-menu">
       <ul>
@@ -8,30 +13,40 @@
           </li>
           <ng-container *ngFor="let menu of mainTittle.menu">
             <li *ngIf="menu.hasSubRoute === false">
-              <a [class.active]="base === menu.base" [routerLink]="menu.route"><span class="menu-side"><i class="fa"
-                    [class]="menu.icon" *ngIf="menu.faIcon === true"></i><img [src]="menu.img" alt="" /></span>
-                <span>{{ menu.menuValue | titlecase }}</span></a>
+              <a [class.active]="base === menu.base" [routerLink]="menu.route">
+                <span class="menu-side">
+                  <i class="fa" [class]="menu.icon" *ngIf="menu.faIcon === true"></i>
+                  <img [src]="menu.img" alt="" />
+                </span>
+                <span>{{ menu.menuValue | titlecase }}</span>
+              </a>
             </li>
             <li class="submenu" *ngIf="menu.hasSubRoute === true">
-              <a [class.active]="base === menu.base  " (click)="expandSubMenus(menu)"
-                href="javascript:void(0)" [ngClass]="{ subdrop: menu.showSubRoute === true }"><span class="menu-side"><i
-                    class="fa" [class]="menu.icon" *ngIf="menu.faIcon === true"></i><img [src]="menu.img"
-                    alt="" /></span>
-                <span> {{ menu.menuValue | titlecase }}</span>
-                <span class="menu-arrow"></span></a>
+              <a
+                [class.active]="base === menu.base"
+                (click)="expandSubMenus(menu)"
+                href="javascript:void(0)"
+                [ngClass]="{ subdrop: menu.showSubRoute === true }"
+              >
+                <span class="menu-side">
+                  <i class="fa" [class]="menu.icon" *ngIf="menu.faIcon === true"></i>
+                  <img [src]="menu.img" alt="" />
+                </span>
+                <span>{{ menu.menuValue | titlecase }}</span>
+                <span class="menu-arrow"></span>
+              </a>
               <ul>
                 <ng-container *ngFor="let subMenus of menu.subMenus">
-                  <li [ngClass]="
-                        menu.showSubRoute === true
-                          ? 'd-block'
-                          : 'd-none'
-                      ">
-                    <a [routerLink]="subMenus.route" *ngIf="subMenus.show_nav" [class.active]="currentUrl === subMenus.base">
+                  <li [ngClass]="menu.showSubRoute === true ? 'd-block' : 'd-none'">
+                    <a
+                      [routerLink]="subMenus.route"
+                      *ngIf="subMenus.show_nav"
+                      [class.active]="currentUrl === subMenus.base"
+                    >
                       {{ subMenus.menuValue | titlecase }}
                     </a>
                   </li>
                 </ng-container>
-
               </ul>
             </li>
           </ng-container>
@@ -71,11 +86,16 @@
             </li>
           </ul>
         </li> -->
+
+        <li style="margin-top: 10px">
+          <a href="javascript:void(0);" (click)="logout()">
+            <span class="menu-side">
+              <img src="assets/img/icons/logout.svg" alt="" />
+            </span>
+            <span>Salir</span>
+          </a>
+        </li>
       </ul>
-      <div class="logout-btn">
-        <a [routerLink]="routes.login"><span class="menu-side"><img src="assets/img/icons/logout.svg" alt="" /></span>
-          <span>Logout</span></a>
-      </div>
     </div>
   </ng-scrollbar>
 </div>

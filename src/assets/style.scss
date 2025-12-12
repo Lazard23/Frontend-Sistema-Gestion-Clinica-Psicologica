@@ -1,6 +1,6 @@
 $color_1: #333448;
 $color_2: #009ce7;
-$color_3: #B1092C;
+$color_3: #b1092c;
 $color_4: #000;
 $color_5: #757575;
 $color_6: #009efb;
@@ -14,7 +14,7 @@ $color_13: #333;
 $color_14: #00d3c7;
 $color_15: #7460ee;
 $color_16: #fff;
-$color_17: #B1092C;
+$color_17: #b1092c;
 $color_18: rgba(46, 55, 164, 0.3);
 $color_19: rgba(46, 55, 164, 0.5);
 $color_20: #888;
@@ -91,24 +91,24 @@ $color_90: #8f9bba;
 $color_91: rgb(51 53 72 / 50%);
 $color_92: #131523;
 $color_93: #ff0000;
-$font-family_1: "Poppins", sans-serif;
-$font-family_2: "FontAwesome";
-$font-family_3: "Rubik", sans-serif;
+$font-family_1: 'Poppins', sans-serif;
+$font-family_2: 'FontAwesome';
+$font-family_3: 'Rubik', sans-serif;
 $font-family_4: inherit;
-$font-family_5: "Font Awesome 5 Free";
-$font-family_6: "Font Awesome 6 Free";
-$font-family_7: "Font Awesome 5 Free";
+$font-family_5: 'Font Awesome 5 Free';
+$font-family_6: 'Font Awesome 6 Free';
+$font-family_7: 'Font Awesome 5 Free';
 $background-color_1: #fff;
 $background-color_2: #f6f6f6;
 $background-color_3: #009efb;
 $background-color_4: #55ce63;
 $background-color_5: #ffbc34;
 $background-color_6: #f62d51;
-$background-color_7: #B1092C;
+$background-color_7: #b1092c;
 $background-color_8: #00d3c7;
 $background-color_9: #028ee1;
 $background-color_10: #e6294b;
-$background-color_11: #B1092C;
+$background-color_11: #b1092c;
 $background-color_12: rgba(0, 0, 0, 0.2);
 $background-color_13: #eee;
 $background-color_14: rgba(255, 255, 255, 0.1);
@@ -147,26 +147,26 @@ $background-color_46: rgba(0, 0, 0, 0.5);
 $background-color_47: rgba(0, 0, 0, 0.66);
 $background-color_48: #c4c4c4;
 $background-color_49: rgba(0, 0, 0, 0.25);
-$border-color_1: #B1092C;
+$border-color_1: #b1092c;
 $border-color_2: #dee2e6;
 $border-color_3: transparent;
 $border-color_4: #009efb;
 $border-color_5: #00d3c7;
 $border-color_6: #18aefa;
-$border-color_7: #B1092C;
+$border-color_7: #b1092c;
 $border-color_8: #ccc transparent transparent;
 $border-color_9: transparent transparent #ccc;
 $border-color_10: #f3f3f3;
 $border-color_11: transparent transparent #ffffff #ffffff;
 $border-color_12: #eaeaea;
 $border-color_13: transparent transparent transparent #009efb;
-$border-top-color_1: #B1092C;
+$border-top-color_1: #b1092c;
 $border-right-color_1: #fff;
 $border-right-color_2: #009efb;
 $border-right-color_3: #00d3c7;
 $border-bottom-color_1: #ddd;
 $border-bottom-color_2: #009efb;
-$border-bottom-color_3: #B1092C;
+$border-bottom-color_3: #b1092c;
 $border-left-color_1: transparent;
 $border-left-color_2: #009efb;
 
@@ -226,7 +226,7 @@ Version      : 1.0
 /*-----------------
 	1. General
 -----------------------*/
-@import "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600";
+@import 'https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600';
 /*-----------------
 	2. Table
 -----------------------*/
@@ -392,12 +392,7 @@ body {
   font-family: $font-family_1;
   font-size: 16px;
   color: $color_1;
-  background: linear-gradient(
-      0deg,
-      rgba(51, 53, 72, 0.05),
-      rgba(51, 53, 72, 0.05)
-    ),
-    #ffffff;
+  background: linear-gradient(0deg, rgba(51, 53, 72, 0.05), rgba(51, 53, 72, 0.05)), #ffffff;
   overflow-x: hidden;
   height: 100%;
 }
@@ -499,16 +494,16 @@ button {
   -webkit-transition: all 0.4s ease;
   outline: none;
 }
-input[type="file"] {
+input[type='file'] {
   height: auto;
   padding: 6px 0.75rem;
 }
-input[type="text"] {
+input[type='text'] {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
 }
-input[type="password"] {
+input[type='password'] {
   -webkit-appearance: none;
   -moz-appearance: none;
   appearance: none;
@@ -737,10 +732,9 @@ table.table {
 }
 .cal-icon {
   &:after {
-    background: transparent url("./img/icons/calendar-icon.svg") no-repeat
-      scroll 0 0;
+    background: transparent url('./img/icons/calendar-icon.svg') no-repeat scroll 0 0;
     bottom: 0;
-    content: "";
+    content: '';
     display: block;
     height: 24px;
     margin: auto;
@@ -755,9 +749,9 @@ table.table {
 }
 .time-icon {
   &:after {
-    background: transparent url("./img/clock.png") no-repeat scroll 0 0;
+    background: transparent url('./img/clock.png') no-repeat scroll 0 0;
     bottom: 0;
-    content: "";
+    content: '';
     display: block;
     height: 19px;
     margin: auto;
@@ -1712,8 +1706,8 @@ table.table {
     li {
       .active {
         img {
-          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg)
-            brightness(50%) contrast(340%);
+          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg) brightness(50%)
+            contrast(340%);
           transition: all 0.5s ease;
           -moz-transition: all 0.5s ease;
           -o-transition: all 0.5s ease;
@@ -1771,8 +1765,8 @@ table.table {
         color: $color_3;
         font-weight: 500;
         img {
-          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg)
-            brightness(50%) contrast(340%);
+          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg) brightness(50%)
+            contrast(340%);
           transition: all 0.5s ease;
           -moz-transition: all 0.5s ease;
           -o-transition: all 0.5s ease;
@@ -1785,7 +1779,7 @@ table.table {
           position: relative;
           &:before {
             background-image: url(./img/icons/right-icon.svg);
-            content: "";
+            content: '';
             position: absolute;
             width: 10px;
             height: 10px;
@@ -1848,8 +1842,8 @@ table.table {
       &:hover {
         color: $color_17;
         img {
-          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg)
-            brightness(50%) contrast(340%);
+          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg) brightness(50%)
+            contrast(340%);
           transition: all 0.5s ease;
           -moz-transition: all 0.5s ease;
           -o-transition: all 0.5s ease;
@@ -1923,9 +1917,9 @@ table.table {
     line-height: 18px;
     top: 23px;
     &:before {
-      content: "\f105";
+      content: '\f105';
       font-weight: 900;
-      font-family: "Font Awesome 6 Free";
+      font-family: 'Font Awesome 6 Free';
     }
   }
   a {
@@ -1994,7 +1988,7 @@ table.table {
   display: none;
 }
 .logout-btn {
-  margin: 50px 0px;
+  margin: 0;
   a {
     span.menu-side {
       font-size: 18px;
@@ -2229,12 +2223,12 @@ table.table {
     }
   }
   .btn-primary {
-    background: linear-gradient(92.39deg, #4e57cd 1.86%, #B1092C 100%);
+    background: linear-gradient(92.39deg, #4e57cd 1.86%, #b1092c 100%);
     border-radius: 12px;
     font-size: 16px;
     padding: 10px 15px;
     &:hover {
-      background: linear-gradient(92.39deg, #B1092C 1.86%, #00318b 100%);
+      background: linear-gradient(92.39deg, #b1092c 1.86%, #00318b 100%);
       border: 1px solid #00318b;
     }
   }
@@ -2304,7 +2298,7 @@ table.table {
   border-radius: 0px 65px 65px 0px;
   .login-sec {
     position: absolute;
-    background-image: url("./img/login-0l.png");
+    background-image: url('./img/login-0l.png');
     background-repeat: no-repeat;
     background-position: top right;
     background-size: cover, auto;
@@ -2495,7 +2489,7 @@ ul.chat-user-total {
         position: absolute;
         top: 0;
         left: 0;
-        content: "";
+        content: '';
         width: 1px;
         height: 8px;
         background-color: $background-color_21;
@@ -2694,7 +2688,7 @@ ul.chat-user-total {
   position: relative;
   z-index: 9;
   &:before {
-    content: "";
+    content: '';
     position: absolute;
     //background-image: url(./img/bg-img-01.png);
     background-repeat: no-repeat;
@@ -2886,7 +2880,7 @@ table.dataTable {
 .doctor-box-icon {
   width: 66px;
   height: 66px;
-  background: #B1092C;
+  background: #b1092c;
   border-radius: 12px;
   margin-right: 10px;
   display: -webkit-box;
@@ -2931,7 +2925,7 @@ table.dataTable {
 }
 .border-right-bg {
   &:before {
-    content: "";
+    content: '';
     position: absolute;
     background: rgba(46, 55, 164, 0.2);
     height: 44px;
@@ -3088,7 +3082,7 @@ table.dataTable {
       padding-bottom: 0;
     }
     &:after {
-      content: "";
+      content: '';
       display: block;
       position: absolute;
       background-color: $background-color_23;
@@ -3441,7 +3435,7 @@ table.dataTable {
   position: relative;
   &:before {
     background-image: url(./img/icons/mass-icon.svg);
-    content: "";
+    content: '';
     position: absolute;
     width: 20px;
     height: 20px;
@@ -3514,7 +3508,7 @@ table.dataTable {
   border-radius: 50%;
   background: #00d3c7;
   &:before {
-    content: "";
+    content: '';
     top: 0px;
     right: 0px;
     width: 10px;
@@ -3576,7 +3570,7 @@ table.dataTable {
   &::before {
     background: rgba(46, 55, 164, 0.1);
     bottom: 0;
-    content: "";
+    content: '';
     left: 23px;
     position: absolute;
     top: 8px;
@@ -3717,7 +3711,7 @@ table.dataTable {
         border-left: 0;
         border-bottom: 1px solid #171717;
         border-right: 1px solid #171717;
-        content: "";
+        content: '';
         height: 6px;
         display: inline-block;
         pointer-events: none;
@@ -3970,7 +3964,7 @@ table.dataTable {
     padding: 10px 20px;
     margin-bottom: 20px;
     &:hover {
-      background: #B1092C;
+      background: #b1092c;
       .user-titles {
         h5 {
           color: $color_35;
@@ -4086,7 +4080,7 @@ table.dataTable {
 .chat-user-count {
   margin-left: auto;
   span {
-    background: #B1092C;
+    background: #b1092c;
     border-radius: 50px;
     width: 15px;
     height: 15px;
@@ -4361,7 +4355,7 @@ table.dataTable {
   }
 }
 .inputgroups {
-  input[type="text"] {
+  input[type='text'] {
     width: 100%;
     height: 52px;
     padding-left: 32px;
@@ -4558,8 +4552,8 @@ table.dataTable {
       }
       &:hover {
         a {
-          background: #B1092C;
-          border: 1px solid #B1092C;
+          background: #b1092c;
+          border: 1px solid #b1092c;
         }
         img {
           filter: invert(1) brightness(100);
@@ -5024,23 +5018,23 @@ a.voice-icon {
             filter: invert(1) brightness(100);
           }
           opacity: 0.8;
-          background: #B1092C;
+          background: #b1092c;
         }
       }
       > a.showChatList.active {
-        background: #B1092C;
+        background: #b1092c;
       }
       > a.showInviteList.active {
-        background: #B1092C;
+        background: #b1092c;
       }
       > a.hand-raise.active {
-        background: #B1092C;
+        background: #b1092c;
       }
       > a.mute-bt.stop {
-        background: #B1092C;
+        background: #b1092c;
       }
       > a.mute-video.stop {
-        background: #B1092C;
+        background: #b1092c;
         .feather-video-off {
           filter: invert(1) brightness(100);
         }
@@ -5068,7 +5062,7 @@ a.voice-icon {
     a {
       &:hover {
         opacity: 0.8;
-        background: #B1092C;
+        background: #b1092c;
       }
       width: 80px;
       height: 50px;
@@ -5087,7 +5081,7 @@ a.voice-icon {
       color: $color_44;
     }
     a.record-icon.active {
-      background: #B1092C;
+      background: #b1092c;
     }
     a.share-icon {
       background: #eb4132;
@@ -5197,7 +5191,7 @@ a.voice-icon {
       width: 100%;
       height: 100%;
       background: rgba(0, 0, 0, 0.7);
-      content: "";
+      content: '';
       border-radius: 10px;
       opacity: 0;
       transition: opacity 0.3s linear;
@@ -5346,7 +5340,7 @@ a.voice-icon {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.7);
-    content: "";
+    content: '';
     border-radius: 10px;
     opacity: 0;
     transition: opacity 0.3s linear;
@@ -5730,8 +5724,7 @@ a.voice-icon {
         rgba(255, 255, 255, 0) 160.66%
       ),
       rgba(255, 255, 255, 0.8);
-    box-shadow: 0px 4px 9px #e1ecff,
-      inset 0px 0px 15px rgba(255, 255, 255, 0.35);
+    box-shadow: 0px 4px 9px #e1ecff, inset 0px 0px 15px rgba(255, 255, 255, 0.35);
     backdrop-filter: blur(5px);
     border-radius: 5px;
     .dropdown-item {
@@ -5759,7 +5752,7 @@ a.voice-icon {
     border-radius: 4px;
     width: 18px;
     height: 18px;
-    &:checked[type="checkbox"] {
+    &:checked[type='checkbox'] {
       background-color: $background-color_28;
     }
     &:focus {
@@ -6412,7 +6405,7 @@ a.voice-icon {
   &:before {
     background: #ddd;
     bottom: 0;
-    content: "";
+    content: '';
     left: 8px;
     position: absolute;
     top: 8px;
@@ -6625,7 +6618,7 @@ a.voice-icon {
   }
 }
 .material-switch {
-  > input[type="checkbox"] {
+  > input[type='checkbox'] {
     display: none;
     &:checked {
       + {
@@ -6651,7 +6644,7 @@ a.voice-icon {
       background: rgb(0, 0, 0);
       box-shadow: inset 0px 0px 10px rgba(0, 0, 0, 0.5);
       border-radius: 8px;
-      content: "";
+      content: '';
       height: 16px;
       margin-top: -8px;
       position: absolute;
@@ -6663,7 +6656,7 @@ a.voice-icon {
       background: rgb(255, 255, 255);
       border-radius: 16px;
       box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.3);
-      content: "";
+      content: '';
       height: 24px;
       left: -4px;
       margin-top: -8px;
@@ -6939,7 +6932,7 @@ html.menu-opened {
   }
   .multipleSelection {
     .selectBox {
-      border: 2px solid #B1092C;
+      border: 2px solid #b1092c;
       border-radius: 6px;
     }
   }
@@ -6998,7 +6991,7 @@ html.menu-opened {
       border: 7px solid #f2ecff;
       border-color: $border-color_11;
       box-shadow: -2px 2px 2px -1px rgb(0 0 0 / 10%);
-      content: "";
+      content: '';
       left: 30px;
       position: absolute;
       top: 0;
@@ -7054,7 +7047,7 @@ html.menu-opened {
       border: 7px solid #f2ecff;
       border-color: $border-color_11;
       box-shadow: -2px 2px 2px -1px rgb(0 0 0 / 10%);
-      content: "";
+      content: '';
       left: 30px;
       position: absolute;
       top: 0;
@@ -7162,7 +7155,7 @@ html.menu-opened {
     -ms-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
     &::after {
-      content: "\f00c";
+      content: '\f00c';
       font-family: $font-family_5;
       font-weight: 900;
       position: absolute;
@@ -7198,14 +7191,14 @@ html.menu-opened {
     font-weight: 600;
     color: $color_17;
     background: #ffffff;
-    border: 2px solid #B1092C;
+    border: 2px solid #b1092c;
     border-radius: 8px;
     width: 100%;
     padding: 11px 0;
     &:hover {
       color: $color_35;
-      background: #B1092C;
-      border: 2px solid #B1092C;
+      background: #b1092c;
+      border: 2px solid #b1092c;
       img {
         filter: invert(0) brightness(100);
       }
@@ -7277,7 +7270,7 @@ html.menu-opened {
       margin-right: 36px;
       a.active {
         color: $color_17;
-        border-bottom: 2px solid #B1092C;
+        border-bottom: 2px solid #b1092c;
       }
       a {
         font-weight: 500;
@@ -7313,7 +7306,7 @@ html.menu-opened {
     background-color: $background-color_11;
     padding: 12px 0;
     min-width: 167px;
-    border: 1px solid #B1092C;
+    border: 1px solid #b1092c;
     border-radius: 6px;
     display: -webkit-box;
     display: -ms-flexbox;
@@ -7558,7 +7551,7 @@ li.breadcrumb-item.invoices-breadcrumb-item {
     }
   }
   padding: 15px;
-  input[type="checkbox"] {
+  input[type='checkbox'] {
     display: none;
   }
 }
@@ -7590,14 +7583,14 @@ h2.card-middle-avatar {
   width: 266px;
   border-radius: 4px;
   padding: 15px;
-  background: #B1092C;
+  background: #b1092c;
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 266px;
   border-radius: 4px;
   padding: 15px;
-  background: #B1092C;
+  background: #b1092c;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -7633,7 +7626,7 @@ h2.card-middle-avatar {
   height: 50px;
   .upload {
     position: absolute;
-    background: #B1092C;
+    background: #b1092c;
     border-radius: 4px;
     right: 6px;
     top: 8px;
@@ -7721,7 +7714,7 @@ h2.card-middle-avatar {
   .upload {
     position: absolute;
     z-index: 11;
-    background: #B1092C;
+    background: #b1092c;
     border-radius: 5px;
     right: 2px;
     top: 1.5px;
@@ -7738,7 +7731,7 @@ h2.card-middle-avatar {
 .nav-tabs.menu-tabs {
   .nav-link {
     &:hover {
-      background: #B1092C;
+      background: #b1092c;
       color: $color_16;
     }
     position: relative;
@@ -7762,7 +7755,7 @@ h2.card-middle-avatar {
   .nav-item.active {
     .nav-link {
       color: $color_16;
-      background: #B1092C;
+      background: #b1092c;
     }
   }
 }
@@ -7924,7 +7917,7 @@ a.btn.add-links {
     -ms-flex-pack: center;
     &:hover {
       border: 0;
-      background: #B1092C;
+      background: #b1092c;
       transition: all 0.5s ease;
       -moz-transition: all 0.5s ease;
       -o-transition: all 0.5s ease;
@@ -8184,16 +8177,16 @@ a.status-grey {
     background: rgba(51, 52, 72, 0.05);
     color: $color_1;
     &:hover {
-      background: #B1092C;
+      background: #b1092c;
       color: $color_16;
-      border: 1px solid #B1092C;
+      border: 1px solid #b1092c;
     }
   }
 }
 .calendar-icon {
   &:after {
     color: $color_1;
-    content: "\f073";
+    content: '\f073';
     display: block;
     font-family: $font-family_6;
     font-size: 16px;
@@ -8324,8 +8317,8 @@ a.status-grey {
     padding: 9px 15px;
   }
   .follow-btns {
-    background: #B1092C;
-    border: 1px solid #B1092C;
+    background: #b1092c;
+    border: 1px solid #b1092c;
     margin-right: 15px;
     &:hover {
       background: #00d3c7;
@@ -8336,8 +8329,8 @@ a.status-grey {
     background: #00d3c7;
     border: 1px solid #00d3c7;
     &:hover {
-      background: #B1092C;
-      border: 1px solid #B1092C;
+      background: #b1092c;
+      border: 1px solid #b1092c;
     }
   }
 }
@@ -8444,7 +8437,7 @@ a.status-grey {
   }
 }
 .bg-operations {
-  background: #B1092C;
+  background: #b1092c;
 }
 .bg-statistics {
   background: #00d3c7;
@@ -8526,7 +8519,7 @@ a.status-grey {
   label.file-upload {
     position: relative;
     overflow: hidden;
-    input[type="file"] {
+    input[type='file'] {
       position: absolute;
       top: 0;
       right: 0;
@@ -8590,8 +8583,8 @@ a.status-grey {
       a.active {
         &::after {
           position: absolute;
-          content: "";
-          background: #B1092C;
+          content: '';
+          background: #b1092c;
           width: 100%;
           height: 4px;
           left: 0;
@@ -8601,8 +8594,8 @@ a.status-grey {
         .set-about-icon {
           background: rgba(46, 55, 164, 0.05);
           img {
-            filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg)
-              brightness(50%) contrast(340%);
+            filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg) brightness(50%)
+              contrast(340%);
           }
         }
       }
@@ -8610,8 +8603,8 @@ a.status-grey {
         &:hover {
           &::after {
             position: absolute;
-            content: "";
-            background: #B1092C;
+            content: '';
+            background: #b1092c;
             width: 100%;
             height: 4px;
             left: 0;
@@ -8621,8 +8614,8 @@ a.status-grey {
           .set-about-icon {
             background: rgba(46, 55, 164, 0.05);
             img {
-              filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg)
-                brightness(50%) contrast(340%);
+              filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg) brightness(50%)
+                contrast(340%);
             }
           }
         }
@@ -8830,10 +8823,10 @@ a.status-grey {
   width: 15px;
 }
 .table-inbox {
-  input[type="radio"] {
+  input[type='radio'] {
     cursor: pointer;
   }
-  input[type="checkbox"] {
+  input[type='checkbox'] {
     cursor: pointer;
   }
   .starred.fa-star {
@@ -9453,7 +9446,7 @@ blockquote {
   border-radius: 8px;
   line-height: 30px;
   .badge {
-    [data-role="remove"] {
+    [data-role='remove'] {
       &:hover {
         box-shadow: inherit;
         color: $color_62;
@@ -9731,8 +9724,8 @@ blockquote {
     a {
       &:hover {
         img {
-          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg)
-            brightness(50%) contrast(340%);
+          filter: invert(13%) sepia(85%) saturate(7478%) hue-rotate(266deg) brightness(50%)
+            contrast(340%);
         }
       }
     }
@@ -10156,7 +10149,7 @@ blockquote {
       height: 20px;
       font-size: 10px;
       margin-right: 10px;
-      background: #B1092C;
+      background: #b1092c;
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
@@ -10214,7 +10207,7 @@ blockquote {
     position: relative;
   }
   .save-invoice-btn {
-    background: #B1092C;
+    background: #b1092c;
   }
 }
 .check {
@@ -10224,7 +10217,7 @@ blockquote {
         background-color: $background-color_3;
         border: 1px solid #009efb;
         background-color: $background-color_11;
-        border: 1px solid #B1092C;
+        border: 1px solid #b1092c;
         &:after {
           background-color: $background-color_1;
           left: 100%;
@@ -10425,7 +10418,7 @@ blockquote {
         color: $color_63;
       }
       &::after {
-        content: "\f068";
+        content: '\f068';
         font-family: $font-family_7;
         position: absolute;
         right: 20px;
@@ -10437,7 +10430,7 @@ blockquote {
     }
     a.collapsed {
       &::after {
-        content: "\f067";
+        content: '\f067';
         font-family: $font-family_7;
         position: absolute;
         right: 20px;
@@ -10545,7 +10538,7 @@ blockquote {
     color: $color_87;
     display: block;
   }
-  input[type="file"] {
+  input[type='file'] {
     position: absolute;
     left: 0;
     top: 0;
@@ -10560,7 +10553,7 @@ blockquote {
 }
 .checktoggles {
   &:after {
-    content: " ";
+    content: ' ';
     display: block;
     position: absolute;
     top: 50%;
@@ -10647,7 +10640,7 @@ td.add-remove {
     background: #1b2559;
   }
   .bank-save-btn {
-    background: #B1092C;
+    background: #b1092c;
   }
   .btn {
     min-width: 160px;
@@ -10811,7 +10804,7 @@ td.add-remove {
   }
 }
 .invoice-issues-box {
-  background: #B1092C;
+  background: #b1092c;
   border-radius: 10px;
   text-align: center;
   padding: 10px;
@@ -10852,7 +10845,7 @@ td.add-remove {
   }
 }
 .invoice-item-bg {
-  background: #B1092C;
+  background: #b1092c;
   border-radius: 10px;
   margin-top: 30px;
   margin-bottom: 30px;
@@ -10921,7 +10914,7 @@ td.add-remove {
 }
 .paid-continue-btn {
   background-color: $background-color_11;
-  border: 1px solid #B1092C;
+  border: 1px solid #b1092c;
   border-radius: 5px;
   color: $color_16;
   display: block;
@@ -10932,7 +10925,7 @@ td.add-remove {
 }
 .paid-cancel-btn {
   background-color: $background-color_1;
-  border: 1px solid #B1092C;
+  border: 1px solid #b1092c;
   border-radius: 5px;
   color: $color_17;
   display: block;
@@ -11101,11 +11094,11 @@ td.add-remove {
       height: 20px;
       width: 20px;
       background-color: $background-color_1;
-      border: 1px solid #B1092C;
+      border: 1px solid #b1092c;
       border-radius: 50%;
       &:after {
         display: block;
-        content: "";
+        content: '';
         position: absolute;
         opacity: 0;
         top: 3px;
@@ -11113,7 +11106,7 @@ td.add-remove {
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background: #B1092C;
+        background: #b1092c;
         -moz-transition: all 0.3s ease-in-out;
         -o-transition: all 0.3s ease-in-out;
         -webkit-transition: all 0.3s ease-in-out;
@@ -11127,8 +11120,8 @@ td.add-remove {
     height: 42px;
     margin-right: 6px;
     color: $color_16;
-    background: #B1092C;
-    border: 1px solid #B1092C;
+    background: #b1092c;
+    border: 1px solid #b1092c;
     border-radius: 5px;
     font-size: 20px;
     display: flex;
@@ -11140,7 +11133,7 @@ td.add-remove {
   .links-cont {
     .social-icon {
       &::after {
-        content: "";
+        content: '';
         border-top: 0.2em solid;
         border-right: 0.2em solid transparent;
         border-bottom: 0;
@@ -11260,7 +11253,7 @@ td.add-remove {
   position: relative;
   width: 48px;
   &:after {
-    content: " ";
+    content: ' ';
     display: block;
     position: absolute;
     top: 50%;
@@ -12461,7 +12454,7 @@ form {
     }
   }
   .inputgroups {
-    input[type="text"] {
+    input[type='text'] {
       padding-right: 125px;
     }
   }
@@ -12769,4 +12762,3 @@ form {
     }
   }
 }
-
