@@ -21,16 +21,33 @@ export class DataService {
   }
 
   // Usuarios registrados (paginado server-side)
-  public getUsuariosRegistrados(params?: Record<string, any>): Observable<{ data: usuarioRegistrado[]; total: number; current_page: number; per_page: number; last_page: number; }> {
-    return this.http.get<{ data: usuarioRegistrado[]; total: number; current_page: number; per_page: number; last_page: number; }>(`${environment.URL_SERVICIOS}/usuarios-registrados`, { params });
+  public getUsuariosRegistrados(
+    params?: Record<string, any>
+  ): Observable<{
+    data: usuarioRegistrado[];
+    total: number;
+    current_page: number;
+    per_page: number;
+    last_page: number;
+  }> {
+    return this.http.get<{
+      data: usuarioRegistrado[];
+      total: number;
+      current_page: number;
+      per_page: number;
+      last_page: number;
+    }>(`${environment.URL_SERVICIOS}/usuarios-registrados`, { params });
   }
 
   // Exportar primeros 1000 usuarios en CSV/XLSX
   public exportUsuariosRegistrados(format: 'csv' | 'xlsx', params?: Record<string, any>) {
-    return this.http.get(`${environment.URL_SERVICIOS}/usuarios-registrados/export/${format}` as string, {
-      params,
-      responseType: 'blob'
-    });
+    return this.http.get(
+      `${environment.URL_SERVICIOS}/usuarios-registrados/export/${format}` as string,
+      {
+        params,
+        responseType: 'blob'
+      }
+    );
   }
 
   public inactivateUser(id: number) {
@@ -148,7 +165,9 @@ export class DataService {
   }
   public getAppointmentReports(params?: Record<string, any>): Observable<apiResultFormat> {
     return this.http
-      .get<apiResultFormat>(`${environment.URL_SERVICIOS}/analytics/reports/appointments`, { params })
+      .get<apiResultFormat>(`${environment.URL_SERVICIOS}/analytics/reports/appointments`, {
+        params
+      })
       .pipe(map((res: apiResultFormat) => res));
   }
   public getAllInvoice(): Observable<apiResultFormat> {
@@ -242,7 +261,7 @@ export class DataService {
               base: routes.adminDashboard,
               permision: 'admin_dashboard',
               show_nav: true
-            }/*,
+            } /*,
             {
               menuValue: 'Doctor Dashboard',
               route: routes.doctorDashboard,
@@ -363,14 +382,14 @@ export class DataService {
           img: 'assets/img/icons/menu-icon-06.svg',
           subMenus: [
             {
-              menuValue: 'Especialidad List',
+              menuValue: 'Lista de especialidades',
               route: routes.departmentList,
               base: routes.departmentList,
               permision: 'list_specialty',
               show_nav: true
             },
             {
-              menuValue: 'Add Especialidad',
+              menuValue: 'Agregar Especialidad',
               route: routes.addDepartment,
               base: routes.addDepartment,
               permision: 'register_specialty',
