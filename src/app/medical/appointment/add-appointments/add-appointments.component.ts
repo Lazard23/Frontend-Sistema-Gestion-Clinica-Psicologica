@@ -322,8 +322,9 @@ export class AddAppointmentsComponent {
         this.surname = '';
         this.text_validation = ''; // Limpiar mensajes anteriores
 
+        console.log('respuesta', resp);
         if (resp.message) {
-          this.text_validation = 'No hay usuarios con ese carnet';
+          this.notification.showInfo(resp.message);
           this.clearForm();
           return;
         }

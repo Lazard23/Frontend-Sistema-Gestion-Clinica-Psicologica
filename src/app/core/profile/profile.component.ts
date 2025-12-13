@@ -143,6 +143,10 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private autofillFormFromPdf(data: any): void {
     console.log('Autocompletando formulario con:', data);
 
+    if (!data) {
+      return;
+    }
+
     // 1️⃣ Rellenar Modalidad
     if (data.modalidad?.toLowerCase() === 'distancia') {
       this.modality = 1; // En línea
@@ -366,13 +370,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
       // ✅ Espera a que uploadPdf() termine y guarde los datos
 
       console.log('esto ex', this.pdfData);
-
-      if (!this.pdfResult || !this.pdfResult.isDateValid) {
-        this.notification.showError(
-          'El comprobante que ha subido no es válido o está fuera del ciclo activo.'
-        );
-        return;
-      }
     }
 
     // Datos generales
