@@ -613,10 +613,19 @@ export class AddAppointmentsComponent {
         this.clearFormAfterSuccess();
       },
       (error: any) => {
-        console.log('Error al registrar la cita:', error);
-        this.notification.showError(
-          'Error al registrar la cita. Verifica que no hayas llevado ya esas materias.'
-        );
+        console.error('Error al registrar la cita:', error);
+
+        let errorMessage = 'Ocurrió un error al intentar registrar la cita.';
+
+        if (error.error) {
+          if (error.error.message) {
+            errorMessage = error.error.message;
+          } else if (typeof error.error === 'string') {
+            errorMessage = error.error;
+          }
+        }
+
+        this.notification.showError(errorMessage);
       }
     );
   }
