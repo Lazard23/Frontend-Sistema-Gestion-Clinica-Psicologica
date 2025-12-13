@@ -532,7 +532,7 @@
                       <tbody>
                         <tr *ngFor="let appointment of appointmentList; let i = index">
                           <td>{{ i + 1 }}</td>
-                          <td>{{ appointment.doctor.full_name }}</td>
+                          <td>{{ appointment.doctor?.full_name || 'Sin asignar' }}</td>
                           <td>{{ appointment.specialitie.name }}</td>
                           <td>{{ appointment.date_appointment }}</td>
                           <td>{{ appointment.updated_at }}</td>

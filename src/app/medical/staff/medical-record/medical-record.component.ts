@@ -188,22 +188,22 @@ export class MedicalRecordComponent {
   }
 
   onDateChange() {
-  this.clearTimeSelection();
-  this.clearDoctorsData();
-}
+    this.clearTimeSelection();
+    this.clearDoctorsData();
+  }
 
-// Método para limpiar solo la selección de horarios
-clearTimeSelection() {
-  this.selected_segment_hour = null;
-  this.DOCTOR_SELECTED = null;
-}
+  // Método para limpiar solo la selección de horarios
+  clearTimeSelection() {
+    this.selected_segment_hour = null;
+    this.DOCTOR_SELECTED = null;
+  }
 
-// Método para limpiar datos de doctores
-clearDoctorsData() {
-  this.DOCTORS = [];
-  this.text_validation = '';
-  this.activeFilter = '';
-}
+  // Método para limpiar datos de doctores
+  clearDoctorsData() {
+    this.DOCTORS = [];
+    this.text_validation = '';
+    this.activeFilter = '';
+  }
 
   showNewAppointmentForm(): void {
     this.showNewAppointment = true;
@@ -380,8 +380,8 @@ clearDoctorsData() {
     this.hour = null;
     this.specialitie_id = null;
     this.appointment_modality = 1;
-    this.clearDoctorsData(); 
-    this.clearTimeSelection(); 
+    this.clearDoctorsData();
+    this.clearTimeSelection();
     this.activeFilter = '';
   }
 
@@ -427,6 +427,7 @@ clearDoctorsData() {
     }
 
     // Preparar mensaje de confirmación
+    console.log(this.DOCTOR_SELECTED);
     const doctorName = this.DOCTOR_SELECTED.doctor.full_name;
     const selectedTime = `${this.selected_segment_hour.format_segment.format_hour_start} - ${this.selected_segment_hour.format_segment.format_hour_end}`;
     const confirmMessage = `¿Está seguro que quiere registrar la cita con el psicólogo ${doctorName} para el ${this.formatDate(
@@ -467,7 +468,19 @@ clearDoctorsData() {
         this.loadAppointments(); // Recargar lista de citas
       },
       (error: any) => {
-        this.notificationService.showError('Error al registrar la cita.');
+        console.error('Error al registrar:', error);
+
+        let errorMessage = 'Error al registrar la cita.';
+
+        if (error.error) {
+          if (error.error.message) {
+            errorMessage = error.error.message;
+          } else if (typeof error.error === 'string') {
+            errorMessage = error.error;
+          }
+        }
+
+        this.notificationService.showError(errorMessage);
       }
     );
   }
