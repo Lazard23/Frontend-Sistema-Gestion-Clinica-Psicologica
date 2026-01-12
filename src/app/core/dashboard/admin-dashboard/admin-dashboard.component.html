@@ -293,7 +293,16 @@
                 <div class="col-12">
                     <div class="card w-100">
                         <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Filtrar por año:</label>
+                                    <select class="form-select" [(ngModel)]="selectedValue" (change)="onYearChange()">
+                                        <option *ngFor="let year of availableYears" [value]="year">{{ year }}</option>
+                                    </select>
+                                </div>
+                            </div>
                             <apx-chart
+                                *ngIf="showAreaChart"
                                 [series]="chartOptionsAreaMeses.series!"
                                 [chart]="chartOptionsAreaMeses.chart!"
                                 [xaxis]="chartOptionsAreaMeses.xaxis!"

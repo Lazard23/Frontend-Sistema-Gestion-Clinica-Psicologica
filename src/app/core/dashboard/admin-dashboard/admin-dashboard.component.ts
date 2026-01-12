@@ -169,6 +169,8 @@ export class AdminDashboardComponent {
   public selectedValue : string = "2025";
   public selectedMonth : string = "ENERO";
   @ViewChild('chart') chart!: ChartComponent;
+  public showAreaChart = false;
+  public availableYears: number[] = [];
   public chartOptionsOne: Partial<ChartOptions>;
   public chartOptionsOneTwo: Partial<ChartOptionsTwo>;
   
@@ -375,7 +377,16 @@ export class AdminDashboardComponent {
     };
     this.recentPatients = this.data.recentPatients;
     this.upcomingAppointments = this.data.upcomingAppointments;
+    this.initAvailableYears();
 
+  }
+
+  private initAvailableYears(): void {
+    const currentYear = new Date().getFullYear();
+    this.availableYears = [];
+    for (let year = 2025; year <= currentYear; year++) {
+      this.availableYears.push(year);
+    }
   }
 
   ngOnInit(): void {
@@ -408,9 +419,10 @@ export class AdminDashboardComponent {
       }
 
         // DOCTOR (psicología)
-        if (this.user.roles.includes('Doctor psicologia') || this.user.permissions.includes('doctor_dashboard')) {
+         if (this.user.roles.includes('Doctor psicologia') || this.user.permissions.includes('doctor_dashboard')) {
           const now   = new Date();
           const month = now.getMonth() + 1;
+          this.showAreaChart = true;
           this.dashboardService.dashboardDoctor({ year: this.selectedValue }).subscribe((resp: any) => {
             this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);            // Gráfico de modalidad
             this.updateModalityBarFromAPI(resp?.appointments_by_modality_month ?? []); //citas atendidas por modalidad (en linea o presencial)
@@ -518,6 +530,19 @@ export class AdminDashboardComponent {
         position: 'top'
       }
     };
+  }
+
+  public onYearChange(): void {
+    this.showAreaChart = false;
+    setTimeout(() => {
+      this.dashboardService.dashboardDoctor({ year: this.selectedValue }).subscribe((resp: any) => {
+        this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);
+        this.updateModalityBarFromAPI(resp?.appointments_by_modality_month ?? []);
+        this.updateGenderPieFromAPI(resp?.gender_stats);
+        this.updateDoctorFrequencyArea(resp?.appointments_frequency_year ?? []);
+        this.showAreaChart = true;
+      });
+    }, 0);
   }
 
   descargarExcel() {
@@ -984,6 +1009,10 @@ export class AdminDashboardComponent {
       subtitle: { text: 'Total / Atendidas / Pendientes', align: 'left' },
       legend: { horizontalAlign: 'left' },
     };
+
+     // Force re-render
+      this.showAreaChart = false;
+      setTimeout(() => this.showAreaChart = true, 0);
   }
 
   // Función para actualizar el gráfico de citas por facultad
