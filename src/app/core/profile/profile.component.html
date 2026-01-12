@@ -1,4 +1,3 @@
-<!-- profile.component.html -->
 <div class="page-wrapper">
   <div class="content">
     <div class="row">
@@ -42,7 +41,7 @@
                 <div class="col-md-5">
                   <div class="profile-info-left">
                     <h3 class="user-name m-t-0 mb-0">{{ user?.name }}</h3>
-                    <small class="text-muted">{{ user?.role }}</small>
+                     <small class="text-muted">{{ user?.roles?.join(', ') || 'Sin rol asignado' }}</small>
                     <div class="staff-id">ID : {{ user?.id }}</div>
                     <!-- Indicador de actualización pendiente -->
                     <div *ngIf="mandatoryUpdate" class="mt-2">
@@ -330,10 +329,10 @@
                   <strong>Email:</strong>
                   {{ user?.email }}
                 </p>
-                <p>
-                  <strong>Rol:</strong>
-                  {{ user?.role }}
-                </p>
+                 <p>
+                   <strong>Rol:</strong>
+                   {{ user?.roles?.join(', ') || 'Sin rol asignado' }}
+                 </p>
               </div>
             </div>
           </div>
