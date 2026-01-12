@@ -175,14 +175,14 @@
                             disabled: currentPage === 1
                           }"
                         >
-                          <a
-                            (click)="getMoreData('previous')"
-                            class="page-link"
-                            href="javascript:void(0);"
-                            tabindex="-1"
-                          >
-                            Previous
-                          </a>
+                           <a
+                             (click)="getMoreData('previous')"
+                             class="page-link"
+                             href="javascript:void(0);"
+                             tabindex="-1"
+                           >
+                             Anterior
+                           </a>
                         </li>
 
                         <ng-container *ngFor="let item of pageNumberArray; let i = index">
@@ -238,13 +238,13 @@
                               specialitiesList.length === 0
                           }"
                         >
-                          <a
-                            (click)="getMoreData('next')"
-                            class="page-link"
-                            href="javascript:void(0);"
-                          >
-                            Next
-                          </a>
+                           <a
+                             (click)="getMoreData('next')"
+                             class="page-link"
+                             href="javascript:void(0);"
+                           >
+                             Siguiente
+                           </a>
                         </li>
                       </ul>
                     </div>
