@@ -328,20 +328,24 @@
                     <div class="col-12 py-4">
                       <h5 class="section-title mb-0">Información Médica</h5>
                     </div>
-                    <div class="form-group local-forms">
-                      <label>
-                        Motivo de la consulta
-                        <span class="login-danger">*</span>
-                      </label>
-                      <textarea
-                        class="form-control"
-                        [(ngModel)]="description"
-                        name="description"
-                        rows="4"
-                        cols="30"
-                        placeholder="Describe el motivo de la consulta..."
-                      ></textarea>
-                    </div>
+                      <div class="form-group local-forms">
+                        <label>
+                          Motivo de la consulta
+                          <span class="login-danger">*</span>
+                        </label>
+                        <textarea
+                          class="form-control"
+                          [(ngModel)]="description"
+                          name="description"
+                          rows="4"
+                          cols="30"
+                          placeholder="Describe el motivo de la consulta..."
+                          maxlength="1000"
+                        ></textarea>
+                        <small class="text-muted text-end d-block mt-1">
+                          {{ description?.length || 0 }}/1000 caracteres
+                        </small>
+                      </div>
                   </div>
                 </div>
 

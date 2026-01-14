@@ -179,7 +179,7 @@ export class AtencionMedicalComponent {
   }
 
   async save(): Promise<void> {
-    if (!this.description || this.medical.lenght == 0) {
+    if (!this.description || this.medical.length == 0) {
       this.text_validation = 'ES NECESARIO INGRESAR UN DIAGNOSTICO';
       return;
     }
