@@ -480,6 +480,11 @@ export class MedicalRecordComponent {
           }
         }
 
+        // Personalizar mensaje de error sobre materias para que sea claro en contexto de cita
+        if (errorMessage.includes('materias')) {
+          errorMessage = 'Error al registrar la cita. El paciente ya ha cursado esas materias.';
+        }
+
         this.notificationService.showError(errorMessage);
       }
     );
