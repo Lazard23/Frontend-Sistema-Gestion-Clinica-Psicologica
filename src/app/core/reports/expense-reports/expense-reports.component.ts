@@ -215,6 +215,11 @@ export class ExpenseReportsComponent implements OnInit{
 
   private filteredData(): exponsesreport[] {
     // Aplica filtros en memoria para alimentar las tarjetas/gráficos
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const by = this.selectedValue && this.selectedValue !== 'Select Purchase by' ? this.selectedValue : undefined;
     const from = this.fromDate ? new Date(this.fromDate.setHours(0,0,0,0)) : undefined;
     const to = this.toDate ? new Date(this.toDate.setHours(23,59,59,999)) : undefined;
@@ -228,6 +233,11 @@ export class ExpenseReportsComponent implements OnInit{
   }
 
   private applyFiltersAndBuildCharts(): void {
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const data = this.filteredData();
     // Tendencia por fecha (suma de montos)
     const byDateMap = new Map<string, number>();

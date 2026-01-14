@@ -51,6 +51,11 @@ export class CitasFranjaComponent implements OnInit {
 
   refresh(): void {
     this.isLoading = true;
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     let params = new HttpParams();
     if (this.fromDate) params = params.set('from', this.fromDate.toISOString().slice(0, 10));
     if (this.toDate) params = params.set('to', this.toDate.toISOString().slice(0, 10));
@@ -73,6 +78,11 @@ export class CitasFranjaComponent implements OnInit {
   }
 
   exportXLS(): void {
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const params: { from?: string; to?: string } = {};
     if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
     if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);

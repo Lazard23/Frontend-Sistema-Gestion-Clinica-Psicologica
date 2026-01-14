@@ -38,6 +38,11 @@ export class CitasModalidadComponent implements OnInit {
 
   refresh(): void {
     this.isLoading = true;
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     let params = new HttpParams();
     if (this.fromDate) params = params.set('from', this.fromDate.toISOString().slice(0, 10));
     if (this.toDate) params = params.set('to', this.toDate.toISOString().slice(0, 10));
@@ -58,6 +63,11 @@ export class CitasModalidadComponent implements OnInit {
   }
 
   exportModality() {
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const fromDate = this.fromDate ? this.fromDate.toISOString().slice(0, 10) : '';
     const toDate = this.toDate ? this.toDate.toISOString().slice(0, 10) : '';
     const url = environment.URL_SERVICIOS + `/appointment/modality?from=${fromDate}&to=${toDate}`;

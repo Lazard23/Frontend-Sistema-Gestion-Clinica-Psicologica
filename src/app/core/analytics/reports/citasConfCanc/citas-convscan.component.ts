@@ -80,6 +80,11 @@ export class CitasConvscanComponent implements OnInit {
 
   refresh(): void {
     this.isLoading = true;
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const params: any = {};
     if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
     if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
@@ -104,6 +109,11 @@ export class CitasConvscanComponent implements OnInit {
   }
 
   exportConfirmedVsCancelled() {
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const params: { from?: string; to?: string } = {};
     if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
     if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);

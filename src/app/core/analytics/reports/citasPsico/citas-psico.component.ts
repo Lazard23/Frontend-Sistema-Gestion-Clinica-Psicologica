@@ -38,6 +38,11 @@ export class CitasPsicoComponent implements OnInit {
   refresh(): void {
     this.isLoading = true;
     this.top = Math.max(1, this.top);
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const params: any = { top: this.top };
     if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
     if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
@@ -64,6 +69,11 @@ export class CitasPsicoComponent implements OnInit {
 
     exportXLS(): void {
     this.top = Math.max(1, this.top);
+    if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
+      const temp = this.fromDate;
+      this.fromDate = this.toDate;
+      this.toDate = temp;
+    }
     const params: any = { top: this.top };
     if (this.fromDate) params.from = this.fromDate.toISOString().slice(0, 10);
     if (this.toDate) params.to = this.toDate.toISOString().slice(0, 10);
