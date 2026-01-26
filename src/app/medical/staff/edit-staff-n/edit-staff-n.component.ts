@@ -126,16 +126,29 @@ export class EditStaffNComponent {
   }
 
   validateMemberForm(): boolean {
+
+    const textPattern = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
     if (!this.newFamilyMember.name.trim()) {
       this.notificationService.showWarning('El nombre es obligatorio');
       return false;
     }
+
+    if (!textPattern.test(this.newFamilyMember.name)) {
+      this.notificationService.showWarning('El nombre solo puede contener letras y espacios');
+      return false;
+    }
+
     if (this.newFamilyMember.age < 0 || this.newFamilyMember.age > 120) {
       this.notificationService.showWarning('Ingrese una edad válida (0-120 años)');
       return false;
     }
     if (!this.newFamilyMember.occupation.trim()) {
       this.notificationService.showWarning('La ocupación es obligatoria');
+      return false;
+    }
+
+    if (!textPattern.test(this.newFamilyMember.occupation)) {
+      this.notificationService.showWarning('La ocupación solo puede contener letras y espacios');
       return false;
     }
 
