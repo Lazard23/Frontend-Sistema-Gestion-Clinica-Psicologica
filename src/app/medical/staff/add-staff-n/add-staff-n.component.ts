@@ -97,6 +97,28 @@ export class AddStaffNComponent {
       this.notificationService.showWarning('La ocupación es obligatoria');
       return false;
     }
+
+    const uniqueRelationships = ['Padre', 'Madre', 'Cónyuge'];
+    const currentRelationship = this.newFamilyMember.relationship;
+
+    // Si el parentesco seleccionado es uno de los restringidos
+    if (uniqueRelationships.includes(currentRelationship)) {
+      
+      // Buscamos si ya existe alguien con ese parentesco
+      const duplicateExists = this.familyMembers.some((member, index) => {
+        if (this.editingMemberIndex >= 0 && index === this.editingMemberIndex) {
+          return false;
+        }
+        // Comparamos el parentesco
+        return member.relationship === currentRelationship;
+      });
+
+      if (duplicateExists) {
+        this.notificationService.showWarning(`Ya existe un familiar registrado como ${currentRelationship}. Solo se permite uno.`);
+        return false;
+      }
+    }
+
     return true;
   }
 
