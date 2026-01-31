@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { routes } from 'src/app/shared/routes/routes';
 import { ReportService } from '../../../core/dashboard/service/report.service';
 import { ApexNoData } from 'ng-apexcharts';
@@ -230,7 +230,12 @@ export class AdminDashboardComponent {
     return Object.keys(this.appointments_by_month);
   }
 
-  constructor(public data : DataService,public dashboardService: DashboardService,private reportService: ReportService) {
+  constructor(
+    public data : DataService,
+    public dashboardService: DashboardService,
+    private reportService: ReportService,
+    private cdr: ChangeDetectorRef
+  ) {
     this.chartOptionsOne = {
       chart: {
         height: 230,
@@ -532,17 +537,25 @@ export class AdminDashboardComponent {
     };
   }
 
+  ngAfterViewInit(): void {
+    // Asegurar que el gráfico de área se renderice correctamente cuando la vista esté lista
+    if (this.showAreaChart) {
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 200);
+    }
+  }
+
   public onYearChange(): void {
     this.showAreaChart = false;
-    setTimeout(() => {
-      this.dashboardService.dashboardDoctor({ year: this.selectedValue }).subscribe((resp: any) => {
-        this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);
-        this.updateModalityBarFromAPI(resp?.appointments_by_modality_month ?? []);
-        this.updateGenderPieFromAPI(resp?.gender_stats);
-        this.updateDoctorFrequencyArea(resp?.appointments_frequency_year ?? []);
-        this.showAreaChart = true;
-      });
-    }, 0);
+    this.cdr.detectChanges();
+    
+    this.dashboardService.dashboardDoctor({ year: this.selectedValue }).subscribe((resp: any) => {
+      this.updateDoctorAppointmentsChart(resp?.appointments_stats ?? []);
+      this.updateModalityBarFromAPI(resp?.appointments_by_modality_month ?? []);
+      this.updateGenderPieFromAPI(resp?.gender_stats);
+      this.updateDoctorFrequencyArea(resp?.appointments_frequency_year ?? []);
+    });
   }
 
   descargarExcel() {
@@ -987,6 +1000,10 @@ export class AdminDashboardComponent {
       }
     });
 
+    // Primero ocultamos el gráfico
+    this.showAreaChart = false;
+    
+    // Actualizamos los datos
     this.chartOptionsAreaMeses = {
       ...this.chartOptionsAreaMeses,
       series: [
@@ -1010,9 +1027,12 @@ export class AdminDashboardComponent {
       legend: { horizontalAlign: 'left' },
     };
 
-     // Force re-render
-      this.showAreaChart = false;
-      setTimeout(() => this.showAreaChart = true, 0);
+    // Forzar re-render con un timeout más largo para asegurar que Angular procese los cambios
+    setTimeout(() => {
+      this.showAreaChart = true;
+      // Forzar la detección de cambios para asegurar que el gráfico se renderice
+      this.cdr.detectChanges();
+    }, 150);
   }
 
   // Función para actualizar el gráfico de citas por facultad

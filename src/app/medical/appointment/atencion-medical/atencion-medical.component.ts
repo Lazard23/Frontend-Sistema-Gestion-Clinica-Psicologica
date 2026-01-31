@@ -6,6 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 import { Location } from '@angular/common';
 import { AuthService } from 'src/app/shared/auth/auth.service';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-atencion-medical',
@@ -45,6 +46,11 @@ export class AtencionMedicalComponent {
   public loadingHistory: boolean = false;
   public selectedHistoryItem: any = null;
 
+  // Constantes de validación
+  private readonly MAX_DESCRIPTION_LENGTH = 1000;
+  private readonly MAX_MEDICAL_NAME_LENGTH = 200;
+  private readonly MAX_MEDICAL_USE_LENGTH = 500;
+
   constructor(
     public appointmentService: AppointmentService,
     public activedRoute: ActivatedRoute,
@@ -52,7 +58,8 @@ export class AtencionMedicalComponent {
     private dialog: MatDialog,
     private router: Router,
     private location: Location,
-    private authService: AuthService
+    private authService: AuthService,
+    private validationService: ValidationService
   ) {}
 
   ngOnInit(): void {
@@ -186,6 +193,26 @@ export class AtencionMedicalComponent {
       return;
     }
 
+    // Validar longitud máxima del nombre del medicamento
+    const nameValidation = this.validationService.validateTextField(this.name_medical, {
+      fieldName: 'nombre del medicamento',
+      maxLength: this.MAX_MEDICAL_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showWarning(nameValidation.errorMessage!);
+      return;
+    }
+
+    // Validar longitud máxima del uso del medicamento
+    const usoValidation = this.validationService.validateTextField(this.uso, {
+      fieldName: 'uso del medicamento',
+      maxLength: this.MAX_MEDICAL_USE_LENGTH
+    });
+    if (!usoValidation.isValid) {
+      this.notificationService.showWarning(usoValidation.errorMessage!);
+      return;
+    }
+
     this.medical.push({
       name_medical: this.name_medical,
       uso: this.uso
@@ -219,6 +246,17 @@ export class AtencionMedicalComponent {
   async save(): Promise<void> {
     if (!this.description || this.medical.length == 0) {
       this.text_validation = 'ES NECESARIO INGRESAR UN DIAGNOSTICO';
+      return;
+    }
+
+    // Validar longitud máxima del motivo de consulta
+    const descriptionValidation = this.validationService.validateTextField(this.description, {
+      fieldName: 'motivo de consulta',
+      required: true,
+      maxLength: this.MAX_DESCRIPTION_LENGTH
+    });
+    if (!descriptionValidation.isValid) {
+      this.notificationService.showWarning(descriptionValidation.errorMessage!);
       return;
     }
 
