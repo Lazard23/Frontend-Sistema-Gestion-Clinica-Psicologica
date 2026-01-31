@@ -19,7 +19,6 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="morning-user">
-                        <!--<h2>Bienvenido, <span>{{ user.name + ' ' + user.surname }}</span></h2>-->
                         <h2>Bienvenido, <span>{{user.surname }}</span></h2>
                         <p>¡Que tengas un buen día!</p>
                     </div>
@@ -33,18 +32,18 @@
   <!-- Stack the columns on mobile by making one full-width and the other half-width -->
     <!-- INICIO: Totales por escuela en 2 filas mejoradas y responsive -->
     <div class="row g-3 align-items-stretch">
-        <div class="col-12 col-md-8 d-flex">
+        <div class="col-12 d-flex">
             <div class="row g-3 flex-grow-1 w-100">
                 <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
                     <ng-container *ngFor="let box of [
-                        { icon: 'ing-civil.svg', label: 'Ingeniería Civil' },
-                        { icon: 'ing-electricity.svg', label: 'Ingeniería Eléctrica' },
-                        { icon: 'ing-industrial.svg', label: 'Ingeniería Industrial' },
-                        { icon: 'arquitectura.svg', label: 'Arquitectura' },
-                        { icon: 'ing-informatica.svg', label: 'Sistemas Informáticos' },
-                        { icon: 'ing-quimica.svg', label: 'Química y Alimentos' },
-                        { icon: 'ing-mecanica.svg', label: 'Ingeniería Mecánica' },
-                        { icon: 'total.svg', label: 'TOTAL' }
+                        { icon: 'ing-civil.svg', label: 'Ingeniería Civil', variable: 'civilCount' },
+                        { icon: 'ing-electricity.svg', label: 'Ingeniería Eléctrica', variable: 'electricaCount' },
+                        { icon: 'ing-industrial.svg', label: 'Ingeniería Industrial', variable: 'industrialCount' },
+                        { icon: 'arquitectura.svg', label: 'Arquitectura', variable: 'arquitecturaCount' },
+                        { icon: 'ing-informatica.svg', label: 'Sistemas Informáticos', variable: 'sistemasCount' },
+                        { icon: 'ing-quimica.svg', label: 'Química y Alimentos', variable: 'quimicaCount' },
+                        { icon: 'ing-mecanica.svg', label: 'Ingeniería Mecánica', variable: 'mecanicaCount' },
+                        { icon: 'total.svg', label: 'TOTAL', variable: 'total' }
                     ]; let i = index">
                         <div class="col-12 col-sm-6 col-lg-3 d-flex align-items-stretch">
                             <div class="dash-widget small-card w-100 h-100">
@@ -55,13 +54,11 @@
                                     <h4 class="mb-0">{{ box.label }}</h4>
                                 </div>
                                 <div class="dash-content dash-count text-center">
-                                    <div class="dash-content dash-count text-center">
-                                        <h2>
-                                            <span class="counter-up">
-                                            {{ box.label === 'TOTAL' ? num_appointments_current : (facultyCountsMap[box.label] || 0) }}
-                                            </span>
-                                        </h2>
-                                    </div>
+                                    <h2>
+                                        <span class="counter-up">
+                                            {{ getVariableValue(box.variable) }}
+                                        </span>
+                                    </h2>
                                 </div>
                                 <div style="height: 4px; background-color: #4c98e8; width: 100%; margin-top: 60px;"></div>
                             </div>
@@ -70,24 +67,6 @@
                 </ng-container>
             </div>
         </div>
-        <ng-container *ngIf="user.roles.includes('Super-Admin') || user.permissions.includes('admin_dashboard')">
-            <div class="col-12 col-md-4 d-flex align-items-stretch">
-                <div class="card h-100 w-100">
-                    <div class="card-body d-flex align-items-center justify-content-center h-100">
-                        <div class="chart-title w-100">
-                            <div style="text-align:center">
-                                <apx-chart
-                                    [series]="chartOptionsBarSimple.series"
-                                    [chart]="chartOptionsBarSimple.chart"
-                                    [xaxis]="chartOptionsBarSimple.xaxis"
-                                    [title]="chartOptionsBarSimple.title!">
-                                </apx-chart>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </ng-container>
     </div>
     <!-- FIN: Totales por escuela -->
 
