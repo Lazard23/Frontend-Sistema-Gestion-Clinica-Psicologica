@@ -85,6 +85,14 @@ export class EditAppointmentsComponent {
 
       this.appointmentService.showAppointment(this.appointment_id).subscribe((resp: any) => {
         this.appointment_selected = resp.appointment;
+
+        // Validación de permisos: Verificar si el usuario puede ver esta cita
+        if (!this.canViewAppointment(this.appointment_selected, user)) {
+          this.notification.showError('No tiene permisos para ver esta cita. Solo puede acceder a sus propias citas.');
+          this.router.navigate(['/dashboard']);
+          return;
+        }
+
         // Datos del paciente
         this.name = this.appointment_selected.patient.name;
         this.surname = this.appointment_selected.patient.surname;
@@ -102,6 +110,32 @@ export class EditAppointmentsComponent {
         this.DOCTOR_SELECTED = { doctor: resp.appointment.doctor };
       });
     });
+  }
+
+  /**
+   * Verifica si el usuario actual puede ver la cita seleccionada
+   * - Super-Admin y Doctores pueden ver todas las citas
+   * - Estudiantes e Invitados solo pueden ver sus propias citas
+   */
+  private canViewAppointment(appointment: any, user: any): boolean {
+    // Super-Admin puede ver todo
+    if (user.roles.includes('Super-Admin')) {
+      return true;
+    }
+
+    // Doctores pueden ver citas donde son el doctor asignado
+    if (user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))) {
+      return appointment.doctor_id === user.id;
+    }
+
+    // Estudiantes e Invitados solo pueden ver sus propias citas
+    // Verificar si el patient_id de la cita coincide con el id del usuario
+    if (appointment.patient_id === user.id) {
+      return true;
+    }
+
+    // Si llegamos aquí, el usuario no tiene permisos para ver esta cita
+    return false;
   }
 
     /**

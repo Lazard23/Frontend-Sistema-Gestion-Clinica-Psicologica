@@ -5,6 +5,7 @@ import { NotificationService } from 'src/app/notification/notification.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 import { Location } from '@angular/common';
+import { AuthService } from 'src/app/shared/auth/auth.service';
 
 @Component({
   selector: 'app-atencion-medical',
@@ -50,18 +51,29 @@ export class AtencionMedicalComponent {
     public notificationService: NotificationService,
     private dialog: MatDialog,
     private router: Router,
-    private location: Location
+    private location: Location,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
+    const user = this.authService.user;
+
     this.activedRoute.params.subscribe((resp: any) => {
       this.appointment_id = resp.id;
     });
 
     this.appointmentService.showAppointment(this.appointment_id).subscribe((resp: any) => {
       this.appointment_selected = resp.appointment;
+
+      // Validación de permisos: Verificar si el usuario puede ver esta cita
+      if (!this.canViewAppointment(this.appointment_selected, user)) {
+        this.notificationService.showError('No tiene permisos para ver esta cita. Solo puede acceder a sus propias citas.');
+        this.router.navigate(['/dashboard']);
+        return;
+      }
+
       // Datos del paciente
       this.name = this.appointment_selected.patient.name;
       this.surname = this.appointment_selected.patient.surname;
@@ -84,6 +96,32 @@ export class AtencionMedicalComponent {
       this.medical = this.appointment_attention_selected.receta_medica;
       this.description = this.appointment_attention_selected.description;
     });
+  }
+
+  /**
+   * Verifica si el usuario actual puede ver la cita seleccionada
+   * - Super-Admin y Doctores pueden ver todas las citas
+   * - Estudiantes e Invitados solo pueden ver sus propias citas
+   */
+  private canViewAppointment(appointment: any, user: any): boolean {
+    // Super-Admin puede ver todo
+    if (user.roles.includes('Super-Admin')) {
+      return true;
+    }
+
+    // Doctores pueden ver citas donde son el doctor asignado
+    if (user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))) {
+      return appointment.doctor_id === user.id;
+    }
+
+    // Estudiantes e Invitados solo pueden ver sus propias citas
+    // Verificar si el patient_id de la cita coincide con el id del usuario
+    if (appointment.patient_id === user.id) {
+      return true;
+    }
+
+    // Si llegamos aquí, el usuario no tiene permisos para ver esta cita
+    return false;
   }
 
   // Método para calcular la edad

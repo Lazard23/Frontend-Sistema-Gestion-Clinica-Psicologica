@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { RoomsService } from '../service/rooms.service';
 import { AuthService } from 'src/app/shared/auth/auth.service';
 import { NotificationService } from 'src/app/notification/notification.service';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-edit-room',
@@ -25,7 +26,8 @@ export class EditRoomComponent {
     public activedRoute: ActivatedRoute,
     public roomsService: RoomsService,
     public auth: AuthService,
-    public notificationService: NotificationService
+    public notificationService: NotificationService,
+    public validationService: ValidationService
   ) {}
 
   ngOnInit(): void {
@@ -76,6 +78,12 @@ export class EditRoomComponent {
     }
     if (!this.link) {
       this.valid_form = true;
+      return;
+    }
+
+    // Validación estricta de URL
+    if (!this.validationService.isValidUrl(this.link)) {
+      this.notificationService.showError(this.validationService.getUrlErrorMessage(this.link));
       return;
     }
 
