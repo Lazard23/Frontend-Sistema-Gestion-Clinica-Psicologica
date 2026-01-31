@@ -84,12 +84,13 @@ export class ListDoctorComponent {
   }
 
   deleteUser(){
-
     this.doctorService.deleteDoctor(this.doctor_selected.id).subscribe((resp:any) => {
       console.log(resp);
-      let INDEX = this.usersList.findIndex((item:any) => item.id == this.doctor_selected.id);
+      let INDEX = this.role_generals.findIndex((item:any) => item.id == this.doctor_selected.id);
       if(INDEX != -1){
-        this.usersList.splice(INDEX,1);
+        // Soft delete: actualizar el campo deleted_at en lugar de eliminar de la lista
+        this.role_generals[INDEX].deleted_at = new Date().toISOString();
+        this.getTableDataGeneral();
 
         $('#delete_patient').hide();
         $("#delete_patient").removeClass("show");
@@ -99,7 +100,19 @@ export class ListDoctorComponent {
 
         this.doctor_selected = null;
       }
-    })
+    });
+  }
+
+  restoreDoctor(doctor:any){
+    this.doctorService.restoreDoctor(doctor.id).subscribe((resp:any) => {
+      console.log(resp);
+      let INDEX = this.role_generals.findIndex((item:any) => item.id == doctor.id);
+      if(INDEX != -1){
+        // Restaurar: limpiar el campo deleted_at
+        this.role_generals[INDEX].deleted_at = null;
+        this.getTableDataGeneral();
+      }
+    });
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public searchData(value: any): void {

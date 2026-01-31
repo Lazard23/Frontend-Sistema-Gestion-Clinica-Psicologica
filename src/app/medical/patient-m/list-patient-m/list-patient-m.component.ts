@@ -87,12 +87,12 @@ export class ListPatientMComponent {
   }
 
   deletePatient(){
-
     this.patientService.deletePatient(this.patient_selected.id).subscribe((resp:any) => {
       console.log(resp);
       let INDEX = this.patientsList.findIndex((item:any) => item.id == this.patient_selected.id);
       if(INDEX != -1){
-        this.patientsList.splice(INDEX,1);
+        // Soft delete: actualizar el campo deleted_at en lugar de eliminar de la lista
+        this.patientsList[INDEX].deleted_at = new Date().toISOString();
 
         $('#delete_patient').hide();
         $("#delete_patient").removeClass("show");
@@ -102,7 +102,18 @@ export class ListPatientMComponent {
 
         this.patient_selected = null;
       }
-    })
+    });
+  }
+
+  restorePatient(patient:any){
+    this.patientService.restorePatient(patient.id).subscribe((resp:any) => {
+      console.log(resp);
+      let INDEX = this.patientsList.findIndex((item:any) => item.id == patient.id);
+      if(INDEX != -1){
+        // Restaurar: limpiar el campo deleted_at
+        this.patientsList[INDEX].deleted_at = null;
+      }
+    });
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   public searchData() {
