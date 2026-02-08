@@ -1,0 +1,92 @@
+.filter-card {
+  margin-bottom: 20px;
+  
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.badge {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  
+  &.badge-success {
+    background-color: #28a745;
+    color: white;
+  }
+  
+  &.badge-warning {
+    background-color: #ffc107;
+    color: #000;
+  }
+  
+  &.badge-danger {
+    background-color: #dc3545;
+    color: white;
+  }
+  
+  &.badge-info {
+    background-color: #17a2b8;
+    color: white;
+  }
+  
+  &.badge-secondary {
+    background-color: #6c757d;
+    color: white;
+  }
+}
+
+.dash-widget-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  
+  &.bg-1 {
+    background: linear-gradient(135deg, #2E37A4 0%, #00D3C7 100%);
+  }
+  
+  &.bg-2 {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  }
+  
+  &.bg-3 {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+  }
+  
+  &.bg-4 {
+    background: linear-gradient(135deg, #dc3545 0%, #f44336 100%);
+  }
+}
+
+.dash-widget-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.dash-count {
+  .dash-title {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 5px;
+  }
+  
+  .dash-counts p {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+    color: #333;
+  }
+}

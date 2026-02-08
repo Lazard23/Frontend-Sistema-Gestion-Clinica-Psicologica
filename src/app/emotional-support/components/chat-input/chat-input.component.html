@@ -1,0 +1,38 @@
+<div class="chat-input-container">
+  <!-- Text Input -->
+  <div class="text-input-wrapper" *ngIf="isTextInput">
+    <textarea
+      *ngIf="step?.inputType === 'text-long'"
+      [(ngModel)]="textValue"
+      [placeholder]="inputPlaceholder"
+      class="chat-textarea"
+      rows="3"
+      (keydown.enter)="$event.preventDefault(); onSubmit()">
+    </textarea>
+    
+    <input
+      *ngIf="step?.inputType === 'text-short'"
+      type="text"
+      [(ngModel)]="textValue"
+      [placeholder]="inputPlaceholder"
+      class="chat-input"
+      (keydown.enter)="onSubmit()">
+
+    <button 
+      class="send-btn" 
+      [disabled]="!textValue.trim()"
+      (click)="onSubmit()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+
+  <!-- Select Options -->
+  <div class="select-options-wrapper" *ngIf="isSelectInput">
+    <button
+      *ngFor="let option of step?.options"
+      class="option-btn"
+      (click)="onSelectOption(option)">
+      {{ option.label }}
+    </button>
+  </div>
+</div>

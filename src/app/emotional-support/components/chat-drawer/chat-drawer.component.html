@@ -1,0 +1,54 @@
+<div class="chat-drawer-overlay" *ngIf="isOpen" (click)="closeDrawer()"></div>
+
+<div class="chat-drawer" [class.open]="isOpen">
+  <div class="chat-drawer-header">
+    <div class="header-content">
+      <div class="bot-avatar">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <div class="header-text">
+        <h3>Buzón de Desahogo</h3>
+        <span class="status">Un espacio seguro para ti</span>
+      </div>
+    </div>
+    <button class="close-btn" (click)="closeDrawer()">
+      <i class="fa-solid fa-times"></i>
+    </button>
+  </div>
+
+  <div class="chat-drawer-body">
+    <div class="messages-container" #messagesContainer>
+      <div class="welcome-message" *ngIf="chatHistory.length === 0">
+        <div class="welcome-icon">
+          <i class="fa-solid fa-hands-holding-circle"></i>
+        </div>
+        <p>Bienvenido a tu espacio de escucha</p>
+      </div>
+
+      <app-chat-message
+        *ngFor="let message of chatHistory; let i = index"
+        [message]="message"
+        [showAvatar]="i === 0 || chatHistory[i - 1]?.role !== message.role">
+      </app-chat-message>
+
+      <div class="typing-indicator" *ngIf="isProcessing">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <div class="chat-completed-section" *ngIf="isCompleted && !isProcessing">
+      <app-chat-completed 
+        (restartChat)="resetChat()">
+      </app-chat-completed>
+    </div>
+  </div>
+
+  <div class="chat-drawer-footer" *ngIf="showInput && !isCompleted">
+    <app-chat-input
+      [step]="currentStep"
+      (submitResponse)="onUserResponse($event)">
+    </app-chat-input>
+  </div>
+</div>

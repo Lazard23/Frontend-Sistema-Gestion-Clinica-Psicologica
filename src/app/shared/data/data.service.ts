@@ -663,6 +663,17 @@ export class DataService {
           permision: 'edit-own-room',
           show_nav: true,
           subMenus: []
+        },
+        {
+          menuValue: 'Buzón de Desahogo',
+          hasSubRoute: false,
+          showSubRoute: false,
+          base: 'emotional-checkins',
+          img: 'assets/img/icons/menu-icon-18.svg',
+          route: routes.emotionalCheckins,
+          permision: 'view_emotional_checkins',
+          show_nav: true,
+          subMenus: []
         }
       ]
     }
