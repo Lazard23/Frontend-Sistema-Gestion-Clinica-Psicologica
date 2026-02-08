@@ -41,7 +41,13 @@ export class StaffService {
 
   deleteUser(staff_id: string) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/staffs/' + staff_id;
+    let URL = URL_SERVICIOS + '/users/' + staff_id;
     return this.http.delete(URL, { headers: headers });
+  }
+
+  restoreUser(staff_id: string) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/users/' + staff_id + '/restore';
+    return this.http.patch(URL, {}, { headers: headers });
   }
 }

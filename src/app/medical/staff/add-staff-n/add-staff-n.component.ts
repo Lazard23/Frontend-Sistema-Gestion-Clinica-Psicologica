@@ -4,6 +4,7 @@ import { NotificationService } from 'src/app/notification/notification.service';
 import { NgForm } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 // Interface para los miembros de la familia
 interface FamilyMember {
@@ -48,7 +49,16 @@ export class AddStaffNComponent {
   public editingMemberIndex: number = -1;
   public showFamilySection: boolean = true;
 
-  constructor(public staffService: StaffService, public notificationService: NotificationService, private dialog: MatDialog) {}
+  // Constantes de validación para grupo familiar
+  private readonly MAX_FAMILY_MEMBER_NAME_LENGTH = 100;
+  private readonly MAX_FAMILY_MEMBER_OCCUPATION_LENGTH = 100;
+
+  constructor(
+    public staffService: StaffService,
+    public notificationService: NotificationService,
+    private dialog: MatDialog,
+    private validationService: ValidationService
+  ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
     //Add 'implements OnInit' to the class.
@@ -98,6 +108,16 @@ export class AddStaffNComponent {
       return false;
     }
 
+    // Validar longitud máxima del nombre
+    const nameValidation = this.validationService.validateTextField(this.newFamilyMember.name, {
+      fieldName: 'nombre del familiar',
+      maxLength: this.MAX_FAMILY_MEMBER_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showWarning(nameValidation.errorMessage!);
+      return false;
+    }
+
     if (this.newFamilyMember.age < 0 || this.newFamilyMember.age > 120) {
       this.notificationService.showWarning('Ingrese una edad válida (0-120 años)');
       return false;
@@ -110,6 +130,16 @@ export class AddStaffNComponent {
 
     if (!textPattern.test(this.newFamilyMember.occupation)) {
       this.notificationService.showWarning('La ocupación solo puede contener letras y espacios');
+      return false;
+    }
+
+    // Validar longitud máxima de la ocupación
+    const occupationValidation = this.validationService.validateTextField(this.newFamilyMember.occupation, {
+      fieldName: 'ocupación del familiar',
+      maxLength: this.MAX_FAMILY_MEMBER_OCCUPATION_LENGTH
+    });
+    if (!occupationValidation.isValid) {
+      this.notificationService.showWarning(occupationValidation.errorMessage!);
       return false;
     }
 

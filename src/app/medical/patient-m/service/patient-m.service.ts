@@ -39,8 +39,14 @@ export class PatientMService {
 
   deletePatient(staff_id:string){
     let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/patients/"+staff_id;
+    let URL = URL_SERVICIOS+"/users/"+staff_id;
     return this.http.delete(URL,{headers: headers});
+  }
+
+  restorePatient(staff_id:string){
+    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
+    let URL = URL_SERVICIOS+"/users/"+staff_id+"/restore";
+    return this.http.patch(URL,{},{headers: headers});
   }
 
   profilePatient(staff_id:string){

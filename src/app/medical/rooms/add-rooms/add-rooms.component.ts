@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RoomsService } from '../service/rooms.service';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-add-rooms',
@@ -17,7 +18,10 @@ export class AddRoomsComponent {
 
   psychologistsList: any[] = [];
 
-  constructor(public roomsService: RoomsService) {}
+  constructor(
+    public roomsService: RoomsService,
+    public validationService: ValidationService
+  ) {}
   ngOnInit(): void {
     this.roomsService.listDoctors().subscribe((resp: any) => {
       this.psychologistsList = resp.users.data; // ajusta según la estructura real
@@ -33,6 +37,12 @@ export class AddRoomsComponent {
     this.valid_form = false;
     if (!this.name || !this.userId || !this.link) {
       this.text_validation = 'Ingrese un nombre, encargado y link para agregar la sala.';
+      return;
+    }
+
+    // Validación estricta de URL
+    if (!this.validationService.isValidUrl(this.link)) {
+      this.text_validation = this.validationService.getUrlErrorMessage(this.link);
       return;
     }
 

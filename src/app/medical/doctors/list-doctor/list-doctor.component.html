@@ -68,6 +68,7 @@
                       <th mat-sort-header="birth_date">Fecha de cumpleaños</th>
                       <th mat-sort-header="role">Rol</th>
                       <th mat-sort-header="created_at">Fecha de registro</th>
+                      <th>Estado</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -79,6 +80,11 @@
                       <td>{{ data.birth_date }}</td>
                       <td>{{ data.role.name }}</td>
                       <td>{{ data.created_at }}</td>
+                      <td>
+                        <span class="badge" [ngClass]="data.deleted_at ? 'bg-danger' : 'bg-success'">
+                          {{ data.deleted_at ? 'Inactivo' : 'Activo' }}
+                        </span>
+                      </td>
                       <td class="text-end">
                         <div class="dropdown dropdown-action" *ngIf="data.id != 1">
                           <a
@@ -93,7 +99,7 @@
                             <!--  -->
                             <a
                               class="dropdown-item"
-                              *ngIf="isPermision('edit_doctor')"
+                              *ngIf="isPermision('edit_doctor') && !data.deleted_at"
                               [routerLink]="['/doctors/list/edit/', data.id]"
                             >
                               <i class="fa-solid fa-pen-to-square m-r-5"></i>
@@ -101,21 +107,23 @@
                             </a>
                             <a
                               class="dropdown-item"
-                              *ngIf="isPermision('delete_doctor')"
+                              *ngIf="isPermision('delete_doctor') && !data.deleted_at"
                               href="javascript:void(0);"
                               (click)="selectUser(data)"
                               data-bs-toggle="modal"
                               [attr.data-bs-target]="'#delete_staff-' + data.id"
                             >
-                              <i class="fa fa-trash-alt m-r-5"></i>
-                              Eliminar
+                              <i class="fa fa-ban m-r-5"></i>
+                              Inactivar
                             </a>
                             <a
                               class="dropdown-item"
-                              *ngIf="isPermision('profile_doctor')"
-                              [routerLink]="['/doctors/list/profile/', data.id]"
+                              *ngIf="isPermision('delete_doctor') && data.deleted_at"
+                              href="javascript:void(0);"
+                              (click)="restoreDoctor(data)"
                             >
-                              + Perfil del doctor
+                              <i class="fa fa-undo m-r-5"></i>
+                              Restaurar
                             </a>
                           </div>
                         </div>
@@ -131,7 +139,7 @@
                             <div class="modal-body text-center">
                               <img src="assets/img/sent.png" alt="" width="50" height="46" />
                               <h3 *ngIf="doctor_selected">
-                                Are you sure want to delete this doctor {{ doctor_selected.email }}?
+                                ¿Seguro de inactivar al doctor {{ doctor_selected.name }}?
                               </h3>
                               <div class="m-t-20">
                                 <a
@@ -139,10 +147,10 @@
                                   class="btn btn-white me-1"
                                   data-bs-dismiss="modal"
                                 >
-                                  Close
+                                  Cerrar
                                 </a>
-                                <button type="submit" class="btn btn-danger" (click)="deleteUser()">
-                                  Delete
+                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="deleteUser()">
+                                  Si
                                 </button>
                               </div>
                             </div>

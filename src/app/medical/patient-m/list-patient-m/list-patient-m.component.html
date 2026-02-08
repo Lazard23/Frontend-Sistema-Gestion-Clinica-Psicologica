@@ -81,6 +81,7 @@
                     <th mat-sort-header="birth_date">Fecha de cumpleaños</th>
                     <th mat-sort-header="n_document">N° Documento</th>
                     <th mat-sort-header="created_at">Fecha de registro</th>
+                    <th>Estado</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -94,6 +95,11 @@
                     <td>{{ data.birth_date }}</td>
                     <td>{{ data.n_document }}</td>
                     <td>{{ data.created_at }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="data.deleted_at ? 'bg-danger' : 'bg-success'">
+                        {{ data.deleted_at ? 'Inactivo' : 'Activo' }}
+                      </span>
+                    </td>
                     <td class="text-end">
                       <div class="dropdown dropdown-action" *ngIf="data.id != 1">
                         <a
@@ -108,7 +114,7 @@
                           <!--  -->
                           <a
                             class="dropdown-item"
-                            *ngIf="isPermision('edit_patient')"
+                            *ngIf="isPermision('edit_patient') && !data.deleted_at"
                             [routerLink]="['/patient-m/list/edit/', data.id]"
                           >
                             <i class="fa-solid fa-pen-to-square m-r-5"></i>
@@ -116,14 +122,23 @@
                           </a>
                           <a
                             class="dropdown-item"
-                            *ngIf="isPermision('delete_patient')"
+                            *ngIf="isPermision('delete_patient') && !data.deleted_at"
                             href="javascript:void(0);"
                             (click)="selectUser(data)"
                             data-bs-toggle="modal"
                             [attr.data-bs-target]="'#delete_staff-' + data.id"
                           >
-                            <i class="fa fa-trash-alt m-r-5"></i>
-                            Eliminar
+                            <i class="fa fa-ban m-r-5"></i>
+                            Inactivar
+                          </a>
+                          <a
+                            class="dropdown-item"
+                            *ngIf="isPermision('delete_patient') && data.deleted_at"
+                            href="javascript:void(0);"
+                            (click)="restorePatient(data)"
+                          >
+                            <i class="fa fa-undo m-r-5"></i>
+                            Restaurar
                           </a>
                           <a
                             class="dropdown-item"
@@ -146,7 +161,7 @@
                           <div class="modal-body text-center">
                             <img src="assets/img/sent.png" alt="" width="50" height="46" />
                             <h3 *ngIf="patient_selected">
-                              ¿Seguro de eliminar al paciente
+                              ¿Seguro de inactivar al paciente
                               {{ patient_selected.name }}?
                             </h3>
                             <div class="m-t-20">
@@ -158,11 +173,12 @@
                                 Cerrar
                               </a>
                               <button
-                                type="submit"
+                                type="button"
                                 class="btn btn-danger"
+                                data-bs-dismiss="modal"
                                 (click)="deletePatient()"
                               >
-                                Eliminar
+                                Si
                               </button>
                             </div>
                           </div>

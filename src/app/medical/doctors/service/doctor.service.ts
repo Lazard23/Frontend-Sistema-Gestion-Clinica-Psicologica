@@ -53,8 +53,14 @@ export class DoctorService {
 
   deleteDoctor(doctor_id: string) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/doctors/' + doctor_id;
+    let URL = URL_SERVICIOS + '/users/' + doctor_id;
     return this.http.delete(URL, { headers: headers });
+  }
+
+  restoreDoctor(doctor_id: string) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/users/' + doctor_id + '/restore';
+    return this.http.patch(URL, {}, { headers: headers });
   }
 
   profileDoctor(doctor_id: string) {
