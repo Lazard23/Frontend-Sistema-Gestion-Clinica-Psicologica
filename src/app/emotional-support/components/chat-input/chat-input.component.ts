@@ -36,4 +36,15 @@ export class ChatInputComponent {
     }
     return 'Tu respuesta...';
   }
+
+  onEnterPress(event: Event): void {
+    const e = event as KeyboardEvent;
+    // Si presiona Shift + Enter, deja que haga salto de línea
+    if (e.shiftKey) {
+      return;
+    }
+    // Si solo presiona Enter, envía el mensaje
+    e.preventDefault();
+    this.onSubmit();
+  }
 }

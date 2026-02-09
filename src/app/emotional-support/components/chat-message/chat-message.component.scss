@@ -10,6 +10,8 @@ $border-radius: 16px;
   gap: 10px;
   max-width: 85%;
   animation: messageSlide 0.3s ease-out;
+  position: relative;
+  z-index: 1;
 
   &.bot {
     align-self: flex-start;
@@ -32,6 +34,8 @@ $border-radius: 16px;
   justify-content: center;
   font-size: 14px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
 
   &.user-avatar {
     background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 10%) 100%);
@@ -43,6 +47,8 @@ $border-radius: 16px;
   border-radius: $border-radius;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   position: relative;
+  max-width: 100%;
+  overflow: hidden;
 
   .bot & {
     background: $bg-bot;
@@ -60,6 +66,9 @@ $border-radius: 16px;
     font-size: 14px;
     line-height: 1.5;
     word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    min-width: 0;
   }
 
   .message-time {

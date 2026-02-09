@@ -4,6 +4,7 @@ import { AuthGuard } from '../shared/gaurd/auth.guard';
 import { CoreComponent } from './core.component';
 import { CheckinListComponent } from '../emotional-support/pages/checkin-list/checkin-list.component';
 import { CheckinDetailComponent } from '../emotional-support/pages/checkin-detail/checkin-detail.component';
+import { ChatPageComponent } from '../emotional-support/pages/chat-page/chat-page.component';
 
 const routes: Routes = [
   {
@@ -128,6 +129,7 @@ const routes: Routes = [
         path: 'emotional-checkins',
         children: [
           { path: '', component: CheckinListComponent },
+          { path: 'chat', component: ChatPageComponent },
           { path: ':id', component: CheckinDetailComponent }
         ]
       }

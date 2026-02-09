@@ -1,4 +1,4 @@
-<div class="chat-drawer-overlay" *ngIf="isOpen" (click)="closeDrawer()"></div>
+<div class="chat-drawer-overlay" [class.visible]="isOpen" (click)="closeDrawer()"></div>
 
 <div class="chat-drawer" [class.open]="isOpen">
   <div class="chat-drawer-header">
@@ -18,23 +18,19 @@
 
   <div class="chat-drawer-body">
     <div class="messages-container" #messagesContainer>
-      <div class="welcome-message" *ngIf="chatHistory.length === 0">
-        <div class="welcome-icon">
-          <i class="fa-solid fa-hands-holding-circle"></i>
-        </div>
-        <p>Bienvenido a tu espacio de escucha</p>
-      </div>
-
       <app-chat-message
         *ngFor="let message of chatHistory; let i = index"
         [message]="message"
         [showAvatar]="i === 0 || chatHistory[i - 1]?.role !== message.role">
       </app-chat-message>
 
-      <div class="typing-indicator" *ngIf="isProcessing">
-        <span></span>
-        <span></span>
-        <span></span>
+      <div class="typing-indicator" *ngIf="isBotTyping">
+        <div class="typing-bubble">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+        <span class="typing-text">Escribiendo...</span>
       </div>
     </div>
 

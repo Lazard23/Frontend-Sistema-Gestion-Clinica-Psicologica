@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { EmotionalChatStateService, ChatHistoryItem } from '../../services/emotional-chat-state.service';
 import { EmotionalCheckinService } from '../../services/emotional-checkin.service';
@@ -16,6 +16,7 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
   isOpen = false;
   isCompleted = false;
   isProcessing = false;
+  isBotTyping = false;
   currentStepId = 1;
   chatHistory: ChatHistoryItem[] = [];
   currentStep = CHAT_SCRIPT.find(step => step.id === 1);
@@ -25,7 +26,8 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
   constructor(
     private chatStateService: EmotionalChatStateService,
     private checkinService: EmotionalCheckinService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -48,9 +50,18 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
         this.isProcessing = isProcessing;
       }),
 
+      this.chatStateService.isBotTyping$.subscribe(isBotTyping => {
+        this.isBotTyping = isBotTyping;
+        this.cdr.markForCheck();
+        if (isBotTyping) {
+          setTimeout(() => this.scrollToBottom(), 100);
+        }
+      }),
+
       this.chatStateService.currentStepId$.subscribe(stepId => {
         this.currentStepId = stepId;
         this.currentStep = CHAT_SCRIPT.find(step => step.id === stepId);
+        this.cdr.markForCheck();
         setTimeout(() => this.scrollToBottom(), 100);
       }),
 

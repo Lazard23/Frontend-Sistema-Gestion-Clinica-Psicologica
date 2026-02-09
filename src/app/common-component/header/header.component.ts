@@ -222,6 +222,6 @@ export class HeaderComponent implements OnInit {
   }
 
   openEmotionalChat(): void {
-    this.emotionalChatState.openDrawer();
+    this.router.navigate(['/emotional-checkins/chat']);
   }
 }

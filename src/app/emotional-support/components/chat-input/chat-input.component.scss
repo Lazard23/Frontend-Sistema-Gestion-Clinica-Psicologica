@@ -1,29 +1,54 @@
+// app-chat-input.component.scss
+
+// Asegúrate de importar tus variables si están en otro archivo
+// @import 'src/variables'; 
 $primary-color: #2E37A4;
 $accent-color: #00D3C7;
 $border-radius: 24px;
 
+// 1. ESTO ES LO QUE FALTABA: 
+// Hace que el componente angular ocupe el 100% del ancho del footer
+:host {
+  display: block;
+  width: 100%;
+}
+
 .chat-input-container {
   width: 100%;
+  position: relative;
+  z-index: 10;
 }
 
 .text-input-wrapper {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px;
   background: #f5f5f5;
   border-radius: $border-radius;
-  padding: 8px 8px 8px 16px;
+  padding: 10px 12px;
   border: 1px solid #e0e0e0;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, background-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 
   &:focus-within {
     border-color: $primary-color;
     background: white;
+    box-shadow: 0 2px 8px rgba($primary-color, 0.1);
+  }
+
+  .input-field-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
   }
 
   .chat-textarea,
   .chat-input {
-    flex: 1;
+    width: 100%;
     border: none;
     background: transparent;
     outline: none;
@@ -31,6 +56,9 @@ $border-radius: 24px;
     color: #333;
     resize: none;
     font-family: inherit;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
 
     &::placeholder {
       color: #999;
@@ -38,17 +66,20 @@ $border-radius: 24px;
   }
 
   .chat-textarea {
-    min-height: 60px;
-    max-height: 120px;
+    min-height: 36px;
+    max-height: 80px;
+    line-height: 1.4;
+    padding: 4px 0;
   }
 
   .chat-input {
-    height: 40px;
+    height: 36px;
+    line-height: 36px;
   }
 
   .send-btn {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     border: none;
     border-radius: 50%;
     background: $primary-color;
@@ -71,7 +102,7 @@ $border-radius: 24px;
     }
 
     i {
-      font-size: 16px;
+      font-size: 14px;
     }
   }
 }
@@ -80,10 +111,11 @@ $border-radius: 24px;
   display: flex;
   gap: 10px;
   justify-content: center;
+  flex-wrap: wrap; // Por si hay muchas opciones
 
   .option-btn {
-    padding: 12px 32px;
-    border: 2px solid $primary-color;
+    padding: 10px 24px;
+    border: 1px solid $primary-color;
     background: white;
     color: $primary-color;
     border-radius: $border-radius;
@@ -96,7 +128,7 @@ $border-radius: 24px;
       background: $primary-color;
       color: white;
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+      box-shadow: 0 4px 12px rgba($primary-color, 0.2);
     }
 
     &:active {
