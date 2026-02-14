@@ -5,6 +5,7 @@ import { AuthService } from 'src/app/shared/auth/auth.service';
 import { routes } from 'src/app/shared/routes/routes';
 import { SideBarService } from 'src/app/shared/side-bar/side-bar.service';
 import { WebSocketService } from 'src/app/websocket/web-socket.service';
+import { EmotionalChatStateService } from 'src/app/emotional-support/services/emotional-chat-state.service';
 
 @Component({
   selector: 'app-header',
@@ -21,6 +22,7 @@ export class HeaderComponent implements OnInit {
   public channel: any;
 
   IS_DOCTOR: boolean = false;
+  IS_STUDENT: boolean = false;
 
   // --- NUEVAS PROPIEDADES PARA EL MODAL ---
   public showSubjectUpdateModal = false;
@@ -33,7 +35,8 @@ export class HeaderComponent implements OnInit {
     public auth: AuthService,
     private notificationService: ServiceService,
     private webSocket: WebSocketService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private emotionalChatState: EmotionalChatStateService
   ) {
     this.sideBar.toggleSideBar.subscribe((res: string) => {
       this.miniSidebar = res == 'true';
@@ -52,6 +55,14 @@ export class HeaderComponent implements OnInit {
       this.user.roles.some((r: string) => r.toUpperCase().includes('DOCTOR'))
     ) {
       this.IS_DOCTOR = true;
+    }
+
+    // Verificar si el usuario es estudiante
+    if (
+      this.user.roles.includes('Estudiante') ||
+      this.user.roles.some((r: string) => r.toUpperCase().includes('STUDENT'))
+    ) {
+      this.IS_STUDENT = true;
     }
 
     // Escuchar evento de citas
@@ -208,5 +219,9 @@ export class HeaderComponent implements OnInit {
     this.notificationReaded(index);
 
     this.notificationService.updateNotification(id).subscribe(() => {});
+  }
+
+  openEmotionalChat(): void {
+    this.router.navigate(['/emotional-checkins/chat']);
   }
 }

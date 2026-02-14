@@ -1,0 +1,204 @@
+<div class="page-wrapper">
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <h3 class="page-title">Detalle del Check-in</h3>
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a [routerLink]="routes.adminDashboard">Dashboard</a></li>
+            <li class="breadcrumb-item"><a (click)="goBack()" style="cursor: pointer;">Registros Emocionales</a></li>
+            <li class="breadcrumb-item active">Detalle #{{ checkin?.id }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-2 text-muted">Cargando detalle...</p>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading && checkin" class="row">
+      <!-- Left Column - Analysis -->
+      <div class="col-lg-8">
+        <!-- Risk Alert -->
+        <div class="alert" [ngClass]="getRiskLevelClass(checkin.risk_level)" *ngIf="checkin.risk_level">
+          <div class="d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+            <div>
+              <h5 class="alert-heading mb-1">Nivel de Riesgo: {{ getRiskLevelLabel(checkin.risk_level) }}</h5>
+              <p class="mb-0" *ngIf="checkin.risk_level === 'high'">
+                Este caso requiere atención prioritaria. Se recomienda contactar al estudiante lo antes posible.
+              </p>
+              <p class="mb-0" *ngIf="checkin.risk_level === 'medium'">
+                Caso que requiere seguimiento. Evaluar la necesidad de programar una cita.
+              </p>
+              <p class="mb-0" *ngIf="checkin.risk_level === 'low'">
+                Caso de bajo riesgo. Seguimiento rutinario.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Analysis -->
+        <div class="card" *ngIf="checkin.ai_analysis">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-brain me-2"></i>
+              Análisis de IA
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="analysis-item">
+                  <label class="text-muted">Emoción Principal</label>
+                  <div class="d-flex align-items-center mt-1">
+                    <i class="fas {{ getEmotionIcon(checkin.main_emotion) }} fa-lg me-2 text-primary"></i>
+                    <span class="fw-bold fs-5">{{ checkin.main_emotion || 'No detectada' }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="analysis-item">
+                  <label class="text-muted">Temas Clave</label>
+                  <div class="mt-1">
+                    <span class="badge bg-light text-dark me-1 mb-1" *ngFor="let topic of checkin.key_topics">
+                      {{ topic }}
+                    </span>
+                    <span class="text-muted" *ngIf="!checkin.key_topics?.length">No identificados</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <hr>
+
+            <div class="analysis-item mb-3">
+              <label class="text-muted">Resumen</label>
+              <p class="mt-1">{{ checkin.ai_analysis.summary }}</p>
+            </div>
+
+            <div class="analysis-item mb-3" *ngIf="checkin.ai_analysis.recommended_approach">
+              <label class="text-muted">Recomendación</label>
+              <p class="mt-1 text-info">
+                <i class="fas fa-lightbulb me-2"></i>
+                {{ checkin.ai_analysis.recommended_approach }}
+              </p>
+            </div>
+
+            <div class="analysis-item" *ngIf="checkin.ai_analysis.urgency_indicators?.length">
+              <label class="text-muted">Indicadores de Urgencia</label>
+              <ul class="list-unstyled mt-1">
+                <li *ngFor="let indicator of checkin.ai_analysis.urgency_indicators" class="text-warning">
+                  <i class="fas fa-exclamation-circle me-2"></i>
+                  {{ indicator }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat History -->
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="fas fa-comments me-2"></i>
+              Historial de Conversación
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="chat-history">
+              <div *ngFor="let message of checkin.chat_history" 
+                   class="chat-message"
+                   [ngClass]="message.role">
+                <div class="message-avatar">
+                  <i class="fas" [ngClass]="message.role === 'bot' ? 'fa-robot' : 'fa-user'"></i>
+                </div>
+                <div class="message-content">
+                  <div class="message-bubble">
+                    {{ message.message }}
+                  </div>
+                  <div class="message-time">
+                    {{ message.timestamp | date:'short' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Info -->
+      <div class="col-lg-4">
+        <!-- User Info -->
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Información del Estudiante</h5>
+          </div>
+          <div class="card-body">
+            <div class="text-center mb-3">
+              <div class="avatar avatar-xl mx-auto mb-2">
+                <span class="avatar-title rounded-circle bg-primary fs-1">
+                  {{ checkin.user?.name?.charAt(0) || '?' }}
+                </span>
+              </div>
+              <h5>{{ checkin.user?.name }} {{ checkin.user?.surname }}</h5>
+              <p class="text-muted">{{ checkin.user?.email }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Check-in Info -->
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Detalles del Registro</h5>
+          </div>
+          <div class="card-body">
+            <div class="detail-item">
+              <label>ID</label>
+              <p>#{{ checkin.id }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Fecha de Creación</label>
+              <p>{{ formatDate(checkin.created_at) }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Estado del Análisis</label>
+              <span class="badge" [ngClass]="getStatusClass(checkin.analysis_status)">
+                {{ getStatusLabel(checkin.analysis_status) }}
+              </span>
+            </div>
+            <div class="detail-item" *ngIf="checkin.ai_provider">
+              <label>Proveedor de IA</label>
+              <p>{{ checkin.ai_provider }} ({{ checkin.ai_model }})</p>
+            </div>
+            <div class="detail-item" *ngIf="checkin.analysis_error">
+              <label class="text-danger">Error</label>
+              <p class="text-danger">{{ checkin.analysis_error }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+          <div class="card-body">
+            <button class="btn btn-primary w-100 mb-2" (click)="reanalyze()" [disabled]="isReanalyzing">
+              <i class="fas" [ngClass]="isReanalyzing ? 'fa-spinner fa-spin' : 'fa-sync'"></i>
+              {{ isReanalyzing ? 'Reprocesando...' : 'Reprocesar Análisis' }}
+            </button>
+            <button class="btn btn-outline-secondary w-100" (click)="goBack()">
+              <i class="fas fa-arrow-left"></i>
+              Volver a la Lista
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

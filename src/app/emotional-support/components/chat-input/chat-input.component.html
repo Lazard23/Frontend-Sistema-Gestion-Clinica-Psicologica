@@ -1,0 +1,59 @@
+<div class="chat-input-container">
+  <!-- Text Input -->
+  <div class="text-input-wrapper" *ngIf="isTextInput">
+    <div class="input-field-wrapper">
+      <textarea
+        *ngIf="step?.inputType === 'text-long'; else shortInput"
+        [(ngModel)]="textValue"
+        [placeholder]="inputPlaceholder"
+        class="chat-textarea"
+        rows="2"
+        (keydown.enter)="$event.preventDefault(); onSubmit()">
+      </textarea>
+
+      <ng-template #shortInput>
+        <input
+          type="text"
+          [(ngModel)]="textValue"
+          [placeholder]="inputPlaceholder"
+          class="chat-input"
+          (keydown.enter)="onSubmit()">
+      </ng-template>
+    </div>
+
+    <button
+      class="send-btn"
+      [disabled]="!textValue?.trim()"
+      (click)="onSubmit()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+
+  <!-- Select Options -->
+  <div class="select-options-wrapper" *ngIf="isSelectInput">
+    <button
+      *ngFor="let option of step?.options"
+      class="option-btn"
+      (click)="onSelectOption(option)">
+      {{ option.label }}
+    </button>
+  </div>
+
+  <!-- Fallback: Show text input if step is undefined or type is unknown -->
+  <div class="text-input-wrapper" *ngIf="!isTextInput && !isSelectInput && step">
+    <div class="input-field-wrapper">
+      <input
+        type="text"
+        [(ngModel)]="textValue"
+        [placeholder]="'Escribe tu respuesta...'"
+        class="chat-input"
+        (keydown.enter)="onSubmit()">
+    </div>
+    <button
+      class="send-btn"
+      [disabled]="!textValue?.trim()"
+      (click)="onSubmit()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>

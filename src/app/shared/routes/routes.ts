@@ -397,4 +397,10 @@ export class routes {
   public static get editOwnRoom(): string {
     return this.baseUrl + '/rooms/edit';
   }
+  public static get emotionalCheckins(): string {
+    return this.baseUrl + '/emotional-checkins';
+  }
+  public static get emotionalCheckinDetail(): string {
+    return this.baseUrl + '/emotional-checkins/:id';
+  }
 }

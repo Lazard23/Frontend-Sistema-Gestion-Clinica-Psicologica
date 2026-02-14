@@ -2,6 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuthGuard } from '../shared/gaurd/auth.guard';
 import { CoreComponent } from './core.component';
+import { CheckinListComponent } from '../emotional-support/pages/checkin-list/checkin-list.component';
+import { CheckinDetailComponent } from '../emotional-support/pages/checkin-detail/checkin-detail.component';
+import { ChatPageComponent } from '../emotional-support/pages/chat-page/chat-page.component';
 
 const routes: Routes = [
   {
@@ -121,6 +124,14 @@ const routes: Routes = [
         path: 'edit-profile',
         loadChildren: () =>
           import('./edit-profile/edit-profile.module').then((m) => m.EditProfileModule)
+      },
+      {
+        path: 'emotional-checkins',
+        children: [
+          { path: '', component: CheckinListComponent },
+          { path: 'chat', component: ChatPageComponent },
+          { path: ':id', component: CheckinDetailComponent }
+        ]
       }
     ]
   }

@@ -1,0 +1,82 @@
+$primary-color: #2E37A4;
+$accent-color: #00D3C7;
+$success-color: #28a745;
+
+.completed-container {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.success-icon {
+  font-size: 64px;
+  color: $success-color;
+  margin-bottom: 20px;
+  animation: scaleIn 0.5s ease-out;
+}
+
+.completed-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.completed-message {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.completed-actions {
+  margin-bottom: 25px;
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    background: $primary-color;
+    color: white;
+    border: none;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background: darken($primary-color, 10%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+    }
+
+    i {
+      font-size: 14px;
+    }
+  }
+}
+
+.privacy-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #888;
+
+  i {
+    color: $accent-color;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

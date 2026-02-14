@@ -7,6 +7,7 @@ import { CoreComponent } from './core.component';
 // import { SidebarComponent } from '../common-component/sidebar/sidebar.component';
 import { SharedModule } from '../shared/shared.module';
 import { ModalComponent } from './modal/modal.component';
+import { EmotionalSupportModule } from '../emotional-support/emotional-support.module';
 
 
 @NgModule({
@@ -19,7 +20,8 @@ import { ModalComponent } from './modal/modal.component';
   imports: [
     CommonModule,
     CoreRoutingModule,
-    SharedModule
+    SharedModule,
+    EmotionalSupportModule
   ],
 })
 export class CoreModule { }

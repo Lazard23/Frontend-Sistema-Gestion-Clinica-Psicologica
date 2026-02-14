@@ -1,0 +1,246 @@
+<div class="page-wrapper">
+  <div class="content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="row">
+        <div class="col-sm-12">
+          <h3 class="page-title">Buzón de Desahogo - Registros</h3>
+          <ul class="breadcrumb">
+            <li class="breadcrumb-item"><a [routerLink]="routes.adminDashboard">Dashboard</a></li>
+            <li class="breadcrumb-item active">Registros Emocionales</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row" *ngIf="stats?.data">
+      <div class="col-xl-3 col-sm-6 col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="dash-widget-header">
+              <span class="dash-widget-icon bg-1">
+                <i class="fas fa-inbox"></i>
+              </span>
+              <div class="dash-count">
+                <div class="dash-title">Total Check-ins</div>
+                <div class="dash-counts">
+                  <p>{{ stats?.data?.total_checkins || 0 }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-xl-3 col-sm-6 col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="dash-widget-header">
+              <span class="dash-widget-icon bg-4">
+                <i class="fas fa-exclamation-triangle"></i>
+              </span>
+              <div class="dash-count">
+                <div class="dash-title">Riesgo Alto</div>
+                <div class="dash-counts">
+                  <p>{{ stats?.data?.by_risk_level?.high || 0 }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6 col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="dash-widget-header">
+              <span class="dash-widget-icon bg-3">
+                <i class="fas fa-exclamation-circle"></i>
+              </span>
+              <div class="dash-count">
+                <div class="dash-title">Riesgo Medio</div>
+                <div class="dash-counts">
+                  <p>{{ stats?.data?.by_risk_level?.medium || 0 }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-sm-6 col-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="dash-widget-header">
+              <span class="dash-widget-icon bg-2">
+                <i class="fas fa-check-circle"></i>
+              </span>
+              <div class="dash-count">
+                <div class="dash-title">Riesgo Bajo</div>
+                <div class="dash-counts">
+                  <p>{{ stats?.data?.by_risk_level?.low || 0 }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card filter-card" *ngIf="showFilters">
+      <div class="card-body">
+        <h5 class="card-title">Filtros</h5>
+        <div class="row">
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Nivel de Riesgo</label>
+              <select class="form-select" [(ngModel)]="filters.risk_level" (change)="onFilterChange()">
+                <option *ngFor="let level of riskLevels" [value]="level.value">{{ level.label }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Estado</label>
+              <select class="form-select" [(ngModel)]="filters.analysis_status" (change)="onFilterChange()">
+                <option *ngFor="let status of statusOptions" [value]="status.value">{{ status.label }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Fecha Desde</label>
+              <input type="date" class="form-control" [(ngModel)]="filters.date_from" (change)="onFilterChange()">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Fecha Hasta</label>
+              <input type="date" class="form-control" [(ngModel)]="filters.date_to" (change)="onFilterChange()">
+            </div>
+          </div>
+        </div>
+        <div class="row mt-3">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Búsqueda</label>
+              <input type="text" class="form-control" [(ngModel)]="filters.search" placeholder="Buscar por nombre o email...">
+            </div>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <button class="btn btn-primary me-2" (click)="applyFilters()">
+              <i class="fas fa-search"></i> Aplicar
+            </button>
+            <button class="btn btn-outline-secondary" (click)="clearFilters()">
+              <i class="fas fa-times"></i> Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Lista de Registros</h5>
+        <button class="btn btn-outline-primary btn-sm" (click)="showFilters = !showFilters">
+          <i class="fas fa-filter"></i> {{ showFilters ? 'Ocultar' : 'Mostrar' }} Filtros
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Estudiante</th>
+                <th>Emoción Principal</th>
+                <th>Nivel de Riesgo</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let checkin of checkins" (click)="viewDetail(checkin.id)" class="cursor-pointer">
+                <td>#{{ checkin.id }}</td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="avatar avatar-sm me-2">
+                      <span class="avatar-title rounded-circle bg-primary">
+                        {{ checkin.user?.name?.charAt(0) || '?' }}
+                      </span>
+                    </div>
+                    <div>
+                      <div class="fw-bold">{{ checkin.user?.name }} {{ checkin.user?.surname }}</div>
+                      <div class="text-muted small">{{ checkin.user?.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <i class="fas {{ getEmotionIcon(checkin.main_emotion) }} me-2 text-primary"></i>
+                    <span>{{ checkin.main_emotion || 'Procesando...' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="getRiskLevelClass(checkin.risk_level)">
+                    {{ getRiskLevelLabel(checkin.risk_level) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [ngClass]="getStatusClass(checkin.analysis_status)">
+                    {{ getStatusLabel(checkin.analysis_status) }}
+                  </span>
+                </td>
+                <td>{{ checkin.created_at | date:'short' }}</td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-primary" (click)="viewDetail(checkin.id); $event.stopPropagation()">
+                    <i class="fas fa-eye"></i> Ver
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="mt-2 text-muted">Cargando registros...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && checkins.length === 0" class="text-center py-5">
+          <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+          <h5>No hay registros</h5>
+          <p class="text-muted">No se encontraron check-ins con los filtros seleccionados.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div class="row mt-3" *ngIf="totalPages > 1">
+          <div class="col-md-12">
+            <nav aria-label="Page navigation">
+              <ul class="pagination justify-content-center">
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <a class="page-link" (click)="onPageChange(currentPage - 1)">Anterior</a>
+                </li>
+                <li class="page-item" *ngFor="let page of [].constructor(totalPages); let i = index" 
+                    [class.active]="currentPage === i + 1">
+                  <a class="page-link" (click)="onPageChange(i + 1)">{{ i + 1 }}</a>
+                </li>
+                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                  <a class="page-link" (click)="onPageChange(currentPage + 1)">Siguiente</a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

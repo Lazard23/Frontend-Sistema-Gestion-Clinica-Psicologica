@@ -1,0 +1,18 @@
+<div class="message-wrapper" [class.bot]="message.role === 'bot'" [class.user]="message.role === 'user'">
+  <div class="avatar" *ngIf="showAvatar && message.role === 'bot'">
+    <i class="fa-solid fa-heart-pulse"></i>
+  </div>
+  
+  <div class="message-bubble">
+    <div class="message-content">
+      {{ message.message }}
+    </div>
+    <div class="message-time">
+      {{ message.timestamp | date:'shortTime' }}
+    </div>
+  </div>
+
+  <div class="avatar user-avatar" *ngIf="showAvatar && message.role === 'user'">
+    <i class="fa-solid fa-user"></i>
+  </div>
+</div>
