@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { SpecialitieService } from '../service/specialitie.service';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-edit-specialitie',
@@ -15,7 +16,15 @@ export class EditSpecialitieComponent {
   text_validation: any = null;
 
   specialitie_id: any;
-  constructor(public specialitieService: SpecialitieService, public activedRoute: ActivatedRoute) {}
+
+  // Constantes de validación
+  private readonly MAX_NAME_LENGTH = 100;
+
+  constructor(
+    public specialitieService: SpecialitieService,
+    public activedRoute: ActivatedRoute,
+    private validationService: ValidationService
+  ) {}
   ngOnInit(): void {
     this.activedRoute.params.subscribe((resp: any) => {
       this.specialitie_id = resp.id;
@@ -37,6 +46,18 @@ export class EditSpecialitieComponent {
       this.valid_form = true;
       return;
     }
+
+    // Validación de longitud del nombre
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre de especialidad',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.text_validation = nameValidation.errorMessage;
+      return;
+    }
+
     let data = {
       name: this.name,
       state: this.state

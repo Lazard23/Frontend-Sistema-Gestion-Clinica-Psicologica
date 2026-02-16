@@ -58,6 +58,12 @@ export class EditStaffNComponent {
   private readonly MAX_FAMILY_MEMBER_NAME_LENGTH = 100;
   private readonly MAX_FAMILY_MEMBER_OCCUPATION_LENGTH = 100;
 
+  // Constantes de validación para campos principales
+  private readonly MAX_NAME_LENGTH = 100;
+  private readonly MAX_SURNAME_LENGTH = 100;
+  private readonly MAX_ADDRESS_LENGTH = 200;
+  private readonly MAX_CARNET_LENGTH = 10;
+
   constructor(
     public staffService: StaffService,
     public activedRoute: ActivatedRoute,
@@ -270,6 +276,49 @@ export class EditStaffNComponent {
       this.markFormTouched(this.patientForm);
       this.scrollToFirstInvalidControl();
       return;
+    }
+
+    // Validar longitud de campos de texto
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showWarning(nameValidation.errorMessage!);
+      return;
+    }
+
+    const surnameValidation = this.validationService.validateTextField(this.surname, {
+      fieldName: 'apellido',
+      required: true,
+      maxLength: this.MAX_SURNAME_LENGTH
+    });
+    if (!surnameValidation.isValid) {
+      this.notificationService.showWarning(surnameValidation.errorMessage!);
+      return;
+    }
+
+    if (this.address) {
+      const addressValidation = this.validationService.validateTextField(this.address, {
+        fieldName: 'dirección',
+        maxLength: this.MAX_ADDRESS_LENGTH
+      });
+      if (!addressValidation.isValid) {
+        this.notificationService.showWarning(addressValidation.errorMessage!);
+        return;
+      }
+    }
+
+    if (this.carnet) {
+      const carnetValidation = this.validationService.validateTextField(this.carnet, {
+        fieldName: 'carnet',
+        maxLength: this.MAX_CARNET_LENGTH
+      });
+      if (!carnetValidation.isValid) {
+        this.notificationService.showWarning(carnetValidation.errorMessage!);
+        return;
+      }
     }
 
     const selectedRole = this.roles.find((role: any) => role.id === this.selectedValue);

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { SpecialitieService } from '../service/specialitie.service';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-add-specialitie',
@@ -12,31 +13,48 @@ export class AddSpecialitieComponent {
   valid_form: boolean = false;
   valid_form_success: boolean = false;
   text_validation:any = null;
+
+  // Constantes de validación
+  private readonly MAX_NAME_LENGTH = 100;
+
   constructor(
     public specialitieService: SpecialitieService,
+    private validationService: ValidationService
   ) {
-    
+
   }
   ngOnInit(): void {
 
   }
 
-  save(){
+  save() {
     this.valid_form = false;
-    if(!this.name){
+    if (!this.name) {
       this.valid_form = true;
       return;
     }
+
+    // Validación de longitud del nombre
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre de especialidad',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.text_validation = nameValidation.errorMessage;
+      return;
+    }
+
     let data = {
       name: this.name,
     };
     this.valid_form_success = false;
     this.text_validation = null;
-    this.specialitieService.storeSpecialities(data).subscribe((resp:any) => {
+    this.specialitieService.storeSpecialities(data).subscribe((resp: any) => {
       console.log(resp);
-      if(resp.message == 403){
+      if (resp.message == 403) {
         this.text_validation = resp.message_text;
-      }else{
+      } else {
         this.name = '';
         this.valid_form_success = true;
       }

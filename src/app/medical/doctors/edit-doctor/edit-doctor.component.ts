@@ -3,6 +3,7 @@ import { DoctorService } from '../service/doctor.service';
 import { ActivatedRoute } from '@angular/router';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { NgForm } from '@angular/forms';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-edit-doctor',
@@ -57,10 +58,19 @@ export class EditDoctorComponent {
   public hours_selecteds: any = [];
   public doctor_id: any;
   public doctor_selected: any;
+
+  // Constantes de validación para campos de texto
+  private readonly MAX_NAME_LENGTH = 100;
+  private readonly MAX_SURNAME_LENGTH = 100;
+  private readonly MAX_ADDRESS_LENGTH = 200;
+  private readonly MAX_EDUCATION_LENGTH = 100;
+  private readonly MAX_DESIGNATION_LENGTH = 100;
+
   constructor(
     public doctorsService: DoctorService,
     public activedRoute: ActivatedRoute,
-    public notificationService: NotificationService
+    public notificationService: NotificationService,
+    private validationService: ValidationService
   ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -134,6 +144,60 @@ export class EditDoctorComponent {
       this.markFormTouched(this.doctorForm);
       this.scrollToFirstInvalidControl();
       return;
+    }
+
+    // Validar longitud de campos de texto
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showWarning(nameValidation.errorMessage!);
+      return;
+    }
+
+    const surnameValidation = this.validationService.validateTextField(this.surname, {
+      fieldName: 'apellido',
+      required: true,
+      maxLength: this.MAX_SURNAME_LENGTH
+    });
+    if (!surnameValidation.isValid) {
+      this.notificationService.showWarning(surnameValidation.errorMessage!);
+      return;
+    }
+
+    if (this.address) {
+      const addressValidation = this.validationService.validateTextField(this.address, {
+        fieldName: 'dirección',
+        maxLength: this.MAX_ADDRESS_LENGTH
+      });
+      if (!addressValidation.isValid) {
+        this.notificationService.showWarning(addressValidation.errorMessage!);
+        return;
+      }
+    }
+
+    if (this.education) {
+      const educationValidation = this.validationService.validateTextField(this.education, {
+        fieldName: 'educación',
+        maxLength: this.MAX_EDUCATION_LENGTH
+      });
+      if (!educationValidation.isValid) {
+        this.notificationService.showWarning(educationValidation.errorMessage!);
+        return;
+      }
+    }
+
+    if (this.designation) {
+      const designationValidation = this.validationService.validateTextField(this.designation, {
+        fieldName: 'designación',
+        maxLength: this.MAX_DESIGNATION_LENGTH
+      });
+      if (!designationValidation.isValid) {
+        this.notificationService.showWarning(designationValidation.errorMessage!);
+        return;
+      }
     }
 
     let formData = new FormData();

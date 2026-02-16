@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { DataService } from 'src/app/shared/data/data.service';
 import { RolesService } from '../service/roles.service';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-add-role-user',
@@ -15,11 +16,16 @@ export class AddRoleUserComponent {
   valid_form: boolean = false;
   valid_form_success: boolean = false;
   text_validation:any = null;
+
+  // Constantes de validación
+  private readonly MAX_NAME_LENGTH = 100;
+
   constructor(
     public DataService: DataService,
     public RoleService: RolesService,
+    private validationService: ValidationService
   ) {
-    
+
   }
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -39,31 +45,43 @@ export class AddRoleUserComponent {
     }
   }
 
-  save(){
+  save() {
     this.valid_form = false;
-    if(!this.name  || this.permissions.length == 0){
+    if (!this.name || this.permissions.length == 0) {
       this.valid_form = true;
       return;
     }
+
+    // Validación de longitud del nombre
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre de rol',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.text_validation = nameValidation.errorMessage;
+      return;
+    }
+
     let data = {
       name: this.name,
-      permisions:this.permissions,
+      permisions: this.permissions,
     };
     this.valid_form_success = false;
     this.text_validation = null;
-    this.RoleService.storeRoles(data).subscribe((resp:any) => {
+    this.RoleService.storeRoles(data).subscribe((resp: any) => {
       console.log(resp);
-      if(resp.message == 403){
+      if (resp.message == 403) {
         this.text_validation = resp.message_text;
-      }else{
+      } else {
         this.name = '';
         this.permissions = [];
         this.valid_form_success = true;
-  
+
         let SIDE_BAR = this.sideBar;
         this.sideBar = [];
         setTimeout(() => {
-          this.sideBar =SIDE_BAR;
+          this.sideBar = SIDE_BAR;
         }, 50);
       }
 

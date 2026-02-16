@@ -18,6 +18,9 @@ export class AddRoomsComponent {
 
   psychologistsList: any[] = [];
 
+  // Constantes de validación
+  private readonly MAX_ROOM_NAME_LENGTH = 100;
+
   constructor(
     public roomsService: RoomsService,
     public validationService: ValidationService
@@ -37,6 +40,17 @@ export class AddRoomsComponent {
     this.valid_form = false;
     if (!this.name || !this.userId || !this.link) {
       this.text_validation = 'Ingrese un nombre, encargado y link para agregar la sala.';
+      return;
+    }
+
+    // Validación de longitud del nombre
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre de sala',
+      required: true,
+      maxLength: this.MAX_ROOM_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.text_validation = nameValidation.errorMessage;
       return;
     }
 

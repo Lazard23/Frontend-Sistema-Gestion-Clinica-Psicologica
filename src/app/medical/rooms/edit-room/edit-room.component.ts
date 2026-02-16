@@ -22,6 +22,9 @@ export class EditRoomComponent {
   psychologistsList: any[] = [];
   IS_NOT_ENABLE: boolean = false;
 
+  // Constantes de validación
+  private readonly MAX_ROOM_NAME_LENGTH = 100;
+
   constructor(
     public activedRoute: ActivatedRoute,
     public roomsService: RoomsService,
@@ -78,6 +81,17 @@ export class EditRoomComponent {
     }
     if (!this.link) {
       this.valid_form = true;
+      return;
+    }
+
+    // Validación de longitud del nombre
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre de sala',
+      required: true,
+      maxLength: this.MAX_ROOM_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showError(nameValidation.errorMessage!);
       return;
     }
 

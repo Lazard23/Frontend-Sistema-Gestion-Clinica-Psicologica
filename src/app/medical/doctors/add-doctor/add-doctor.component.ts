@@ -2,6 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { DoctorService } from '../service/doctor.service';
 import { NotificationService } from 'src/app/notification/notification.service';
 import { NgForm } from '@angular/forms';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-add-doctor',
@@ -59,9 +60,17 @@ export class AddDoctorComponent {
   ];
   public hours_days: any = [];
   public hours_selecteds: any = [];
+
+  // Constantes de validación para campos de texto
+  private readonly MAX_NAME_LENGTH = 100;
+  private readonly MAX_SURNAME_LENGTH = 100;
+  private readonly MAX_ADDRESS_LENGTH = 200;
+  private readonly MAX_ROOM_NAME_LENGTH = 100;
+
   constructor(
     public doctorsService: DoctorService,
-    public notificationService: NotificationService
+    public notificationService: NotificationService,
+    private validationService: ValidationService
   ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -93,6 +102,49 @@ export class AddDoctorComponent {
       this.markFormTouched(this.doctorForm);
       this.scrollToFirstInvalidControl();
       return;
+    }
+
+    // Validar longitud de campos de texto
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showWarning(nameValidation.errorMessage!);
+      return;
+    }
+
+    const surnameValidation = this.validationService.validateTextField(this.surname, {
+      fieldName: 'apellido',
+      required: true,
+      maxLength: this.MAX_SURNAME_LENGTH
+    });
+    if (!surnameValidation.isValid) {
+      this.notificationService.showWarning(surnameValidation.errorMessage!);
+      return;
+    }
+
+    if (this.address) {
+      const addressValidation = this.validationService.validateTextField(this.address, {
+        fieldName: 'dirección',
+        maxLength: this.MAX_ADDRESS_LENGTH
+      });
+      if (!addressValidation.isValid) {
+        this.notificationService.showWarning(addressValidation.errorMessage!);
+        return;
+      }
+    }
+
+    if (this.room_name) {
+      const roomNameValidation = this.validationService.validateTextField(this.room_name, {
+        fieldName: 'nombre de sala',
+        maxLength: this.MAX_ROOM_NAME_LENGTH
+      });
+      if (!roomNameValidation.isValid) {
+        this.notificationService.showWarning(roomNameValidation.errorMessage!);
+        return;
+      }
     }
 
     console.log(this.selectedValue);

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { RolesService } from '../service/roles.service';
 import { DataService } from 'src/app/shared/data/data.service';
 import { ActivatedRoute } from '@angular/router';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 @Component({
   selector: 'app-edit-role-user',
@@ -18,12 +19,17 @@ export class EditRoleUserComponent {
   text_validation:any = null;
 
   role_id:any;
+
+  // Constantes de validación
+  private readonly MAX_NAME_LENGTH = 100;
+
   constructor(
-    public DataService: DataService ,
+    public DataService: DataService,
     public RoleService: RolesService,
     public activedRoute: ActivatedRoute,
+    private validationService: ValidationService
   ) {
-    
+
   }
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -55,26 +61,38 @@ export class EditRoleUserComponent {
     }
   }
 
-  save(){
+  save() {
     this.valid_form = false;
-    if(!this.name  || this.permissions.length == 0){
+    if (!this.name || this.permissions.length == 0) {
       this.valid_form = true;
       return;
     }
+
+    // Validación de longitud del nombre
+    const nameValidation = this.validationService.validateTextField(this.name, {
+      fieldName: 'nombre de rol',
+      required: true,
+      maxLength: this.MAX_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.text_validation = nameValidation.errorMessage;
+      return;
+    }
+
     let data = {
       name: this.name,
-      permisions:this.permissions,
+      permisions: this.permissions,
     };
     this.valid_form_success = false;
     this.text_validation = null;
-    this.RoleService.editRoles(data,this.role_id).subscribe((resp:any) => {
+    this.RoleService.editRoles(data, this.role_id).subscribe((resp: any) => {
       console.log(resp);
-      if(resp.message == 403){
+      if (resp.message == 403) {
         this.text_validation = resp.message_text;
-        return ;
+        return;
       }
       this.valid_form_success = true;
     })
   }
-  
+
 }
