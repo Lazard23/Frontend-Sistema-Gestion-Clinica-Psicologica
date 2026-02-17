@@ -60,6 +60,10 @@ $border-radius: 16px;
     background: $bg-user;
     border-bottom-right-radius: 4px;
     color: white;
+
+    .message-content {
+      color: white;
+    }
   }
 
   .message-content {
