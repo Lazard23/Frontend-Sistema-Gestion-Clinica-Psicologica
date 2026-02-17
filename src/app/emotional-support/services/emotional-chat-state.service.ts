@@ -300,4 +300,15 @@ export class EmotionalChatStateService {
   private clearStorage(): void {
     localStorage.removeItem(this.STORAGE_KEY);
   }
+
+  clearChatAfterSubmission(): void {
+    this._currentStepId.next(1);
+    this._chatHistory.next([]);
+    this._isCompleted.next(false);
+    this._responses.next(new Map());
+    this._isProcessing.next(false);
+    this._isBotTyping.next(false);
+    this._isDrawerOpen.next(false);
+    this.clearStorage();
+  }
 }

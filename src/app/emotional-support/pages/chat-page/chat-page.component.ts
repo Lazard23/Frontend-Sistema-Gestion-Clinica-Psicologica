@@ -93,6 +93,7 @@ export class ChatPageComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess(
           'Check-in registrado exitosamente. El análisis está en proceso.'
         );
+        this.chatStateService.clearChatAfterSubmission();
         setTimeout(() => {
           this.router.navigate(['/emotional-checkins']);
         }, 2000);

@@ -107,6 +107,7 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess(
           'Check-in registrado exitosamente. El análisis está en proceso.'
         );
+        this.chatStateService.clearChatAfterSubmission();
       },
       error: (error) => {
         this.chatStateService.setProcessing(false);
