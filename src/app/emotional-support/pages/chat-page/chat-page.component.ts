@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { EmotionalChatStateService, ChatHistoryItem } from '../../services/emotional-chat-state.service';
 import { EmotionalCheckinService } from '../../services/emotional-checkin.service';
 import { NotificationService } from 'src/app/notification/notification.service';
-import { CHAT_SCRIPT } from '../../models/chat-script.model';
+import { ChatStep } from '../../models/chat-script.model';
 
 @Component({
   selector: 'app-chat-page',
@@ -18,7 +18,7 @@ export class ChatPageComponent implements OnInit, OnDestroy {
   isProcessing = false;
   currentStepId = 1;
   chatHistory: ChatHistoryItem[] = [];
-  currentStep = CHAT_SCRIPT.find(step => step.id === 1);
+  currentStep: ChatStep | undefined;
 
   private subscriptions: Subscription[] = [];
 
@@ -46,7 +46,7 @@ export class ChatPageComponent implements OnInit, OnDestroy {
 
       this.chatStateService.currentStepId$.subscribe(stepId => {
         this.currentStepId = stepId;
-        this.currentStep = CHAT_SCRIPT.find(step => step.id === stepId);
+        this.currentStep = this.chatStateService.getStep(stepId);
         setTimeout(() => this.scrollToBottom(), 100);
       }),
 

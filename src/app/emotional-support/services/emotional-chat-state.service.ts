@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { CHAT_SCRIPT, ChatStep } from '../models/chat-script.model';
+import { getChatScript, ChatStep } from '../models/chat-script.model';
+import { AppointmentService } from '../../medical/appointment/service/appointment.service';
 
 export interface ChatHistoryItem {
   stepId: number;
@@ -22,6 +23,8 @@ export class EmotionalChatStateService {
   private _responses = new BehaviorSubject<Map<number, any>>(new Map());
   private _isProcessing = new BehaviorSubject<boolean>(false);
   private _isBotTyping = new BehaviorSubject<boolean>(false);
+  private _script = new BehaviorSubject<ChatStep[]>([]);
+  private _currentStep = new BehaviorSubject<ChatStep | undefined>(undefined);
 
   currentStepId$: Observable<number> = this._currentStepId.asObservable();
   chatHistory$: Observable<ChatHistoryItem[]> = this._chatHistory.asObservable();
@@ -30,13 +33,28 @@ export class EmotionalChatStateService {
   responses$: Observable<Map<number, any>> = this._responses.asObservable();
   isProcessing$: Observable<boolean> = this._isProcessing.asObservable();
   isBotTyping$: Observable<boolean> = this._isBotTyping.asObservable();
+  script$: Observable<ChatStep[]> = this._script.asObservable();
+  currentStep$: Observable<ChatStep | undefined> = this._currentStep.asObservable();
 
   get currentStep(): ChatStep | undefined {
-    return CHAT_SCRIPT.find(step => step.id === this._currentStepId.value);
+    return this._script.value.find((step: ChatStep) => step.id === this._currentStepId.value);
+  }
+
+  getStep(id: number): ChatStep | undefined {
+    return this._script.value.find((step: ChatStep) => step.id === id);
   }
 
   get currentStepId(): number {
     return this._currentStepId.value;
+  }
+
+  private updateCurrentStep(): void {
+    const step = this._script.value.find((s: ChatStep) => s.id === this._currentStepId.value);
+    this._currentStep.next(step);
+  }
+
+  get script(): ChatStep[] {
+    return this._script.value;
   }
 
   get chatHistory(): ChatHistoryItem[] {
@@ -55,8 +73,25 @@ export class EmotionalChatStateService {
     return this._isBotTyping.value;
   }
 
-  constructor() {
-    this.loadStateFromStorage();
+  constructor(private appointmentService: AppointmentService) {
+    this.initializeScript();
+  }
+
+  private initializeScript(): void {
+    this.appointmentService.listDegreePrograms().subscribe({
+      next: (resp: any) => {
+        const majors = resp.degreePrograms || [];
+        this._script.next(getChatScript(majors));
+        this.updateCurrentStep();
+        this.loadStateFromStorage();
+      },
+      error: (err) => {
+        console.error('Error loading majors for chat:', err);
+        this._script.next(getChatScript([])); // Fallback with empty majors
+        this.updateCurrentStep();
+        this.loadStateFromStorage();
+      }
+    });
   }
 
   openDrawer(): void {
@@ -85,20 +120,17 @@ export class EmotionalChatStateService {
 
   private initializeChatIfNeeded(): void {
     if (this._chatHistory.value.length === 0 && this._currentStepId.value === 1) {
-      const firstStep = CHAT_SCRIPT.find(step => step.id === 1);
-      if (firstStep && firstStep.type === 'bot-message' && firstStep.message) {
+      const firstStep = this._script.value.find((step: ChatStep) => step.id === 1);
+      if (firstStep && firstStep.type === 'bot-message') {
         // Delay inicial de 1 segundo antes de mostrar el primer mensaje
         setTimeout(() => {
-          this.addBotMessage(1, firstStep.message!);
-          // Avanzar al paso 2 (user-input) después de mostrar el mensaje
-          setTimeout(() => {
-            this._currentStepId.next(2);
-            this.saveStateToStorage();
-          }, 500);
+          this.addBotMessage(1, firstStep.message || '');
+          this.advanceToNextStep();
         }, 1000);
       }
     }
   }
+
 
   addBotMessage(stepId: number, message: string): void {
     const historyItem: ChatHistoryItem = {
@@ -136,75 +168,40 @@ export class EmotionalChatStateService {
       this._isCompleted.next(true);
       this.saveStateToStorage();
     } else {
-      const nextStep = CHAT_SCRIPT.find(step => step.id === nextStepId);
+      const nextStep = this._script.value.find((step: ChatStep) => step.id === nextStepId);
       
-      if (nextStep && nextStep.type === 'bot-message' && nextStep.message) {
-        // Mostrar "escribiendo..." por 2-3 segundos antes del mensaje del bot
+      if (!nextStep) return;
+
+      if (nextStep.type === 'bot-message' && nextStep.message) {
+        // Mostrar "escribiendo..." por 1.5-2.5 segundos antes del mensaje del bot
         this._isBotTyping.next(true);
         
-        // Delay aleatorio entre 2 y 3 segundos
-        const delay = Math.floor(Math.random() * 1000) + 2000; // 2000-3000ms
+        // Delay aleatorio entre 1.5 y 2.5 segundos
+        const delay = Math.floor(Math.random() * 1000) + 1500; 
         
         setTimeout(() => {
           this._isBotTyping.next(false);
           this._currentStepId.next(nextStepId);
+          this.updateCurrentStep();
           this.addBotMessage(nextStepId, nextStep.message!);
           
-          // Verificar qué viene después del mensaje del bot
-          const stepAfterBot = CHAT_SCRIPT.find(step => step.id === nextStep.nextStep);
-          
-          if (stepAfterBot && stepAfterBot.type === 'bot-message') {
-            // Hay otro mensaje del bot, mostrarlo también después de un delay
-            setTimeout(() => {
-              this._isBotTyping.next(true);
-              setTimeout(() => {
-                this._isBotTyping.next(false);
-                this._currentStepId.next(stepAfterBot.id);
-                this.addBotMessage(stepAfterBot.id, stepAfterBot.message!);
-                
-                // Verificar si después del segundo mensaje viene completed
-                const finalStep = CHAT_SCRIPT.find(step => step.id === stepAfterBot.nextStep);
-                if (finalStep && finalStep.type === 'completed') {
-                  setTimeout(() => {
-                    this._isCompleted.next(true);
-                    this._currentStepId.next(finalStep.id);
-                    this.saveStateToStorage();
-                  }, 500);
-                } else if (finalStep && (finalStep.type === 'user-input' || finalStep.type === 'user-select')) {
-                  // Avanzar al paso de input
-                  setTimeout(() => {
-                    this._currentStepId.next(finalStep.id);
-                    this.saveStateToStorage();
-                  }, 500);
-                } else {
-                  this.saveStateToStorage();
-                }
-              }, 2000);
-            }, 800);
-          } else if (stepAfterBot && (stepAfterBot.type === 'user-input' || stepAfterBot.type === 'user-select')) {
-            // Avanzar automáticamente al input
-            setTimeout(() => {
-              this._currentStepId.next(stepAfterBot.id);
-              this.saveStateToStorage();
-            }, 500);
-          } else if (stepAfterBot && stepAfterBot.type === 'completed') {
-            // Marcar como completado
-            setTimeout(() => {
-              this._isCompleted.next(true);
-              this._currentStepId.next(stepAfterBot.id);
-              this.saveStateToStorage();
-            }, 500);
-          } else {
-            this.saveStateToStorage();
-          }
+          // Llamada recursiva para el siguiente paso (por si hay más bot-messages o es un user-input)
+          this.advanceToNextStep();
         }, delay);
-      } else if (nextStep && (nextStep.type === 'user-input' || nextStep.type === 'user-select')) {
-        // Avanzar directamente al input sin delay
+      } else {
+        // Para user-input, user-select o completed, avanzamos directamente
         this._currentStepId.next(nextStepId);
+        this.updateCurrentStep();
         this.saveStateToStorage();
+
+        if (nextStep.type === 'completed') {
+          this._isCompleted.next(true);
+          this.saveStateToStorage();
+        }
       }
     }
   }
+
 
   setProcessing(processing: boolean): void {
     this._isProcessing.next(processing);
@@ -212,6 +209,7 @@ export class EmotionalChatStateService {
 
   resetChat(): void {
     this._currentStepId.next(1);
+    this.updateCurrentStep();
     this._chatHistory.next([]);
     this._isCompleted.next(false);
     this._responses.next(new Map());
@@ -219,16 +217,7 @@ export class EmotionalChatStateService {
     this._isBotTyping.next(false);
     this.clearStorage();
 
-    const firstStep = CHAT_SCRIPT.find(step => step.id === 1);
-    if (firstStep && firstStep.type === 'bot-message' && firstStep.message) {
-      setTimeout(() => {
-        this.addBotMessage(1, firstStep.message!);
-        setTimeout(() => {
-          this._currentStepId.next(2);
-          this.saveStateToStorage();
-        }, 500);
-      }, 1000);
-    }
+    this.initializeChatIfNeeded();
   }
 
   getFormattedChatHistoryForApi(): { role: 'bot' | 'user'; message: string; timestamp: string }[] {
@@ -258,6 +247,7 @@ export class EmotionalChatStateService {
         const state = JSON.parse(saved);
         if (state.currentStepId) {
           this._currentStepId.next(state.currentStepId);
+          this.updateCurrentStep();
         }
         if (state.chatHistory && state.chatHistory.length > 0) {
           this._chatHistory.next(state.chatHistory);
@@ -268,6 +258,7 @@ export class EmotionalChatStateService {
           if (state.currentStepId === 1 && firstMessage && firstMessage.role === 'bot' && firstMessage.stepId === 1) {
             // El mensaje de bienvenida está mostrado pero el paso no avanzó, avanzar ahora
             this._currentStepId.next(2);
+            this.updateCurrentStep();
             this.saveStateToStorage();
           }
         } else {
@@ -303,6 +294,7 @@ export class EmotionalChatStateService {
 
   clearChatAfterSubmission(): void {
     this._currentStepId.next(1);
+    this.updateCurrentStep();
     this._chatHistory.next([]);
     this._isCompleted.next(false);
     this._responses.next(new Map());
