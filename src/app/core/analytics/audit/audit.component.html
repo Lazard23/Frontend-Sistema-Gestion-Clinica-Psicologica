@@ -70,16 +70,17 @@
 
                       <!-- Filtro Método -->
                       <div class="form-group local-forms mb-0 ms-2 me-2">
-                        <label>Método</label>
+                        <label>Evento</label>
                         <select class="form-control" [(ngModel)]="methodFilter" (change)="applyFilters()">
-                          <option value="">Todos</option>
-                          <option>GET</option>
-                          <option>POST</option>
-                          <option>PUT</option>
-                          <option>PATCH</option>
+                          <option value="">Todos</option>                          
+                          <option value="POST">LOGIN ALL</option>                          
                           <option>DELETE</option>
                         </select>
                       </div>
+                      <!-- Si se desea agreagar mas filtros agregar:
+                      <option>GET</option>
+                      <option>PUT</option>
+                      <option>PATCH</option> -->
 
                       <!-- Filtro Status (solo detalles técnicos) -->
                       <div class="form-group local-forms mb-0 ms-2 me-2" *ngIf="showTechDetails">
