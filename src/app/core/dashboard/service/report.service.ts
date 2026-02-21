@@ -24,7 +24,7 @@ exportarExcel() {
   descargarExcel() {
     this.exportarExcel().subscribe((res: any) => {
       // res es un Blob
-      saveAs(res, 'reporte_ciclos.xlsx');
+      saveAs(res, 'registros_por_ciclo_carrera_sexo.xlsx');
     });
   }
 }
