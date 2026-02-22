@@ -3,7 +3,7 @@ import { Subscription } from 'rxjs';
 import { EmotionalChatStateService, ChatHistoryItem } from '../../services/emotional-chat-state.service';
 import { EmotionalCheckinService } from '../../services/emotional-checkin.service';
 import { NotificationService } from 'src/app/notification/notification.service';
-import { CHAT_SCRIPT } from '../../models/chat-script.model';
+import { ChatStep } from '../../models/chat-script.model';
 
 @Component({
   selector: 'app-chat-drawer',
@@ -19,7 +19,7 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
   isBotTyping = false;
   currentStepId = 1;
   chatHistory: ChatHistoryItem[] = [];
-  currentStep = CHAT_SCRIPT.find(step => step.id === 1);
+  currentStep: ChatStep | undefined = undefined;
 
   private subscriptions: Subscription[] = [];
 
@@ -60,9 +60,13 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
 
       this.chatStateService.currentStepId$.subscribe(stepId => {
         this.currentStepId = stepId;
-        this.currentStep = CHAT_SCRIPT.find(step => step.id === stepId);
         this.cdr.markForCheck();
         setTimeout(() => this.scrollToBottom(), 100);
+      }),
+
+      this.chatStateService.currentStep$.subscribe(step => {
+        this.currentStep = step;
+        this.cdr.markForCheck();
       }),
 
       this.chatStateService.chatHistory$.subscribe(history => {
@@ -107,6 +111,7 @@ export class ChatDrawerComponent implements OnInit, OnDestroy {
         this.notificationService.showSuccess(
           'Check-in registrado exitosamente. El análisis está en proceso.'
         );
+        this.chatStateService.clearChatAfterSubmission();
       },
       error: (error) => {
         this.chatStateService.setProcessing(false);

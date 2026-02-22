@@ -39,8 +39,28 @@
     </button>
   </div>
 
+  <!-- Dropdown Input -->
+  <div class="text-input-wrapper" *ngIf="isSelectDropdown">
+    <div class="input-field-wrapper">
+      <select 
+        class="chat-input form-select" 
+        [(ngModel)]="selectedOption">
+        <option [ngValue]="null" disabled selected>Selecciona una opción</option>
+        <option *ngFor="let option of step?.options" [ngValue]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+    <button
+      class="send-btn"
+      [disabled]="!selectedOption"
+      (click)="onDropdownSubmit()">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+
   <!-- Fallback: Show text input if step is undefined or type is unknown -->
-  <div class="text-input-wrapper" *ngIf="!isTextInput && !isSelectInput && step">
+  <div class="text-input-wrapper" *ngIf="!isTextInput && !isSelectInput && !isSelectDropdown && step">
     <div class="input-field-wrapper">
       <input
         type="text"

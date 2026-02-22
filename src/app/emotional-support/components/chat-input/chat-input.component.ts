@@ -7,10 +7,18 @@ import { ChatStep } from '../../models/chat-script.model';
   styleUrls: ['./chat-input.component.scss']
 })
 export class ChatInputComponent {
-  @Input() step: ChatStep | undefined;
+  step: ChatStep | undefined;
+  @Input('step') 
+  set stepInput(value: ChatStep | undefined) {
+    this.step = value;
+    this.selectedOption = null; // Reset selection when step changes
+    this.textValue = '';
+  }
+  
   @Output() submitResponse = new EventEmitter<any>();
 
   textValue = '';
+  selectedOption: any = null;
 
   onSubmit(): void {
     if (!this.textValue.trim()) return;
@@ -22,12 +30,22 @@ export class ChatInputComponent {
     this.submitResponse.emit(option.value);
   }
 
+  onDropdownSubmit(): void {
+    if (!this.selectedOption) return;
+    this.submitResponse.emit(this.selectedOption);
+    this.selectedOption = null;
+  }
+
   get isTextInput(): boolean {
-    return this.step?.type === 'user-input';
+    return this.step?.type === 'user-input' && this.step?.inputType !== 'select-dropdown';
   }
 
   get isSelectInput(): boolean {
     return this.step?.type === 'user-select';
+  }
+
+  get isSelectDropdown(): boolean {
+    return this.step?.inputType === 'select-dropdown';
   }
 
   get inputPlaceholder(): string {
