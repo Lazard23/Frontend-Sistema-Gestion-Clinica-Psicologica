@@ -398,27 +398,25 @@ export class AdminDashboardComponent {
     this.user = this.dashboardService.authService.user;
     if (this.user.roles.includes("Super-Admin") || this.user.permissions.includes("admin_dashboard")) {
       this.dashboardService.dashboardAdmin({}).subscribe((resp: any) => {
-        //this.appointments = resp.appointments.data;
-        console.log(resp);
-        
+       
         this.num_appointments_current = resp.num_appointments_current;
         this.updateModalityChart(resp.modality_stats);
         this.updateAppointmentsByMonthChart(resp.appointments_by_month_real);
-        //this.updateAppointmentsByFacultyChart(resp.appointments_by_faculty);
-        this.updateAppointmentsBySchoolTotals(resp.appointments_by_school);
+        this.updateAppointmentsBySchoolTotals(resp.appointments_by_faculty);
+
+        // Actualiza las cajas con todas las citas por escuela
+        this.updateFacultyCountsFromAllAppointments(resp.all_appointments_by_school);
 
         if (resp.gender_stats) {
           this.updateGenderChart(resp.gender_stats);
         }
       });
-      this.dashboardAdminYear();
     }
 
       //DATOS PARA EL PACIENTE (ESTUDIANTE)
       this.user = this.dashboardService.authService.user;
         if (this.user.roles.includes("Estudiante") || this.user.permissions.includes("patient_dashboard")) {
           this.dashboardService.dashboardPaciente().subscribe((resp: any) => {
-            console.log("Datos de estudiante:", resp);
             this.updatePatientAppointmentsChart(resp.appointments_stats);
           });
       }
@@ -441,7 +439,6 @@ export class AdminDashboardComponent {
         //FUNCIONARIO
         if (this.user.roles.includes('Funcionario') || this.user.permissions.includes('funcionario_dashboard')) {
           this.dashboardService.dashboardFuncionario().subscribe((resp: any) => {
-            console.log("Datos de funcionario:", resp);
             this.updateFuncionarioAppointmentsChart(resp.appointments_stats);
           });
         }
@@ -559,105 +556,7 @@ export class AdminDashboardComponent {
   }
 
   descargarExcel() {
-    this.reportService.descargarExcel();   // 👈 aquí llamamos al servicio
-  }
-
-  dashboardAdminYear(){
-    let data = {
-      year: this.selectedValue,
-    }
-    this.query_income_year = null;
-    this.dashboardService.dashboardAdminYear(data).subscribe((resp:any) => {
-      console.log(resp);
-
-      // START
-      this.query_patient_by_genders = resp.query_patient_by_genders;
-
-      let data_male:any = [];
-      let data_female:any = [];
-      this.query_patient_by_genders.forEach((item:any) => {
-        data_male.push(item.hombre);
-        data_female.push(item.mujer);
-      });
-
-      let Patient_by_Genders = [
-        {
-          name: 'Male',
-          color: '#2E37A4',
-          data: data_male,
-        },
-        {
-          name: 'Female',
-          color: '#00D3C7',
-          data: data_female,
-        },
-      ];
-      this.chartOptionsOne.series = Patient_by_Genders;
-      // END
-
-      // START
-      this.query_patients_speciality = resp.query_patients_speciality;
-
-      let labels_spe:any = [];
-      let series_spe:any = [];
-      this.query_patients_speciality.forEach((patients_special:any) => {
-        labels_spe.push(patients_special.name);
-        series_spe.push(patients_special.count);
-      });
-
-      this.chartOptionsTwo.labels = labels_spe;
-      this.chartOptionsTwo.series = series_spe;
-       // END
-
-       this.query_patients_speciality_percentage = resp.query_patients_speciality_percentage;
-      //  
-
-      this.query_income_year = resp.query_income_year;
-      let data_income:any = [];
-      this.query_income_year.forEach((element:any) => {
-        data_income.push(element.income);
-      });
-
-      this.chartOptionsOneTwo = {
-        chart: {
-          height: 200,
-          type: 'line',
-          toolbar: {
-            show: false,
-          },
-        },
-        grid: {
-          show: true, 
-          xaxis: {
-            lines: {
-              show: false
-             }
-           },  
-          yaxis: {
-            lines: { 
-              show: true 
-             }
-           },   
-          },
-        dataLabels: {
-          enabled: false,
-        },
-        stroke: {
-          curve: 'smooth',
-        },
-        series: [
-          {
-            name: 'Income',
-            color: '#2E37A4',
-            data: data_income,
-          },
-        ],
-        xaxis: {
-          categories: resp.months_name,// ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-        },
-      };
-    })
-
+    this.reportService.descargarExcel();   // servicio de excel (total por carrera)
   }
 
   public sortData(sort: Sort) {
@@ -684,11 +583,6 @@ export class AdminDashboardComponent {
         return (aValue < bValue ? -1 : 1) * (sort.direction === 'asc' ? 1 : -1);
       });
     }
-  }
-
-  public selectedYear(){
-    console.log(this.selectedValue); 
-    this.dashboardAdminYear();
   }
 
   selecedList: data[] = [
@@ -1048,7 +942,7 @@ export class AdminDashboardComponent {
       this.facultyCountsMap[key] = (this.facultyCountsMap[key] || 0) + val;
     });
 
-    // Orden visual igual a tus cards
+    // Orden visual igual a los cards
     const preferredOrder = [
       'Ingeniería Civil',
       'Ingeniería Eléctrica',
@@ -1100,7 +994,6 @@ export class AdminDashboardComponent {
         xaxis: { ...(this.chartOptionsBarEstudiante?.xaxis || {}), categories: meses }
       };
     }
-
   
     // Función para FUNCIONARIO de citas pendientes vs atendidas por mes en el año actual
     private updateFuncionarioAppointmentsChart(data: any[]): void {
@@ -1275,6 +1168,117 @@ private updateModalityBarFromAPI(rows: ModalityRow[]): void {
       dataLabels: { enabled: true },
       grid: { show: true }
     };
+  }
+
+  //24/01/2026 TOTAL DE CITAS DEL MES ACTUAL POR CADA ESCUELA DE LA FACULTAD
+  // Método para actualizar los contadores de citas por escuela
+  private updateFacultyCountsFromAllAppointments(
+    rows: Array<{ escuela_nombre: string; total_citas: number }> = []
+  ): void {
+    // Inicializa todos los contadores en 0
+    this.civilCount = 0;
+    this.electricaCount = 0;
+    this.industrialCount = 0;
+    this.arquitecturaCount = 0;
+    this.sistemasCount = 0;
+    this.quimicaCount = 0;
+    this.mecanicaCount = 0;
+
+    // Mapea los nombres de escuelas de la BD a tus variables
+    rows.forEach(row => {
+      const escuela = (row.escuela_nombre || '').trim().toUpperCase();
+      const total = Number(row.total_citas) || 0;
+
+      if (escuela.includes('INGENIERÍA CIVIL') || escuela.includes('INGENIERIA CIVIL') || escuela === 'CIVIL') {
+        this.civilCount = total;
+      } else if (escuela.includes('INGENIERÍA ELÉCTRICA') || escuela.includes('INGENIERIA ELECTRICA') || escuela === 'ELECTRICA') {
+        this.electricaCount = total;
+      } else if (escuela.includes('INGENIERÍA INDUSTRIAL') || escuela.includes('INGENIERIA INDUSTRIAL') || escuela === 'INDUSTRIAL') {
+        this.industrialCount = total;
+      } else if (escuela.includes('ARQUITECTURA')) {
+        this.arquitecturaCount = total;
+      } else if (escuela.includes('SISTEMAS INFORMÁTICOS') || escuela.includes('SISTEMAS INFORMATICOS') || escuela.includes('INFORMÁTICA') || escuela.includes('INFORMATICA')) {
+        this.sistemasCount = total;
+      } else if (escuela.includes('QUÍMICA') || escuela.includes('QUIMICA') || escuela.includes('ALIMENTOS')) {
+        this.quimicaCount = total;
+      } else if (escuela.includes('INGENIERÍA MECÁNICA') || escuela.includes('INGENIERIA MECANICA') || escuela === 'MECANICA') {
+        this.mecanicaCount = total;
+      }
+    });
+
+    // También actualiza el mapa para las cajas
+    this.updateFacultyCountsMap(rows);
+  }
+
+  private updateFacultyCountsMap(
+    rows: Array<{ escuela_nombre: string; total_citas: number }> = []
+  ): void {
+    // Inicializa el mapa con todas las escuelas en 0
+    this.facultyCountsMap = {
+      'Ingeniería Civil': 0,
+      'Ingeniería Eléctrica': 0,
+      'Ingeniería Industrial': 0,
+      'Arquitectura': 0,
+      'Sistemas Informáticos': 0,
+      'Química y Alimentos': 0,
+      'Ingeniería Mecánica': 0
+    };
+
+    rows.forEach(row => {
+      const escuela = row.escuela_nombre || '';
+      const normalized = this.normalizeSchoolNameForCards(escuela);
+      if (normalized && this.facultyCountsMap.hasOwnProperty(normalized)) {
+        this.facultyCountsMap[normalized] = Number(row.total_citas) || 0;
+      }
+    });
+  }
+
+  // Método específico para normalizar nombres para las cajas
+  private normalizeSchoolNameForCards(raw: string): string {
+    if (!raw) return '';
+    const clean = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+
+    const map: Record<string, string> = {
+      'INGENIERIA CIVIL': 'Ingeniería Civil',
+      'INGENIERIA ELECTRICA': 'Ingeniería Eléctrica',
+      'INGENIERIA INDUSTRIAL': 'Ingeniería Industrial',
+      'ARQUITECTURA': 'Arquitectura',
+      'SISTEMAS INFORMATICOS': 'Sistemas Informáticos',
+      'INGENIERIA DE SISTEMAS INFORMATICOS': 'Sistemas Informáticos',
+      'INGENIERIA EN SISTEMAS INFORMATICOS': 'Sistemas Informáticos',
+      'QUIMICA Y ALIMENTOS': 'Química y Alimentos',
+      'INGENIERIA MECANICA': 'Ingeniería Mecánica',
+      'CIVIL': 'Ingeniería Civil',
+      'ELECTRICA': 'Ingeniería Eléctrica',
+      'INDUSTRIAL': 'Ingeniería Industrial',
+      'SISTEMAS': 'Sistemas Informáticos',
+      'INFORMATICA': 'Sistemas Informáticos',
+      'QUIMICA': 'Química y Alimentos',
+      'MECANICA': 'Ingeniería Mecánica'
+    };
+
+    // Busca coincidencias parciales
+    for (const key in map) {
+      if (clean.includes(key) || key.includes(clean)) {
+        return map[key];
+      }
+    }
+
+    return ''; // Si no coincide con ninguna, retorna vacío
+  }
+
+  // Método para obtener el valor de una variable por nombre (para evitar el error TypeScript)
+  getVariableValue(variableName: string): number {
+    switch(variableName) {
+      case 'civilCount': return this.civilCount;
+      case 'electricaCount': return this.electricaCount;
+      case 'industrialCount': return this.industrialCount;
+      case 'arquitecturaCount': return this.arquitecturaCount;
+      case 'sistemasCount': return this.sistemasCount;
+      case 'quimicaCount': return this.quimicaCount;
+      case 'mecanicaCount': return this.mecanicaCount;
+      default: return 0;
+    }
   }
 
   // Gráfico 4: Gráfico de areas para frecuencia de pacientes atendidos por mes
@@ -1455,5 +1459,3 @@ private updateModalityBarFromAPI(rows: ModalityRow[]): void {
     }
   };
 };
-  
-

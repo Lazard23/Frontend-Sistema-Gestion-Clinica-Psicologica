@@ -26,12 +26,6 @@ export class DashboardService {
     return this.http.post(URL,data,{headers: headers});
   }
 
-  dashboardAdminYear(data:any){
-    let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
-    let URL = URL_SERVICIOS+"/dashboard/admin-year";
-    return this.http.post(URL,data,{headers: headers});
-  }
-
   dashboardDoctor(data:any){
     let headers = new HttpHeaders({'Authorization': 'Bearer '+this.authService.token});
     let URL = URL_SERVICIOS+"/dashboard/doctor";
