@@ -12,8 +12,23 @@
           <div class="header-text">
             <h3>Buzón de Desahogo</h3>
             <span class="status">Un espacio seguro para ti</span>
-          </div>
-        </div>
+            <div class="audio-player-bar">
+              <button class="play-btn" (click)="toggleAudio()">
+                <i [class]="isPlaying() ? 'fa-solid fa-pause' : 'fa-solid fa-play'"></i>
+              </button>
+              <div class="progress-container" (click)="seekTo($event)">
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="progress()"></div>
+                </div>
+              </div>
+              <span class="time-display">{{ formatTime(currentTime()) }} / {{ formatTime(duration()) }}</span>
+              <div class="sound-wave" [class.playing]="isPlaying()">
+                <span></span><span></span><span></span><span></span>
+      </div>
+      <audio #audioPlayer src="assets/audio/relax_audio.mp3"></audio>
+    </div>
+  </div>
+</div>
       </div>
 
       <div class="chat-body">

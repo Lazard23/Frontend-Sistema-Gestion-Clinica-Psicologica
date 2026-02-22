@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { EmotionalChatStateService, ChatHistoryItem } from '../../services/emotional-chat-state.service';
@@ -11,14 +11,22 @@ import { ChatStep } from '../../models/chat-script.model';
   templateUrl: './chat-page.component.html',
   styleUrls: ['./chat-page.component.scss']
 })
-export class ChatPageComponent implements OnInit, OnDestroy {
+export class ChatPageComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
+  @ViewChild('audioPlayer') audioPlayer!: ElementRef<HTMLAudioElement>;
 
   isCompleted = false;
   isProcessing = false;
   currentStepId = 1;
   chatHistory: ChatHistoryItem[] = [];
   currentStep: ChatStep | undefined;
+  isPlaying = signal(false);
+  currentTime = signal(0);
+  duration = signal(0);
+  progress = computed(() => {
+    const d = this.duration();
+    return d > 0 ? (this.currentTime() / d) * 100 : 0;
+  });
 
   private subscriptions: Subscription[] = [];
 
@@ -55,10 +63,52 @@ export class ChatPageComponent implements OnInit, OnDestroy {
         setTimeout(() => this.scrollToBottom(), 100);
       })
     );
+    setTimeout(() => {
+      this.tryAutoplayAudio();
+    }, 500);
+  }
+
+  ngAfterViewInit(): void {
+    if (this.audioPlayer) {
+      const audio = this.audioPlayer.nativeElement;
+      if (audio.readyState >= 1) {
+        this.duration.set(audio.duration);
+      }
+      audio.addEventListener('loadedmetadata', () => {
+        this.duration.set(audio.duration);
+      });
+      audio.addEventListener('durationchange', () => {
+        this.duration.set(audio.duration);
+      });
+      audio.addEventListener('timeupdate', () => {
+        this.currentTime.set(audio.currentTime);
+      });
+      audio.addEventListener('ended', () => {
+        this.isPlaying.set(false);
+        this.currentTime.set(0);
+      });
+    }
+  }
+
+  private tryAutoplayAudio(): void {
+    if (this.audioPlayer) {
+      const audio = this.audioPlayer.nativeElement;
+      audio.play().then(() => {
+        this.isPlaying.set(true);
+      }).catch(() => {
+        this.isPlaying.set(false);
+      });
+    }
   }
 
   ngOnDestroy(): void {
     this.subscriptions.forEach(sub => sub.unsubscribe());
+    if (this.audioPlayer) {
+      const audio = this.audioPlayer.nativeElement;
+      audio.pause();
+      audio.currentTime = 0;
+      this.isPlaying.set(false);
+    }
   }
 
   goBack(): void {
@@ -74,6 +124,35 @@ export class ChatPageComponent implements OnInit, OnDestroy {
 
   resetChat(): void {
     this.chatStateService.resetChat();
+  }
+
+  toggleAudio(): void {
+    if (!this.audioPlayer) return;
+    const audio = this.audioPlayer.nativeElement;
+    if (audio.paused) {
+      audio.play();
+      this.isPlaying.set(true);
+    } else {
+      audio.pause();
+      this.isPlaying.set(false);
+    }
+  }
+
+  seekTo(event: MouseEvent): void {
+    if (!this.audioPlayer) return;
+    const target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    const clickX = event.clientX - rect.left;
+    const percentage = clickX / rect.width;
+    const audio = this.audioPlayer.nativeElement;
+    audio.currentTime = percentage * audio.duration;
+  }
+
+  formatTime(seconds: number): string {
+    if (!seconds || isNaN(seconds)) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   }
 
   private formatResponseToText(response: any): string {
