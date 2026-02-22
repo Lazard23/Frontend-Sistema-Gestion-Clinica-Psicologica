@@ -1,9 +1,14 @@
 export const environment = {
-  URL_BACKEND: 'http://127.0.0.1:8000',
-  URL_SERVICIOS: 'http://127.0.0.1:8000/api',
-  URL_FRONTEND: 'http://localhost:4200/',
   production: false,
-  reverbKey: 'app-key', // mismo que REVERB_APP_KEY
-  reverbHost: '127.0.0.1',
-  reverbPort: 8080
+
+  // Backend Laravel
+  URL_BACKEND: 'https://prosaludsocial.site',
+  URL_SERVICIOS: 'https://prosaludsocial.site/api',
+  URL_FRONTEND: 'https://www.prosaludsocial.site/',
+
+  // Reverb (WebSocket sin SSL)
+  reverbKey: 'app-key',              // mismo que REVERB_APP_KEY
+  reverbHost: 'prosaludsocial.site',   // dominio del backend
+  reverbPort: 8080,                  // puerto donde corre Reverb
+  reverbSecure: true                   // indica que debe usar WSS
 };
