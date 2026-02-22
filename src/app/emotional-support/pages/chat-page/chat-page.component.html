@@ -36,7 +36,7 @@
           <app-chat-message
             *ngFor="let message of chatHistory; let i = index"
             [message]="message"
-            [showAvatar]="i === 0 || chatHistory[i - 1]?.role !== message.role">
+            [showAvatar]="i === 0 || chatHistory[i - 1].role !== message.role">
           </app-chat-message>
 
           <div class="typing-indicator" *ngIf="isProcessing">
