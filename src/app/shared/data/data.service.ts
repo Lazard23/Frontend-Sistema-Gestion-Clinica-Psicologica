@@ -664,7 +664,6 @@ export class DataService {
           show_nav: true,
           subMenus: []
         },
-        /*
         {
           menuValue: 'Buzón de Desahogo',
           hasSubRoute: false,
@@ -673,9 +672,9 @@ export class DataService {
           img: 'assets/img/icons/menu-icon-18.svg',
           route: routes.emotionalCheckins,
           permision: 'view_emotional_checkins',
-          show_nav: false,
+          show_nav: true,
           subMenus: []
-        }*/
+        }
       ]
     }
   ];
