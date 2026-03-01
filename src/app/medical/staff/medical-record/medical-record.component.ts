@@ -5,6 +5,7 @@ import { AppointmentService } from '../../appointment/service/appointment.servic
 import { NotificationService } from 'src/app/notification/notification.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
+import { ValidationService } from 'src/app/shared/services/validation.service';
 
 // Interface para los miembros de la familia
 interface FamilyMember {
@@ -63,6 +64,10 @@ export class MedicalRecordComponent {
   public isAddingMember: boolean = false;
   public editingMemberIndex: number = -1;
 
+  private readonly MAX_FAMILY_MEMBER_NAME_LENGTH = 100;
+  private readonly MAX_FAMILY_MEMBER_OCCUPATION_LENGTH = 100;
+  private readonly UNIQUE_RELATIONSHIPS = ['Padre', 'Madre', 'Cónyuge'];
+
   // Variables para nueva cita
   public hours: any = [];
   public specialities: any = [];
@@ -82,7 +87,8 @@ export class MedicalRecordComponent {
     public appointmentService: AppointmentService,
     public notificationService: NotificationService,
     private router: Router,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private validationService: ValidationService
   ) {}
   ngOnInit(): void {
     //Called after the constructor, initializing input properties, and the first call to ngOnChanges.
@@ -562,18 +568,69 @@ export class MedicalRecordComponent {
   }
 
   validateMemberForm(): boolean {
+    const textPattern = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+
     if (!this.newFamilyMember.name.trim()) {
       this.notificationService.showWarning('El nombre es obligatorio');
       return false;
     }
+
+    if (!textPattern.test(this.newFamilyMember.name)) {
+      this.notificationService.showWarning('El nombre solo puede contener letras y espacios');
+      return false;
+    }
+
+    const nameValidation = this.validationService.validateTextField(this.newFamilyMember.name, {
+      fieldName: 'nombre del familiar',
+      maxLength: this.MAX_FAMILY_MEMBER_NAME_LENGTH
+    });
+    if (!nameValidation.isValid) {
+      this.notificationService.showWarning(nameValidation.errorMessage!);
+      return false;
+    }
+
     if (this.newFamilyMember.age < 0 || this.newFamilyMember.age > 120) {
       this.notificationService.showWarning('Ingrese una edad válida (0-120 años)');
       return false;
     }
+
     if (!this.newFamilyMember.occupation.trim()) {
       this.notificationService.showWarning('La ocupación es obligatoria');
       return false;
     }
+
+    if (!textPattern.test(this.newFamilyMember.occupation)) {
+      this.notificationService.showWarning('La ocupación solo puede contener letras y espacios');
+      return false;
+    }
+
+    const occupationValidation = this.validationService.validateTextField(this.newFamilyMember.occupation, {
+      fieldName: 'ocupación del familiar',
+      maxLength: this.MAX_FAMILY_MEMBER_OCCUPATION_LENGTH
+    });
+    if (!occupationValidation.isValid) {
+      this.notificationService.showWarning(occupationValidation.errorMessage!);
+      return false;
+    }
+
+    const currentRelationship = this.newFamilyMember.relationship;
+
+    if (this.UNIQUE_RELATIONSHIPS.includes(currentRelationship)) {
+      const duplicateExists = this.familyMembers.some((member, index) => {
+        if (this.editingMemberIndex >= 0 && index === this.editingMemberIndex) {
+          return false;
+        }
+        return member.relationship === currentRelationship;
+      });
+
+      if (duplicateExists) {
+        this.notificationService.showWarning(
+          `Ya existe un familiar registrado como ${currentRelationship}. Solo se permite uno.`
+        );
+        return false;
+      }
+    }
+
     return true;
   }
 
