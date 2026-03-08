@@ -70,84 +70,132 @@
                       <th mat-sort-header="state">Encargado/a</th>
                       <th mat-sort-header="created_at">Nombre</th>
                       <th mat-sort-header="created_at">Link acceso</th>
+                      <th mat-sort-header="is_active">Estado</th>
                       <th></th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <!-- Información de GET -->
-                    <tr *ngFor="let data of roomsList">
-                      <td>{{ data.id }}</td>
-                      <td>{{ data.user.name }} {{ data.user.surname }}</td>
-                      <td>{{ data.name }}</td>
-                      <td>{{ data.link }}</td>
+                    <tbody>
+                      <!-- Información de GET -->
+                      <tr *ngFor="let data of roomsList">
+                        <td>{{ data.id }}</td>
+                        <td>{{ data.user.name }} {{ data.user.surname }}</td>
+                        <td>{{ data.name }}</td>
+                        <td>{{ data.link }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="data.is_active ? 'bg-success' : 'bg-secondary'">
+                            {{ data.is_active ? 'Activa' : 'Inactiva' }}
+                          </span>
+                        </td>
 
-                      <td class="text-end">
-                        <div class="dropdown dropdown-action">
-                          <a
-                            href="javascript:void(0);"
-                            class="action-icon dropdown-toggle"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                          >
-                            <i class="fa fa-ellipsis-v"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <!--  -->
+                        <td class="text-end">
+                          <div class="dropdown dropdown-action">
                             <a
-                              class="dropdown-item"
-                              *ngIf="isPermision('edit_room')"
-                              [routerLink]="['/rooms/edit/', data.id]"
-                            >
-                              <i class="fa-solid fa-pen-to-square m-r-5"></i>
-                              Editar
-                            </a>
-                            <a
-                              class="dropdown-item"
-                              *ngIf="isPermision('delete_room')"
                               href="javascript:void(0);"
-                              (click)="selectSpecialitie(data)"
-                              data-bs-toggle="modal"
-                              [attr.data-bs-target]="'#delete_patient-' + data.id"
+                              class="action-icon dropdown-toggle"
+                              data-bs-toggle="dropdown"
+                              aria-expanded="false"
                             >
-                              <i class="fa fa-trash-alt m-r-5"></i>
-                              Eliminar
+                              <i class="fa fa-ellipsis-v"></i>
                             </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                              <!--  -->
+                              <a
+                                class="dropdown-item"
+                                *ngIf="isPermision('edit_room')"
+                                [routerLink]="['/rooms/edit/', data.id]"
+                              >
+                                <i class="fa-solid fa-pen-to-square m-r-5"></i>
+                                Editar
+                              </a>
+                              <a
+                                class="dropdown-item"
+                                *ngIf="isPermision('delete_room') && data.is_active"
+                                href="javascript:void(0);"
+                                (click)="selectSpecialitie(data)"
+                                data-bs-toggle="modal"
+                                [attr.data-bs-target]="'#delete_patient-' + data.id"
+                              >
+                                <i class="fa fa-ban m-r-5"></i>
+                                Desactivar
+                              </a>
+                              <a
+                                class="dropdown-item"
+                                *ngIf="isPermision('delete_room') && !data.is_active"
+                                href="javascript:void(0);"
+                                (click)="selectSpecialitie(data)"
+                                data-bs-toggle="modal"
+                                [attr.data-bs-target]="'#activate_room-' + data.id"
+                              >
+                                <i class="fa fa-check m-r-5"></i>
+                                Activar
+                              </a>
+                            </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      <!-- Modal de eliminar -->
-                      <div
-                        [attr.id]="'delete_patient-' + data.id"
-                        class="modal fade delete-modal"
-                        role="dialog"
-                      >
-                        <div class="modal-dialog modal-dialog-centered">
-                          <div class="modal-content">
-                            <div class="modal-body text-center">
-                              <img src="assets/img/sent.png" alt="" width="50" height="46" />
-                              <h3 *ngIf="room_selected">
-                                ¿Estás seguro de eliminar la sala
-                                {{ room_selected.name }}?
-                              </h3>
-                              <div class="m-t-20">
-                                <a
-                                  href="javascript:void(0);"
-                                  class="btn btn-white me-1"
-                                  data-bs-dismiss="modal"
-                                >
-                                  Cerrar
-                                </a>
-                                <button type="submit" class="btn btn-danger" (click)="deleteRoom()">
-                                  Eliminar
-                                </button>
+                        <!-- Modal de desactivar -->
+                        <div
+                          [attr.id]="'delete_patient-' + data.id"
+                          class="modal fade delete-modal"
+                          role="dialog"
+                        >
+                          <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                              <div class="modal-body text-center">
+                                <img src="assets/img/sent.png" alt="" width="50" height="46" />
+                                <h3 *ngIf="room_selected">
+                                  ¿Estás seguro de desactivar la sala
+                                  {{ room_selected.name }}?
+                                </h3>
+                                <div class="m-t-20">
+                                  <a
+                                    href="javascript:void(0);"
+                                    class="btn btn-white me-1"
+                                    data-bs-dismiss="modal"
+                                  >
+                                    Cerrar
+                                  </a>
+                                  <button type="submit" class="btn btn-danger" (click)="deleteRoom()">
+                                    Desactivar
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </tr>
-                  </tbody>
+
+                        <!-- Modal de activar -->
+                        <div
+                          [attr.id]="'activate_room-' + data.id"
+                          class="modal fade delete-modal"
+                          role="dialog"
+                        >
+                          <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                              <div class="modal-body text-center">
+                                <img src="assets/img/sent.png" alt="" width="50" height="46" />
+                                <h3 *ngIf="room_selected">
+                                  ¿Estás seguro de activar la sala
+                                  {{ room_selected.name }}?
+                                </h3>
+                                <div class="m-t-20">
+                                  <a
+                                    href="javascript:void(0);"
+                                    class="btn btn-white me-1"
+                                    data-bs-dismiss="modal"
+                                  >
+                                    Cerrar
+                                  </a>
+                                  <button type="submit" class="btn btn-success" (click)="activateRoom()">
+                                    Activar
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </tr>
+                    </tbody>
                 </table>
                 <div class="table_footer">
                   <div class="col-sm-12 col-md-5">

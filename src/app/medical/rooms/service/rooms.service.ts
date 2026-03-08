@@ -11,7 +11,7 @@ export class RoomsService {
 
   listRooms() {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/doctors/rooms/view';
+    let URL = URL_SERVICIOS + '/doctors/rooms/view-all';
     return this.http.get(URL, { headers: headers });
   }
 
@@ -39,9 +39,15 @@ export class RoomsService {
     return this.http.put(URL, data, { headers: headers });
   }
 
-  deleteRoom(id_room: any) {
+  deactivateRoom(id_room: any) {
     let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
-    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_room;
-    return this.http.delete(URL, { headers: headers });
+    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_room + '/deactivate';
+    return this.http.post(URL, {}, { headers: headers });
+  }
+
+  activateRoom(id_room: any) {
+    let headers = new HttpHeaders({ Authorization: 'Bearer ' + this.authService.token });
+    let URL = URL_SERVICIOS + '/doctors/rooms/' + id_room + '/activate';
+    return this.http.post(URL, {}, { headers: headers });
   }
 }

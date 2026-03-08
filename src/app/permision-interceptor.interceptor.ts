@@ -34,8 +34,14 @@ export class PermisionInterceptorInterceptor implements HttpInterceptor {
         console.log('Error interceptado:', response);
 
         if (response.status == 403) {
-          const message = 'No tienes permisos para esta acción.';
-          this.notificationService.showWarning(message);
+          const messageText = response.error?.message_text || '';
+          
+          if (messageText.includes('ya tiene una sala')) {
+            this.notificationService.showError(messageText);
+          } else {
+            const message = 'No tienes permisos para esta acción.';
+            this.notificationService.showWarning(message);
+          }
         }
 
         if (response.status === 404) {
